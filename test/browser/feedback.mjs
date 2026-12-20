@@ -49,11 +49,20 @@ async function exercise(browser, name) {
   }
 
   const a = await open(false), b = await open(true);
+  await a.page.goto(new URL('#guide',url).href);
+  await a.page.locator('#give').click();
+  assert.equal(await a.panel.locator('[name=feature]').inputValue(),'Testing guide');
+  const publicIssue = a.panel.getByRole('link',{name:'Report a public issue on GitHub'});
+  const issueUrl = 'https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md';
+  assert.equal(await publicIssue.getAttribute('href'),issueUrl);
+  assert.equal(await publicIssue.getAttribute('target'),'_blank');
+  assert.ok((await publicIssue.getAttribute('rel')).includes('noreferrer'));
   await a.text.fill('The last tile is hard to see.');
   await a.panel.locator('[name=feature]').selectOption('Night Lights');
   await a.panel.locator('[name=priority]').selectOption('High');
   await a.panel.locator('[name=steps]').fill('Tap a corner tile.');
   await a.panel.locator('[name=expected]').fill('A brighter tile.');
+  assert.equal(await publicIssue.getAttribute('href'),issueUrl);
   assert.equal(await a.saved(),null);
   await a.save.click();
   await a.page.reload();
@@ -65,15 +74,35 @@ async function exercise(browser, name) {
   await b.importFile(first,'1 added');
   await b.importFile(first,'1 unchanged');
   assert.equal(await b.rows.count(),1);
-  await b.button('Edit').tap();
+  await b.panel.getByRole('button',{name:/^Edit note 1 .*Night Lights.*tile/}).tap();
   await b.text.fill('Dim corner tile on the final turn.');
-  await b.rows.locator('select').selectOption('Verified');
+  const status = b.rows.getByRole('combobox',{name:/^Status for note 1 .*Night Lights.*tile/});
+  await status.focus();
+  await status.selectOption('Verified');
+  assert.ok(await status.evaluate(el => el === document.activeElement));
   assert.equal(await b.text.inputValue(),'Dim corner tile on the final turn.');
   await b.button('Save changes').tap();
   await b.panel.getByRole('radio',{name:'Idea'}).tap();
   await b.panel.locator('[name=feature]').selectOption('Report');
-  await b.text.fill('Show the first action beside the total.');
+  await b.panel.locator('[name=priority]').selectOption('Low');
+  await b.text.fill('Show the xhigh build beside the total.');
   await b.save.tap();
+  const saved = b.panel.getByRole('status');
+  await saved.filter({hasText:'Saved in this browser.'}).waitFor();
+  assert.ok(await saved.evaluate(el => {
+    const box=el.getBoundingClientRect();
+    return box.top>=document.getElementById('bar').getBoundingClientRect().bottom && box.bottom<=innerHeight;
+  }));
+  assert.equal(await b.panel.getByRole('button',{name:/^Delete note 1 .*Report/}).count(),1);
+  assert.equal(await b.panel.getByRole('button',{name:/^Delete note 2 .*Night Lights/}).count(),1);
+  const priority = b.panel.getByLabel('Filter by priority');
+  await priority.selectOption('High');
+  assert.equal(await b.rows.count(),1);
+  assert.match(await b.rows.innerText(),/Dim corner/);
+  await priority.selectOption('Low');
+  assert.equal(await b.rows.count(),1);
+  assert.match(await b.rows.innerText(),/xhigh/);
+  await priority.selectOption('');
   await b.shot();
   await b.button('Verified 1').tap();
   assert.equal(await b.rows.count(),1);
@@ -86,9 +115,15 @@ async function exercise(browser, name) {
   assert.equal(await a.rows.count(),1);
   assert.match(await a.rows.innerText(),/final turn/);
   await a.rows.locator('select').selectOption('Fixed');
+  assert.ok(await a.rows.locator('select').evaluate(el => el === document.activeElement));
+  await a.button('Fixed 1').click();
+  await a.rows.locator('select').selectOption('Open');
+  assert.ok(await a.button('Fixed 0').evaluate(el => el === document.activeElement));
+  await a.button('All 1').click();
   await a.panel.getByLabel('Filter by feature').selectOption('Report');
   await a.button('Clear filters').click();
   assert.equal(await a.rows.count(),2);
+  assert.equal(await publicIssue.getAttribute('href'),issueUrl);
 
   const bad = JSON.parse(latest);
   bad.notes[0].status = 'Invalid';

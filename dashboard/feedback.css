@@ -25,8 +25,11 @@
 .feedback .fb-head,.feedback .fb-actions,.feedback .fb-foot,.feedback .fb-meta {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .feedback .fb-head {justify-content:space-between;gap:14px;margin-bottom:18px}
 .feedback .fb-head p {margin-top:4px}
+.feedback .fb-public {font-size:13px;margin:-5px 0 18px;max-width:92ch}
+.feedback .fb-public a {display:block;width:fit-content;font-weight:680;color:var(--fb-accent);padding-block:3px}
 .feedback .fb-view {display:none}
 .feedback .fb-message {background:#e2f1e7;color:var(--fb-accent);padding:11px 14px;font-size:14px;margin-bottom:14px;border-radius:8px}
+.feedback form .fb-message {margin-bottom:0;scroll-margin:80px 0 18px}
 .feedback .fb-error {background:#fff0e8;color:#8e350e}
 .feedback .fb-layout {display:grid;grid-template-columns:minmax(308px,38%) minmax(0,1fr);gap:18px;align-items:start}
 .feedback .fb-card {min-width:0;background:white;border:1px solid var(--fb-rule);border-radius:12px;padding:20px;margin:0}
@@ -54,7 +57,7 @@
 .feedback .fb-tabs button[aria-pressed=true] {background:var(--fb-accent);color:white;border-color:var(--fb-accent)}
 .feedback .fb-tabs button[aria-pressed=true]:hover {background:#0a3935}
 .feedback .fb-tabs span {font-weight:500}
-.feedback .fb-search {position:relative}
+.feedback .fb-search {position:relative;grid-column:1/-1}
 .feedback .fb-search svg {position:absolute;left:11px;top:12px;color:#64756f}
 .feedback .fb-search input {padding-left:36px}
 .feedback .fb-empty {min-height:216px;display:grid;align-content:center;text-align:center;justify-items:center;gap:6px}
@@ -72,6 +75,7 @@
 .feedback dd {font-size:14px;color:var(--fb-muted)}
 .feedback .fb-foot {margin-top:16px;padding-top:10px;border-top:1px solid var(--fb-rule)}
 .feedback .fb-foot select {width:auto;padding:6px 8px;font-weight:600;min-height:38px}
+.feedback .fb-foot select,.feedback [data-status] {scroll-margin-block:80px 10px}
 .feedback .fb-foot time {font-size:12px;color:var(--fb-muted)}
 .feedback .fb-foot .fb-actions {margin-left:auto;gap:0}
 .feedback .fb-foot button {border-color:transparent;padding-inline:8px;color:var(--fb-accent);min-height:38px}

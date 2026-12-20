@@ -37,3 +37,19 @@ Run the [team checks](team.md) and inspect the dashboard on a phone and a deskto
 uses the recorder’s optional `directStart` mode with `memoryOnly`. It opens at the puzzle, so landing-page
 actions and Play discovery time are unknown. The standalone creator example still has a separate Play button.
 Keep individual feedback exports, reports and volunteer codes private.
+
+## Retest on 20 December 2026
+
+Checked in Chromium, Firefox and WebKit with made-up data. The previous changes already delayed the board until the choice, removed the extra start buttons, explained the report and preserved it after an empty object was imported. The following retests cover problems found while checking that feedback.
+
+| Try | What to check |
+| --- | --- |
+| Save before touching the board, then make two moves a second apart | The saved visit updates. The results button stays in place and the report no longer says no moves were made. |
+| Solve quickly, open the report, then try a replay | The report records the finish even below 15 seconds. A voluntary replay gets a separate row. |
+| Save and clear on a small phone | Both play choices return within view. |
+| Open a valid report, then try an empty array, incomplete JSONL or inconsistent stage totals | Look for a warning. Navigating away and back still shows the valid report. |
+| Swap builds and retry, then clear the comparison and choose Give feedback | The pictures, link and Steps field agree on which build you saw first. No tap positions carry over. |
+| Save a low priority note that mentions xhigh, then filter by High | The low priority note stays out. The priority filter is separate from text search. |
+| Save on a phone or change a status with a keyboard | The confirmation appears near Save. Focus stays on the status control while the note is still visible. |
+
+The first-time comprehension question above still needs someone who has never used the dashboard. Keep any private responses outside the repository.

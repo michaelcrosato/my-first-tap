@@ -85,13 +85,42 @@ async function check(engine){
     await page.goto(home);
     await page.locator('.gold').click();
     const game=page.frameLocator('.play-frame');
+    await page.setViewportSize({width:320,height:568});
     await game.locator('#yes').click();
-    assert.equal(await game.locator('#grid').isVisible(),true);
     await game.locator('#grid button').first().tap();
     await game.locator('#save').click();
+    await page.locator('#practice a').waitFor();
+    await game.locator('#stop').click();
+    await page.waitForFunction(()=>{
+      const frame=document.querySelector('.play-frame.choosing');
+      if (!frame) return false;
+      const box=frame.getBoundingClientRect();
+      const button=frame.contentDocument.querySelector('#yes').getBoundingClientRect();
+      return box.top+button.top>=document.querySelector('#bar').getBoundingClientRect().bottom && box.top+button.bottom<=innerHeight;
+    });
+    await page.setViewportSize({width:390,height:844});
+    await game.locator('#yes').click();
+    assert.equal(await game.locator('#grid').isVisible(),true);
+    // Save before a move, then make two moves. Keep the results link
+    // mounted when the player is still playing after a save.
+    await game.locator('#save').click();
+    const progress=page.locator('#practice [data-progress]');
+    await progress.getByText('No moves recorded yet.').waitFor();
+    const resultLink=await page.locator('#practice a').elementHandle();
+    const tile=game.locator('#grid button');
+    await tile.first().tap();
+    await page.waitForTimeout(1100);
+    await tile.nth(4).tap();
+    await page.waitForFunction(()=>parseFloat(document.querySelector('#practice .meter-top strong')?.textContent)>=1);
+    assert.ok(await resultLink.evaluate(el=>el.isConnected));
+    await tile.nth(8).tap();
+    await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('first-tap:practice'))?.completed);
     await page.locator('#practice a').click();
     const report=page.frameLocator('iframe.viewer');
     await report.locator('h1').filter({hasText:'Night Lights'}).waitFor();
+    await page.locator('#summary').getByText('You solved the puzzle!').waitFor();
+    await report.getByText('Finished after starting').waitFor();
+    await report.getByText('Chose to replay').waitFor();
     await page.locator('#sample').click();
     await report.locator('h1').filter({hasText:'Orbit Run'}).waitFor();
     await page.locator('#visit').click();
@@ -102,8 +131,16 @@ async function check(engine){
     const example=await (await page.request.get(home+'example.jsonl')).body();
     await page.locator('#file').setInputFiles({name:'sample.jsonl',mimeType:'application/json',buffer:example});
     await report.locator('h1').filter({hasText:'Imported visits'}).waitFor();
-    await page.locator('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
-    await page.locator('#file-error').getByText('Check the file.',{exact:false}).waitFor();
+    for (const [name,body] of [
+      ['invalid.json','{}'], ['empty.json','[]'], ['no-visit.jsonl','{"kind":"players"}'],
+      ['incomplete.jsonl','{"kind":"players","new":true,"arrived":true}\n{"kind":"players","new":true}'],
+      ['wrong-status.jsonl','{"kind":"players","new":"true","arrived":true}'],
+      ['inconsistent.json','{"kind":"players","total":1,"stages":{"active":{"reached":0},"s15":{"reached":1}}}'],
+    ]) {
+      await page.locator('#file').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(body)});
+      await page.waitForFunction(()=>document.querySelector('#file').value==='' && document.querySelector('#file-error').textContent.includes('Check the file.'));
+      assert.equal(await report.locator('h1').innerText(),'Imported visits');
+    }
     await page.goto(home+'#overview');
     await page.locator('.gold').waitFor();
     await page.goto(home+'#report');

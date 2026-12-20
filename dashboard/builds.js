@@ -162,7 +162,11 @@ export async function mountBuilds(panel, feedback, current) {
     if(!b.frames[state.scene]) state.scene=0;
     draw();
   };
-  get('[data-swap]').onclick=()=>{state.pair.reverse();draw();};
+  function swap() {
+    state.pair.reverse();
+    draw();
+  }
+  get('[data-swap]').onclick=swap;
   for(const button of root.querySelectorAll('[data-zoom]')) button.onclick=()=>{
     const b=state.pair[button.dataset.zoom];
     zoom.querySelector('h2').textContent=title(b)+' · '+credit(b)+' · '+b.frames[state.scene].label;
@@ -174,7 +178,7 @@ export async function mountBuilds(panel, feedback, current) {
     catch {status.textContent='Copy this page’s address to share the same builds and scene.';}
   };
   function begin() {
-    cleanPair=startPair(state.pair.map(b=>({...b,frames:[b.frames[state.scene]]})));
+    cleanPair=startPair(state.pair.map(b=>({...b,frames:[b.frames[state.scene]]})),swap);
   }
   get('[data-pair]').onclick=begin;
   draw(true);

@@ -168,3 +168,13 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   assert.equal(win.verdict,'keep it');
   assert.equal(win.main.total,4950);
 });
+
+test('a quick solved practice puzzle still shows completion, replay and the time checkpoints', () => {
+  const rows = countVisits([visit({active:1, seconds:4, completed:true, replayed:true})]);
+  const html = report({title:'Made-up puzzle',counts:rows});
+  assert.match(html,/Finished after starting/);
+  assert.match(html,/Chose to replay/);
+  assert.match(html,/15 seconds/);
+  assert.match(html,/60 seconds/);
+  assert.doesNotMatch(html,/for a short game/i);
+});

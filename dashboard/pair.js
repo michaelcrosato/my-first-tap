@@ -45,7 +45,7 @@ function position(marker, point) {
   marker.style.top = (point.y * 100) + '%';
 }
 
-export function startPair(builds) {
+export function startPair(builds, onSwap = () => {}) {
   const screens = pairScreens(builds);
   document.querySelector('dialog.pair[open]')?.close();
   const dialog = element('dialog',null,'pair');
@@ -181,6 +181,7 @@ export function startPair(builds) {
     const buttons = element('footer');
     buttons.append(action('Swap builds and retry',()=>{
       screens.reverse();
+      onSwap();
       answers.length = images.length = 0;
       consent(0);
     },'outline'),action('Finish & clear',close));

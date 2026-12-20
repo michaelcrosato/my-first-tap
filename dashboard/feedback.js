@@ -1,6 +1,6 @@
 // Notes stay out of the visit, volunteer and prediction reports. A key links
 // revisions of one note across exports. It identifies no person or device.
-const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Other'];
+const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Testing guide','Other'];
 const types = ['Issue','Idea','Comment'];
 const priorities = ['Normal','High','Low'];
 const statuses = ['Open','Verified','Fixed'];
@@ -51,13 +51,17 @@ const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 // The form, file and storage contents always go into text or value.
 const template = `
   <div class="fb-head">
-    <div><h1>Team feedback</h1><p>Saved in this browser. Share a JSON file to compare notes.</p></div>
+    <div><h1>Team feedback</h1><p>Saved in this browser. Export includes all notes, even hidden ones.</p></div>
     <div class="fb-actions">
       <button class="fb-export">${icon('export')}Export JSON</button>
       <button class="fb-import">${icon('import')}Import JSON</button>
       <input type="file" accept=".json,application/json" hidden aria-label="Feedback file">
     </div>
   </div>
+  <p class="fb-public">
+    <a href="https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md" target="_blank" rel="noopener noreferrer">Report a public issue on GitHub</a>
+    <span>Opens a new tab. Your notes stay here. Submit only a summary you can share publicly.</span>
+  </p>
   <div class="fb-message" role="status" aria-live="polite"></div>
   <div class="fb-layout">
     <form class="fb-card" autocomplete="off">
@@ -80,7 +84,8 @@ const template = `
         <div class="fb-tabs" role="group" aria-label="Filter by status">${['All',...statuses].map(s => `<button data-status="${s}">${s} <span>0</span></button>`).join('')}</div>
         <div class="fb-pair">
           <label class="fb-search">${icon('search')}<input type="search" placeholder="Search feedback" aria-label="Search feedback"></label>
-          <select aria-label="Filter by feature"><option value="">All features</option>${options(features)}</select>
+          <select class="fb-feature" aria-label="Filter by feature"><option value="">All features</option>${options(features)}</select>
+          <select class="fb-level" aria-label="Filter by priority"><option value="">All priorities</option>${options(priorities)}</select>
         </div>
       </div>
       <div class="fb-list" aria-label="Saved feedback" role="list"></div>
@@ -111,15 +116,24 @@ export function mountFeedback(container,{context,steps} = {}) {
   container.replaceChildren(root);
   const find = selector => root.querySelector(selector);
   const form = find('form'), fields = form.elements;
-  const file = find('[type=file]'), search = find('[type=search]'), feature = find('.fb-controls select');
+  const file = find('[type=file]'), search = find('[type=search]');
+  const feature = find('.fb-feature'), priority = find('.fb-level');
   const list = find('.fb-list'), tabs = root.querySelectorAll('[data-status]');
   const defaults = features.find(f => f.toLowerCase() === String(context).toLowerCase().replaceAll('-',' ')) || 'Overview';
   let notes = [], status = 'All', editing = null, limit = 25;
 
-  function notify(text, error = false) {
+  function notify(text, error = false, submitted = false) {
     const box = find('.fb-message');
+    if (submitted) form.append(box);
+    else find('.fb-public').after(box);
     box.classList.toggle('fb-error',error);
     box.textContent = text;
+    if (submitted) box.scrollIntoView({block:'nearest'});
+  }
+
+  function clearFilters() {
+    status = 'All';
+    search.value = feature.value = priority.value = '';
   }
 
   function read() {
@@ -146,6 +160,9 @@ export function mountFeedback(container,{context,steps} = {}) {
     if (!note && steps) fields.steps.value = steps;
     if (note) for (const k of ['type','priority','text','steps','expected']) fields[k].value = note[k];
     find('form details').open = fields.type.value === 'Issue' || !!(note?.steps || note?.expected);
+    // Both build credits should be readable without scrolling the field.
+    fields.steps.style.height = '';
+    if (fields.steps.value) fields.steps.style.height = Math.min(190,fields.steps.scrollHeight + 2) + 'px';
     find('form h2').textContent = note ? 'Edit feedback' : 'Add feedback';
     find('[type=submit]').textContent = note ? 'Save changes' : 'Save feedback';
     find('.fb-cancel').hidden = !note;
@@ -169,17 +186,24 @@ export function mountFeedback(container,{context,steps} = {}) {
       }
       if (patch?.text) {
         reset();
-        status = 'All';
-        search.value = feature.value = '';
+        clearFilters();
       }
-      notify(entry ? 'Saved in this browser.' : 'Deleted from this browser.');
-    } catch (error) { notify(error.message,true); }
+      notify(entry ? 'Saved in this browser.' : 'Deleted from this browser.',false,!!patch?.text);
+    } catch (error) { notify(error.message,true,!!patch?.text); }
     render();
+    // Changing a status reorders the list. Keep focus on that note or
+    // return to the active filter when the note has left the filtered list.
+    if (patch?.status) (find('[data-note="' + note.key + '"] select') || find('[data-status][aria-pressed=true]')).focus();
   }
 
-  function card(note) {
+  function card(note, index) {
     const row = find('template').content.firstElementChild.cloneNode(true);
     const get = selector => row.querySelector(selector);
+    row.dataset.note = note.key;
+    const description = 'note ' + (index + 1) + ' · ' + note.feature + ' · ' + note.text.slice(0,60);
+    get('select').setAttribute('aria-label','Status for ' + description);
+    get('.fb-edit').setAttribute('aria-label','Edit ' + description);
+    get('.fb-delete').setAttribute('aria-label','Delete ' + description);
     get('b').textContent = note.type;
     get('span').textContent = note.feature;
     get('.fb-priority').textContent = note.priority + ' priority';
@@ -214,7 +238,8 @@ export function mountFeedback(container,{context,steps} = {}) {
     limit = more === true ? limit + 25 : 25;
     const query = search.value.trim().toLowerCase();
     const matches = notes.filter(n => (!feature.value || feature.value === n.feature) &&
-      [n.type,n.feature,n.priority,n.text,n.steps,n.expected].some(v => v.toLowerCase().includes(query)));
+      (!priority.value || priority.value === n.priority) &&
+      [n.type,n.feature,n.priority + ' priority',n.text,n.steps,n.expected].some(v => v.toLowerCase().includes(query)));
     for (const tab of tabs) {
       const name = tab.dataset.status;
       tab.setAttribute('aria-pressed',String(status === name));
@@ -230,8 +255,7 @@ export function mountFeedback(container,{context,steps} = {}) {
         ? '<div class="fb-card fb-empty" role="listitem"><h2>No matching feedback</h2><button>Clear filters</button></div>'
         : `<div class="fb-card fb-empty" role="listitem">${icon('note')}<h2>No feedback yet</h2><p>Save a note or import a teammate’s file.</p></div>`;
       if (notes.length) find('.fb-empty button').onclick = () => {
-        status = 'All';
-        search.value = feature.value = '';
+        clearFilters();
         render();
       };
     }
@@ -244,8 +268,11 @@ export function mountFeedback(container,{context,steps} = {}) {
     selected.focus({preventScroll:true});
     selected.scrollIntoView({block:'center'});
   };
-  search.oninput = feature.onchange = render;
-  fields.text.oninput = () => fields.text.setCustomValidity('');
+  search.oninput = feature.onchange = priority.onchange = render;
+  form.oninput = () => {
+    fields.text.setCustomValidity('');
+    if (form.contains(find('.fb-message'))) notify('');
+  };
   form.onchange = event => {
     if (event.target.name === 'type' && !fields.steps.value && !fields.expected.value)
       find('form details').open = fields.type.value === 'Issue';
@@ -283,8 +310,7 @@ export function mountFeedback(container,{context,steps} = {}) {
       const updated = next.filter(n => !old.has(n)).length - added;
       if (added || updated) save(next);
       else notes = next;
-      status = 'All';
-      search.value = feature.value = '';
+      clearFilters();
       render();
       notify(`${added} added · ${updated} updated · ${incoming.length - added - updated} unchanged`);
     } catch (error) { notify(error.message,true); }

@@ -16,10 +16,12 @@ if (demo) {
   grid.hidden = true;
 }
 let allowed = false, lights = [], progress, loading, waitingForMove = false;
+let saved = null;
 
-function publish(visit, notice) {
+function publish(visit, notice, refresh = false) {
   if (!allowed || !embedded) return;
-  parent.postMessage({ type:'first-tap:demo', visit }, location.origin);
+  saved = visit;
+  parent.postMessage({ type:'first-tap:demo', visit, ...(refresh && { refresh:true }) }, location.origin);
   if (notice) {
     get('status').textContent = notice;
     waitingForMove = false;
@@ -80,6 +82,7 @@ function choose(count) {
       get('elapsed').textContent = '0 / 15 s';
       get('status').textContent = embedded ? 'Your first move starts the clock.' : 'Save a copy before you leave.';
     }
+    let reached = false;
     progress = setInterval(() => {
       const row = firstTap.visit();
       const seconds = Math.min(15, Math.floor(row?.seconds ?? 0));
@@ -87,10 +90,17 @@ function choose(count) {
         get('time').value = seconds;
         get('elapsed').textContent = seconds + ' / 15 s';
       }
-      if (seconds >= 15) {
+      if (seconds >= 15 && !reached) {
+        reached = true;
         if (embedded) publish(row, '15 seconds reached.');
-        else get('status').textContent = '15 seconds of active play reached. Save your visit below.';
-        clearInterval(progress);
+        else {
+          get('status').textContent = '15 seconds of active play reached. Save your visit below.';
+          clearInterval(progress);
+        }
+      } else if (saved && row && (row.active !== saved.active || row.seconds !== saved.seconds)) {
+        // Refresh an existing dashboard report at most once per meter tick.
+        // This includes the first move after an early save and later replays.
+        publish(row, null, true);
       }
     }, 250);
   }
@@ -154,7 +164,7 @@ get('pause').onclick = () => {
 get('save').onclick = () => {
   const row = firstTap.visit();
   if (!row) return;
-  if (embedded) return publish(row, 'Visit saved.');
+  if (embedded) return publish(row, 'Visit saved. New moves update your report.');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(row) + '\n'], {type:'application/x-ndjson'}));
   link.download = 'visit.jsonl';

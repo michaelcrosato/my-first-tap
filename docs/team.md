@@ -59,7 +59,15 @@ visit from First Tap's experiment. Ordinary site activity can still count. Test 
 
 Use **Give feedback** from the screen you are testing. Include the browser, screen size, exact steps, what happened and what you expected. Avoid names, contact details, private links, visitor numbers, credentials and volunteer codes.
 
-Choose **Export JSON** and share the file privately with your team lead. The lead opens **Give feedback → Import JSON** for each file, chooses Open, searches for High priority, marks fixes, and exports a combined file. A teammate on another computer imports it to retest. There is no central database. Notes in localhost, the published dashboard and other browsers are separate.
+Choose **Export JSON** and share the file privately with your team lead. The lead opens **Give feedback → Import JSON** for each file, chooses Open, sets the priority filter to High, marks fixes, and exports a combined file. A teammate on another computer imports it to retest. There is no central database. Notes in localhost, the published dashboard and other browsers are separate.
+
+## Put feedback where the team can review it
+
+**Save feedback** keeps the note in this browser. The repository cannot see those notes, and the public site does not upload them. Use the JSON exchange above for private review.
+
+For a problem that can be described publicly, select **Report a public issue on GitHub** on the feedback page or [open the issue form](https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md). This opens GitHub without copying the note. Write a short example and submit it yourself. The team can also add sanitized observations to [the retest guide](dashboard-feedback.md) in a commit.
+
+Keep names, keys, private links, volunteer codes and real visitor data out of the repository. If the issue involves a build comparison, include both build names, the selected scene and the order you tried them in.
 
 Only people the owner chooses should get the [volunteer link](https://michaelcrosato.github.io/my-first-tap/). See the [invitation and retention instructions](volunteer.md). Opening a hosted page sends a normal page request to GitHub Pages. Feedback, imported reports and answers stay on the device unless you choose to share them.
 

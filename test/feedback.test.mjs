@@ -28,3 +28,10 @@ test('repeated files merge by note, keep the latest edit, and preserve unrelated
   assert.deepEqual(mergeFeedback(merged,[note,{...edited,status:'Fixed'}]),merged);
   assert.equal(note.status,'Open');
 });
+
+test('saved guide notes and build notes survive a two-person exchange', () => {
+  const guide = {...note,feature:'Testing guide',text:'The first step was easy to follow.'};
+  const build = {...note,key:'b'.repeat(32),feature:'Game builds',priority:'Low',steps:'Ferry Go Rising · xhigh'};
+  const combined = mergeFeedback([guide],parseFeedback(file([build,guide])));
+  assert.deepEqual(parseFeedback(file(combined)),[guide,build]);
+});

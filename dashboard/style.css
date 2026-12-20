@@ -167,6 +167,8 @@ a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
 .journey [aria-current] span{background:var(--accent);color:white}
 #summary{margin-bottom:20px}
 .play-frame.choosing{height:420px}
+#practice [data-progress]{display:grid;gap:12px}
+@media(max-width:730px){#practice [data-progress]{min-width:0}#practice .btn{flex-shrink:0}}
 #summary .ticks,#summary .meter-top{max-width:410px}
 #summary .toolbar{margin:4px 0 0;gap:20px}
 #file-error{color:#93321e}

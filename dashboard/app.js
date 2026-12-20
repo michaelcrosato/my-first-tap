@@ -1,5 +1,6 @@
 import { mountFeedback } from './feedback.js';
 import { readRows } from './src/deltas.js';
+import { parseReportFile } from './src/report-input.js';
 import { renderReport } from './src/render.js';
 
 const byId = id => document.getElementById(id);
@@ -140,8 +141,13 @@ function updatePractice(){
   if (counting===false) {
     box.innerHTML='<h2>Playing without tracking</h2><p>No report will be created for this game. Choose Start a new trial to change your mind.</p>';
   } else if (saved && visit) {
-    box.innerHTML='<h2>Practice saved</h2>'+milestones()+
-      '<a href="#report" data-mode="visit" class="btn">View my results'+icon('arrow')+'</a>';
+    // Keep the link mounted while the player keeps moving. A fresh time
+    // should neither steal keyboard focus nor interrupt a tap on results.
+    if (!box.querySelector('[data-progress]')) {
+      box.innerHTML='<h2>Practice saved</h2><div data-progress aria-live="off"></div>'+
+        '<a href="#report" data-mode="visit" class="btn">View my results'+icon('arrow')+'</a>';
+    }
+    box.querySelector('[data-progress]').innerHTML=milestones();
   } else {
     box.innerHTML = counting ? '<h2>Try a move</h2><p>Finish the puzzle or reach 15 seconds to see your results. Choose Save this visit to check earlier.</p>' :
       '<h2>Choose how to play</h2><p>Choose <b>Play with a report</b> to see your results. Either choice opens the puzzle immediately.</p>';
@@ -154,10 +160,18 @@ addEventListener('message', e=>{
     frame.classList.toggle('choosing',counting===null);
     saved=false;
     updatePractice();
+    // A shorter choice panel can leave both actions above the phone's
+    // viewport after clearing a trial at the bottom of the puzzle.
+    if (counting===null) requestAnimationFrame(()=>{
+      if (frame?.classList.contains('choosing') && frame.getBoundingClientRect().top < byId('bar').offsetHeight) {
+        frame.scrollIntoView({block:'center'});
+      }
+    });
     return;
   }
   if (e.data?.type!=='first-tap:demo') return;
   const item = e.data.visit;
+  if (e.data.refresh && (!saved || counting!==true || !item)) return;
   if (item !== null) {
     if (!Number.isFinite(item?.seconds ?? 0)) return;
     try { readRows([item]); } catch { return; }
@@ -214,7 +228,12 @@ async function reports() {
       status.innerHTML='Made-up data · <a href="example.jsonl" download>Download the example visits</a>.';
     } else {
       const own = mode==='visit';
-      html=renderReport(css,own?{title:'Night Lights',subtitle:'Your practice visit only. One visit cannot establish a trend.',counts:readRows([visit])}:candidate);
+      if (own) {
+        const time = practice();
+        const result = visit.completed ? 'Puzzle solved. ' : '';
+        const duration = time === null ? (visit.active===false ? 'No moves yet.' : 'Active time unknown.') : time.toFixed(1)+' seconds of active play.';
+        html=renderReport(css,{title:'Night Lights',subtitle:result+duration+' One practice visit in this tab.',counts:readRows([visit])});
+      } else html=renderReport(css,candidate);
       if (!own) custom=candidate;
       status.innerHTML=own?'<button class="plain" id="download-row">Download visit</button> · <button class="plain" id="forget">Clear practice visit</button>':'Local file · Read in this tab only.';
     }
@@ -240,10 +259,7 @@ async function reports() {
       if (f.size>8*1024*1024) throw Error();
       const raw=(await f.text()).trim();
       if (started!==revision || !viewer.isConnected) return;
-      if (!raw) throw Error();
-      const input=f.name.endsWith('.json') ? JSON.parse(raw) : raw.split(/\r?\n/).filter(line=>line.trim()).map(line=>JSON.parse(line));
-      const candidate=Array.isArray(input) ? {title:'Imported visits',counts:readRows(input)} : input.kind==='players' ? {counts:input} : input;
-      if (!candidate?.counts && !candidate?.tables?.length) throw Error();
+      const candidate = parseReportFile(raw,f.name);
       await show('import',candidate);
     } catch { if (viewer.isConnected) byId('file-error').textContent='Check the file. Choose a First Tap counts JSON or visits JSONL up to 8 MB.'; }
     event.target.value='';
@@ -279,7 +295,8 @@ function guide(){
         <li><a href="#feedback">Log feedback</a>. Include the feature, what you tried, what happened and what you expected. No names, visitor data or keys.</li>
       </ol>
       <h2>Combine the team's notes</h2>
-      <p>Notes live in this browser only. Choose <b>Export JSON</b> on Feedback and give the file to your team lead. The lead can use <b>Import JSON</b> for each teammate's file to combine notes. A different browser or computer starts empty.</p>
+      <p>Notes live in this browser only. Choose <b>Export JSON</b> on Feedback and give the file to your team lead. The lead can use <b>Import JSON</b> to combine notes, then filter by priority. A different browser or computer starts empty.</p>
+      <p>For a public bug report, use <b>Report a public issue on GitHub</b> under Give feedback. Write a short example without private details. Nothing from your notes is copied automatically.</p>
       <p>A first-time volunteer needs a fresh look at the pictures. Send volunteers only the study link, never the dashboard. The owner handles invitations.</p>
       ${link('night-lights','Start a playtest')}
     </section>`;

@@ -94,6 +94,16 @@ async function check(browser,width,name) {
   assert.equal(await modal.locator('.pair-marker').count(),1);
   await modal.getByText('Finish & clear').click();
   await empty();
+  // The order on the comparison, shared URL and feedback must be the order just tried.
+  assert.deepEqual(await page.locator('.build-photo img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src'))),[second,first]);
+  const query = new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
+  assert.equal(query.get('a'),second.split('/')[2]);
+  assert.equal(query.get('b'),first.split('/')[2]);
+  await page.locator('#give').click();
+  const steps = await page.locator('textarea[name=steps]').inputValue();
+  assert.match(steps,/^A .*GPT-6.3 Astra.*\nB .*Claude Opus 5.5/);
+  await page.goBack();
+  await start.waitFor();
   await page.locator('[data-scenes] button').nth(1).click();
   const selected=await page.locator('.build-photo img').first().getAttribute('src');
   assert.notEqual(selected,first);

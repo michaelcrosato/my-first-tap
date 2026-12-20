@@ -28,7 +28,7 @@ export function pages() {
   for (const name of ['app.js','style.css','feedback.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css']) {
     files.set(name, read('dashboard/'+name));
   }
-  for (const name of ['clock.js','counts.js','deltas.js','stats.js','compare.js','render.js','report.css']) {
+  for (const name of ['clock.js','counts.js','deltas.js','stats.js','compare.js','report-input.js','render.js','report.css']) {
     files.set('src/'+name,read('src/'+name));
   }
   for (const [key,html] of Object.entries(buildStudyPages())) files.set(key.slice(1)+'.html',html);

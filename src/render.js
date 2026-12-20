@@ -66,10 +66,13 @@ function journey(c, suggestion) {
   const short = c.shortBefore != null;
   const eligible = key => !short || !marks.includes(key) || Number(key.slice(1)) < c.shortBefore;
   const played = marks.filter(eligible).map(key => [stages[key], c.afterStart[key]]);
-  if (short) played.push(['Completed', c.completed], ['Chose to replay', c.replayed]);
+  // Show genuine completion and replay signals even for games without a
+  // fixed maximum duration. Finishing quickly is a valid practice result.
+  if (short || c.completed.known || c.replayed.known) played.push(['Completed', c.completed], ['Chose to replay', c.replayed]);
+  const finishedEarly = c.total===1 && c.completed.reached===1 && c.stages.s15.missed===1;
   return `
     <div class="cards">
-      ${short && !eligible('s15') ? card('Finished after starting', c.completed) : card('New visitors reaching 15s', c.stages.s15)}
+      ${finishedEarly || (short && !eligible('s15')) ? card('Finished after starting', c.completed) : card('New visitors reaching 15s', c.stages.s15)}
       ${card('Started active play', c.stages.active)}
       ${card('Players back in a week', c.returned)}
     </div>
