@@ -22,7 +22,7 @@ dialog.pair{
 .pair .pair-image{display:block;position:relative;padding:0;margin:auto;overflow:hidden;max-width:100%;border-radius:8px}
 .pair button.pair-image{cursor:crosshair;touch-action:manipulation}
 .pair img{display:block;max-width:100%;height:auto;user-select:none;-webkit-touch-callout:none}
-.pair button img{max-height:calc(100dvh - 242px);min-height:0}
+.pair button.pair-image img{max-height:calc(100dvh - 242px);min-height:0}
 .pair footer span{font-size:16px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:680}
 .pair .pair-pointer,.pair .pair-marker{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;
   pointer-events:none;width:clamp(18px,3vw,28px);aspect-ratio:1;box-shadow:0 0 0 2px #000b;display:grid;place-items:center;line-height:1}
@@ -37,6 +37,18 @@ dialog.pair{
 .pair .pair-cards b{font-size:14px;color:var(--accent)}
 .pair .pair-cards h3{font-size:17px;margin:3px 0 0;line-height:1.25}
 .pair .pair-cards p{font-size:14px;color:var(--muted)}
+.pair .pair-enlarge{width:100%;padding:0;border-radius:8px;cursor:zoom-in}
+.pair .pair-enlarge img,.pair[data-mode=zoom] img{width:100%;border-radius:8px}
+.pair .pair-open{display:block;font-size:14px;font-weight:650;line-height:2;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px}
+.pair[data-mode=zoom]{width:min(1100px,100vw - 12px);padding:16px}
+.pair[data-mode=zoom] header,.pair[data-mode=zoom] h2{margin-bottom:10px}
+.pair[data-mode=zoom] .pair-body{gap:12px}
+.pair .pair-tools{display:flex;flex-wrap:wrap;gap:8px}
+.pair .pair-tools button{padding-inline:10px}
+.pair[data-mode=zoom] .pair-image{width:min(100%,calc(max(300px,100dvh - 285px) * var(--aspect)));overflow:visible}
+.pair[data-mode=zoom] .pair-marker{width:clamp(26px,4vw,38px);font-size:16px}
+.pair[data-mode=zoom] p{font-size:15px}
 @media(max-width:560px){
   .pair[data-mode=results] footer button{width:100%}
   .pair .pair-cards b{font-size:13px;min-height:2.9em}
@@ -47,12 +59,14 @@ dialog.pair{
   .pair header b,.pair .pair-stop{font-size:12px}
 }
 @media(max-height:610px){
-  .pair[data-mode=consent] .pair-body{gap:10px}
-  .pair[data-mode=consent] header,.pair[data-mode=consent] h2{margin-bottom:10px}
+  .pair:is([data-mode=consent],[data-mode=results]) .pair-body{gap:9px}
+  .pair:is([data-mode=consent],[data-mode=results]) :is(header,h2){margin-bottom:10px}
   .pair[data-mode=consent] .pair-note{padding:10px}
+  .pair[data-mode=results] .pair-body>p{font-size:14px}
+  .pair .pair-cards article{gap:3px}
 }
 @media(max-height:460px) and (min-width:550px){
   .pair[data-mode=turn] .pair-body{grid-template-columns:minmax(0,1fr) 125px;align-items:center}
-  .pair button img{max-height:calc(100dvh - 167px)}
+  .pair button.pair-image img{max-height:calc(100dvh - 167px)}
   .pair[data-mode=turn] footer{align-content:center;justify-content:center}
 }

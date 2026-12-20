@@ -5,9 +5,19 @@ const escape = text => String(text ?? 'Unknown').replaceAll('&', '&amp;').replac
 const number = n => Number.isFinite(n) ? n.toLocaleString('en-US') : 'Unknown';
 const percent = p => p == null ? 'Unknown' : number(Math.round(p * 1000) / 10) + '%';
 const seconds = t => Number.isFinite(t) ? t.toFixed(1) + 's' : '—';
-const range = r => r ? r.map(percent).join('–') : 'Unknown';
+function interval(s) {
+  if (!s.interval) return '';
+  const [lo,hi] = s.interval.map(percent);
+  return lo === hi ? 'About ' + lo : lo + '–' + hi;
+}
 const warning = s => s.total && !s.reliable ? '<em>Unreliable</em>' : '';
-const band = s => `<span>95% interval ${range(s.interval)}</span> <span>Possible ${range(s.range)}</span>`;
+
+function bounds(s) {
+  if (!s.unknown) return '';
+  const [lo,hi] = s.range.map(percent);
+  const subject = s.unknown === 1 ? 'the unknown visit' : 'all unknown visits';
+  return `<small>If ${subject} fell short, the share is ${lo}. If ${s.unknown === 1 ? 'it' : 'they'} reached this step, ${hi}.</small>`;
+}
 
 function table({ title, note, headers, rows }) {
   const wide = headers.length >= 4;
@@ -25,9 +35,11 @@ function table({ title, note, headers, rows }) {
 }
 
 function card(label, s) {
-  return `<article class="card"><h3>${label}</h3><strong>${percent(s.rate)}</strong> ${warning(s)}
+  return `<article class="card"><h3>${label}</h3>
+    <div class="estimates"><div><small>Share of known</small><strong>${percent(s.rate)}</strong></div>
+      ${s.interval ? `<div><small>95% interval</small><strong>${interval(s)}</strong></div>` : ''}</div>
     <p>${number(s.reached)} of ${number(s.known)} known · ${number(s.unknown)} unknown</p>
-    <small>${band(s)}</small></article>`;
+    ${warning(s)}${bounds(s)}</article>`;
 }
 
 function line(label, s, focus) {
@@ -39,7 +51,8 @@ function line(label, s, focus) {
     <span><small>Reached</small>${number(s.reached)}</span>
     <span><small>Missed</small>${number(s.missed)}</span>
     <span><small>Unknown</small>${number(s.unknown)}</span>
-    <div class="rate"><b>${percent(s.rate)}</b> ${warning(s)}<small>${band(s)}</small></div>
+    <div class="rate"><b>${percent(s.rate)}</b> ${warning(s)}
+      ${s.interval ? `<small>95% interval</small><b>${interval(s)}</b>` : ''}${bounds(s)}</div>
   </div>`;
 }
 
@@ -70,14 +83,25 @@ function journey(c, suggestion) {
   // fixed maximum duration. Finishing quickly is a valid practice result.
   if (short || c.completed.known || c.replayed.known) played.push(['Completed', c.completed], ['Chose to replay', c.replayed]);
   const finishedEarly = c.total===1 && c.completed.reached===1 && c.stages.s15.missed===1;
+  const finish = finishedEarly || (short && !eligible('s15'));
+  const main = finish ? c.completed : c.stages.s15;
+  // A display caution, never a decision rule. At ten known outcomes or
+  // fewer, changing just one moves the observed share by at least 10 points.
+  const caution = main.known === 0 ? 'No outcomes are known for this measure yet.' :
+    main.known <= 10 ? 'Changing one known result would move this share by at least 10 percentage points. Wait for more visits before drawing conclusions.' :
+    'Treat this as an idea to test.';
   return `
+    <p class="reading">The 95% interval shows which rates are plausible for similar visitors, based on the visits with known results. A wider interval means a less precise estimate.</p>
     <div class="cards">
-      ${finishedEarly || (short && !eligible('s15')) ? card('Finished after starting', c.completed) : card('New visitors reaching 15s', c.stages.s15)}
+      ${card(finish ? 'Finished after starting' : 'New visitors reaching 15s', main)}
       ${card('Started active play', c.stages.active)}
       ${card('Players back in a week', c.returned)}
     </div>
-    ${suggestion ? `<aside><b>What to try</b> ${escape(suggestion)}</aside>` : ''}
-    ${path('From arrival to play', `Of ${number(c.total)} measured new visitors. Each step stands on its own. Solid means reached, stripes mean unknown. The possible range counts unknown visits both ways. More than one in five unknown makes a share unreliable.`,
+    ${suggestion ? `<aside><b>What to try</b> ${escape(suggestion)}
+      <p>${number(c.total)} measured new ${c.total === 1 ? 'visit' : 'visits'}.
+      ${finish ? 'Completion' : 'Reaching 15 seconds'} · ${number(main.known)} known · ${number(main.unknown)} unknown${main.interval ? ' · 95% interval ' + interval(main) : ''}.</p>
+      <p>${caution}</p></aside>` : ''}
+    ${path('From arrival to play', `Of ${number(c.total)} measured new ${c.total === 1 ? 'visitor' : 'visitors'}. Each step stands on its own. Solid means reached, stripes mean unknown. More than one in five unknown makes a share unreliable.`,
       Object.keys(stages).filter(eligible).map(key => [stages[key], c.stages[key]]))}
     <div class="columns">
       ${table({title: 'Who we counted', note: 'Only measured first visits enter the path.', headers: ['Group', 'Count'], rows: coverage})}

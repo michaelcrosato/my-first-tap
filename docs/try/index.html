@@ -38,7 +38,11 @@ fieldset{display:flex;flex-wrap:wrap;gap:6px;padding:0;border:0;margin:26px 0 18
 legend{margin:0 0 9px;padding:0}
 fieldset label{gap:7px;padding:10px 11px;background:white;border:1px solid var(--rule);border-radius:12px;cursor:pointer;min-height:44px;font-weight:500;font-size:15px}
 fieldset label:has(:checked){border-color:var(--green);background:var(--pale)}
-#code{font:14px/1.4 monospace}
+.notice{padding:10px 13px;border-radius:10px;color:#12473d;background:var(--pale);font-size:16px;font-weight:560}
+#required{color:var(--muted);font-size:15px;margin:8px 0 12px}
+#code-label{display:block;margin-top:12px}
+#code{font:14px/1.4 monospace;resize:none;overflow-wrap:anywhere;word-break:break-all}
+#copied:empty{display:none}
 #copied,.credit{font-size:14px;color:var(--muted);margin:12px 0 0}
 .credit{padding-top:16px;border-top:1px solid var(--rule)}
 main.showing{height:100vh;height:100dvh;min-height:0;max-width:840px;display:flex;flex-direction:column;padding:0 10px 10px}
@@ -52,6 +56,7 @@ main.showing{height:100vh;height:100dvh;min-height:0;max-width:840px;display:fle
 #picture{max-width:100%;max-height:100%;height:auto;width:auto;object-fit:contain;user-select:none;touch-action:manipulation;cursor:pointer}
 #words{flex-shrink:0;margin:0 auto;font-size:15px;line-height:1.35;max-width:48ch;padding:0 5px}
 #words:empty{display:none}
+#stay{margin:0 6px;border-top:1px solid var(--rule);padding-top:6px;font-size:13px;color:var(--muted);line-height:1.25}
 #wait{width:auto;font-size:16px;padding:9px 26px;background:#fff;border:1px solid #728e86;color:var(--ink)}
 @media(max-height:730px){header{height:54px}.kicker{margin-top:4px}h1{margin-bottom:10px}body{font-size:16px}.details{padding:12px 14px;font-size:15px}.check{margin:10px 0}#trial{gap:4px}.showing header{height:44px}}
 @media(max-height:460px){#words{font-size:13px}.brand{font-size:16px}.brand i{display:none}}
@@ -79,19 +84,22 @@ main.showing{height:100vh;height:100dvh;min-height:0;max-width:840px;display:fle
     <h1 id="task"></h1>
     <p>You'll see <span id="count"></span> pictures, starting with the ad. You have five seconds for each one.</p>
     <p>Tap where you would on the picture. Choose <b>I'd wait</b> if you'd deliberately wait. You can also do nothing.</p>
-    <p>Each picture appears once. There are no right answers. Nothing opens when you tap.</p>
+    <p>Each picture appears once. Text may continue below the edge. A picture doesn’t scroll or open links. There are no right answers.</p>
+    <p class="notice">Stay on this page while a picture is showing. Switching apps or hiding the page ends the test and clears all your answers.</p>
     <button id="ready">Show the ad</button>
   </section>
   <section id="trial" hidden>
     <div class="line"><b id="progress"></b><span id="elapsed"></span></div>
     <div class="media"><div class="frame"><img id="picture" alt="Test picture" draggable="false"></div>
     <p id="words"></p></div>
+    <p id="stay">Hiding this page now clears all answers.</p>
     <div class="line"><span class="time" role="timer" id="time"></span><button id="wait">I'd wait</button></div>
   </section>
   <section id="questions" hidden>
     <span class="kicker" id="step"></span>
     <h1>What stood out?</h1>
-    <p>Short answers are fine. Skip any question. Please leave out personal details.</p>
+    <p class="notice" role="status" id="recorded"></p>
+    <p>These three answers are optional. Please leave out personal details.</p>
     <label>What did you see?<textarea maxlength="180" rows="2"></textarea></label>
     <label><span id="expect"></span><textarea maxlength="180" rows="2"></textarea></label>
     <label>What nearly stopped you, if anything?<textarea maxlength="180" rows="2"></textarea></label>
@@ -101,27 +109,28 @@ main.showing{height:100vh;height:100dvh;min-height:0;max-width:840px;display:fle
     <span class="kicker">Last step</span>
     <h1>How did it compare?</h1>
     <fieldset><legend>Was the game what the ad showed?</legend>
-      <label><input name="match" type="radio" value="yes">Yes</label>
+      <label><input name="match" type="radio" value="yes" required>Yes</label>
       <label><input name="match" type="radio" value="partly">Partly</label>
       <label><input name="match" type="radio" value="no">No</label>
       <label><input name="match" type="radio" value="unsure">Unsure</label>
     </fieldset>
     <fieldset><legend>Had you seen the game before today?</legend>
-      <label><input name="familiar" type="radio" value="yes">Yes</label>
+      <label><input name="familiar" type="radio" value="yes" required>Yes</label>
       <label><input name="familiar" type="radio" value="no">No</label>
       <label><input name="familiar" type="radio" value="unsure">Unsure</label>
     </fieldset>
     <label class="check"><input type="checkbox" id="quote">It's OK to publish my words. (Optional)</label>
-    <button id="make" disabled>Show my code</button>
+    <p id="required" role="status">Answer both questions to get your code.</p>
+    <button id="make" aria-describedby="required" disabled>Show my code</button>
   </section>
   <section id="share" hidden>
     <span class="kicker">All done</span>
     <h1>Thanks for trying it</h1>
     <p>Your code contains your answers. Nothing has been sent. Copy it and send it privately to the person who invited you if you'd like them to use it.</p>
-    <label>Your answer code<textarea readonly id="code" rows="4"></textarea></label>
-    <button id="copy">Copy code</button>
+    <button id="copy">Copy full code</button>
     <p role="status" id="copied"></p>
-    <button class="link" id="clear">Clear this page</button>
+    <button class="link" id="clear">Stop &amp; clear</button>
+    <label id="code-label">Your code<textarea readonly id="code" rows="2"></textarea></label>
     <p class="credit" id="credit"></p>
   </section>
   <section id="stopped" hidden>
@@ -154,6 +163,7 @@ function stop() {
   closed = true;
   clearInterval(timer);
   answers = [];
+  $('recorded').textContent = $('copied').textContent = '';
   picture.removeAttribute('src');
   for (const el of document.querySelectorAll('input')) el.checked = false;
   for (const el of document.querySelectorAll('textarea')) el.value = '';
@@ -199,6 +209,9 @@ function finish(action, point = {}) {
   picture.removeAttribute('src');
   $('words').textContent = '';
   $('step').textContent = $('progress').textContent;
+  $('recorded').textContent = {
+    tap:'You tapped the picture.', wait:'You chose to wait.', nothing:'Time ran out.'
+  }[answers[index].action];
   $('expect').textContent = index ? 'What did you expect to happen next?' : 'What did you expect to see and do after tapping the ad?';
   $('next').textContent = index + 1 < study.screens.length ? 'Next picture' : 'Last questions';
   $('next').disabled = false;
@@ -222,7 +235,23 @@ $('next').onclick = () => {
 };
 
 const choice = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
-$('finish').onchange = () => { $('make').disabled = !(choice('match') && choice('familiar')); };
+$('finish').onchange = () => {
+  const answered = [choice('match'), choice('familiar')].filter(Boolean).length;
+  $('make').disabled = answered !== 2;
+  $('required').textContent = ['Answer both questions to get your code.',
+    'One more answer to get your code.', 'Both questions answered.'][answered];
+};
+
+// Keep the actions within reach even for long codes. Fit the entire
+// code below them so manual selection does not miss a hidden last line.
+function fitCode() {
+  if ($('share').hidden) return;
+  const code = $('code');
+  code.style.height = 'auto';
+  code.style.height = code.scrollHeight + code.offsetHeight - code.clientHeight + 2 + 'px';
+}
+window.addEventListener('resize', fitCode);
+$('code').onclick = () => $('code').select();
 $('make').onclick = () => {
   const response = {
     kind:'volunteers', id:study.id, consent:true, date:new Date().toISOString().slice(0,10),
@@ -234,15 +263,17 @@ $('make').onclick = () => {
   $('code').value = 'FT1.' + btoa(raw).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
   $('credit').textContent = study.credit;
   page('share');
+  fitCode();
 };
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('code').value);
-    $('copied').textContent = 'Code copied.';
+    if (!closed) $('copied').textContent = 'The full code is on your clipboard.';
   } catch {
-    $('code').focus();
+    if (closed) return;
+    $('code').focus({preventScroll:true});
     $('code').select();
-    $('copied').textContent = 'Use your device’s Copy command on the selected code.';
+    $('copied').textContent = 'The full code is selected. Use your device’s Copy command.';
   }
 };
 </script>

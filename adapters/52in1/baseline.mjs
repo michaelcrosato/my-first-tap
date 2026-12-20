@@ -44,11 +44,11 @@ export function returnTable(until, rows, marks = false) {
     kind: 'players', title: 'Who opened another game within a week?',
     note: `First recorded game opens in the 35 days before ${until} UTC. Any game opened 12 hours to 7 days later counts once. Wait a whole week. Leave out first opens heard of over a minute late or without a receipt time. Both groups count as unknown. Another browser may look new. A game open alone does not show active play.` +
       (marks ? ' The mark groups use the first play record only. Missing marks stay outside both groups.' : ''),
-    headers: ['Group', 'Back / known', 'Share', '95% interval', 'Unknown', 'Week open', 'Late', 'Possible range'],
+    headers: ['Group', 'Back / known', 'Share', '95% interval', 'Unknown', 'Week open', 'Late', 'If unknowns stayed away / returned'],
     rows: groups.map(([label, data]) => {
       const r = returns(data);
       return [label, r.reached + ' / ' + r.known, pct(r.rate) + (r.known && !r.reliable ? ' · unreliable' : ''),
-        span(r.interval), r.unknown, r.pending, r.late, span(r.range)];
+        span(r.interval), r.unknown, r.pending, r.late, r.unknown ? r.range.map(pct).join(' / ') : '—'];
     }),
   };
 }

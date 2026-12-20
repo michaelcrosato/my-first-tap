@@ -29,6 +29,7 @@ async function check(browser, width, name) {
   });
   await page.goto(site + '#split-test');
   const panel = page.locator('.split');
+  const landing = panel.locator('.sp-landing');
   const tap = label => panel.getByRole('button', { name:label, exact:true }).click();
   const outcome = panel.locator('.sp-verdict h3');
   const amount = () => panel.locator('.sp-size').textContent();
@@ -38,6 +39,14 @@ async function check(browser, width, name) {
   };
   assert.match(await amount(), /2,402/);
   assert.equal(await outcome.textContent(),'Keep it');
+  assert.equal(await panel.locator('.sp-compare .sp-landing').count(),0);
+  assert.match(await landing.locator('h3').innerText(),/All new arrivals/);
+  assert.match(await landing.innerText(),/Made-up visits/);
+  assert.match(await landing.innerText(),/8,000 arrivals · 825 of 7,926 known reached 15 seconds · 74 unknown/);
+  assert.match(await landing.innerText(),/10\.41% of known arrivals/);
+  assert.match(await landing.innerText(),/never chose Play/);
+  assert.match(await panel.locator('.sp-rule').innerText(),/counts each unknown as a miss/);
+  assert.doesNotMatch(await panel.innerText(),/Possible /);
   await shot('gain');
   await panel.getByLabel('Relative lift').fill('10');
   await panel.getByLabel('Current share').fill('30');
@@ -54,12 +63,17 @@ async function check(browser, width, name) {
     assert.equal(await outcome.textContent(),verdict);
     const ready = !['Too early','Uneven split'].includes(verdict);
     assert.equal(await panel.locator('.sp-row').count(), ready ? 3 : 0);
+    assert.equal(await landing.isVisible(),ready);
     if (ready) {
       assert.match(await panel.locator('[data-check="15"]').innerText(),/25 unknown/);
       assert.match(await panel.locator('[data-check="15"]').innerText(),/95% interval/);
     }
     if (label === '60s loss') assert.match(await panel.locator('.sp-verdict').innerText(),/60-second/);
-    if (label === 'Too early') await shot('early');
+    if (label === 'Too early') {
+      assert.match(await panel.locator('.sp-verdict').innerText(),/Both groups are still short of 2,402 visits\. A needs 1,202 more\. B needs 1,222 more/);
+      assert.match(await panel.locator('.sp-meta').innerText(),/Last closed day counted · 2025-01-01 UTC/);
+      await shot('early');
+    }
   }
   await panel.locator('summary').click();
   const [download] = await Promise.all([page.waitForEvent('download'), tap('Download made-up JSON')]);
@@ -73,10 +87,34 @@ async function check(browser, width, name) {
   await open(JSON.stringify(sample));
   await panel.locator('.sp-verdict').getByText(/Local file/).waitFor();
   assert.match(await panel.locator('[data-check="15"]').innerText(),/325 of 2,500/);
+  const changed = async data => {
+    const result = panel.locator('.sp-result');
+    const old = await result.innerText();
+    await open(JSON.stringify(data));
+    await page.waitForFunction(before => document.querySelector('.sp-result').innerText !== before, old);
+  };
+  const single = structuredClone(sample);
+  single.days[0].b.total=2000;
+  await changed(single);
+  assert.match(await panel.locator('.sp-verdict').innerText(),/B is still short of 2,402 visits\.\s+B needs 402 more/);
+  await changed({...sample,days:[]});
+  assert.match(await panel.locator('.sp-verdict').innerText(),/No closed UTC day is included/);
+  assert.equal(await landing.isVisible(),false);
+  const fromPage = structuredClone(sample);
+  fromPage.from='arrived';
+  fromPage.days[0].unassigned=0;
+  for(const arm of ['a','b']) fromPage.days[0][arm].s15.unknown=0;
+  await changed(fromPage);
+  assert.match(await landing.innerText(),/combines A and B/);
+  assert.doesNotMatch(await landing.innerText(),/Made-up visits/);
+  assert.match(await landing.innerText(),/5,000 arrivals · 700 of 5,000 known/);
+  assert.doesNotMatch(await landing.innerText(),/If all unknown visits/);
+  assert.doesNotMatch(await panel.locator('[data-check="15"]').innerText(),/If all unknown visits/);
   await open('["<script>"]');
   await panel.getByRole('alert').waitFor();
   assert.equal(await panel.locator('script').count(),0);
   assert.equal(await panel.locator('.sp-verdict').count(),0);
+  assert.equal(await landing.isVisible(),false);
   await tap('Too early');
   assert.equal(await panel.getByRole('alert').isVisible(), false);
   assert.equal(await panel.getByText(/Local file/).count(), 0);

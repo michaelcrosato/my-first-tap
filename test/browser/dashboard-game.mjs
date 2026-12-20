@@ -57,6 +57,9 @@ async function exercise(engine, mount) {
     const board = () => game.locator('#grid button').evaluateAll(tiles =>
       tiles.map(t=>t.getAttribute('aria-pressed')==='true' ? '1' : '0').join(''));
     const firstMove = async () => {
+      assert.equal(await game.locator('#message').innerText(),'Light all nine tiles. Tap to flip a tile and its neighbours, except diagonals.');
+      assert.equal(await game.locator('#play').isVisible(),false);
+      assert.equal(await game.locator('#begin').isVisible(),false);
       assert.equal(await board(),'011101110');
       await turn(1);
       assert.equal(await board(),'101001110','the first move flips only tiles 1, 2 and 4');
@@ -76,6 +79,7 @@ async function exercise(engine, mount) {
     await check('consent');
     assert.equal(await game.locator('#grid').isVisible(),false);
     await tap('#no');
+    assert.equal(await game.locator('#meter').isVisible(),false);
     assert.equal(await game.locator('#grid').evaluate(el=>el.inert),false);
     await firstMove();
     for (const i of [5,9]) await turn(i);
@@ -86,6 +90,8 @@ async function exercise(engine, mount) {
     assert.deepEqual(await updates(), []);
     assert.deepEqual(await stored(), prior);
     await tap('#yes');
+    assert.equal(await game.locator('#stop').innerText(),'Stop & clear');
+    assert.equal(await game.locator('#download').isVisible(),false);
     await page.clock.runFor(1250);
     assert.equal(await game.locator('#elapsed').innerText(),'0 / 15 s');
     await check('play');

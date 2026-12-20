@@ -8,9 +8,13 @@ Use Node 22.13 or later. Run the commands from the First Tap folder. The game an
 node examples/site/serve.mjs
 ```
 
-Open [Night Lights](http://127.0.0.1:7300/) in a **fresh private window**. Choose **Use local counts**, press **Play** and then **Start puzzle**. Tap tiles for at least 15 seconds. Leave less than ten seconds between taps. To leave the puzzle unfinished, keep tapping the same tile.
+Open [Night Lights](http://127.0.0.1:7300/) in a **fresh private window**. Choose **Use local counts**, press **Play** and then **Start puzzle**. The board appears once you can act. Light all nine tiles. Tap to flip a tile and its neighbours, except diagonals.
 
-When you see **15 seconds of active play reached**, choose **Save this visit** once. It downloads `visit.jsonl`. The example sends no measurements anywhere. **Clear and stop** forgets the browser's counts. It can't remove a download. Run a second trial in a fresh private window.
+Tap the same tile every second or two to keep playing. The meter starts with your first move and shows active time to a tenth of a second. If you solve the puzzle early, that finish counts. **Play again** continues the same visit.
+
+When you see **15 seconds of active play reached**, choose **Save this visit** once. Reaching the mark alone saves no file. Check your downloads for `visit.jsonl`. If you keep playing after a download, use only your latest copy in the report. The example sends no measurements anywhere.
+
+**Stop & clear** forgets the browser's counts and returns you to the choice. It can't remove a download. To try without measuring, choose **Skip counting**. The game works with no meter or export.
 
 ## 2. Open your report
 

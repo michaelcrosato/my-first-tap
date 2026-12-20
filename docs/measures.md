@@ -6,7 +6,13 @@ All visits and numbers below are made up. Keep your own files under `private/`. 
 node bin/first-tap.mjs report --example
 ```
 
-Open `private/report.html`. The first card shows the share of measured new visitors who got to 15 seconds of active play. Two did, seven fell short and one is unknown. That's 2 of 9 known. The possible range across all ten is 20% to 30%. The 95% Wilson interval shows a different uncertainty, how much the estimate can move with a small sample. More than one in five unknown makes a share unreliable.
+Open `private/report.html`. The first card shows the share of measured new visitors who got to 15 seconds of active play. Two did, seven fell short and one is unknown.
+
+- **Share of known visits.** Two of nine reached the mark, or 22.2%.
+- **95% interval.** Rates from 6.3% to 54.7% are plausible for similar visitors based on those nine visits. A wide Wilson interval means the estimate is imprecise.
+- **Unknown visits.** For these ten visits alone, the share is 20% if the missing visit fell short or 30% if it reached the mark. With no missing visits there is no second range to show. More than one in five unknown makes a share unreliable.
+
+In this example, 3 of 10 never chose Play. That suggests a question to investigate. With ten or fewer known results, changing a single result moves the share by at least ten percentage points. Wait for more visits before drawing conclusions. This reminder does not set a test size.
 
 Read down to see what happened. A solid bar shows who got there, a pale bar shows who didn't and stripes show who we can't tell. Each stage stands alone. Look at the wait for people who got there alongside how many never did. The median is the halfway time. The next time is when three out of four got there. For the checks after play starts, only players who acted with control count.
 
@@ -75,6 +81,10 @@ Keep this plan unchanged. The target is 2,402 new visits per version for a two-s
 ```
 
 A is the original. B is the change. Each `total` is how many reached the split. Supply all measured new arrivals together in `seen` for a split after Play. Those who never pressed Play weren't assigned a version. Check enrollment only until the first whole day when both totals reach the target. Once that day has ended, read it once.
+
+The dashboard's **Last closed day counted** tells you how far the file goes. A closed day can still leave both groups short. **Too early** shows the remaining visits for each group that needs more. It hides results until the sample is complete.
+
+**All new arrivals** is a separate summary across the page. It uses known outcomes and shows the effect of missing visits separately. For a split at Play, this includes people who never chose Play. For a split on arrival, it combines A and B. Only the difference between assigned groups decides the test.
 
 ```sh
 node bin/first-tap.mjs compare private/test.json --out private/verdict.json

@@ -73,7 +73,7 @@ export function volunteerTables(study, predictions, rows) {
       });
       const s = share(hits,fresh.length,unknown);
       summaries.push([model,screen.id, s.reached + ' of ' + s.known, pct(s.rate), span(s.interval), s.unknown,
-        span(s.range), s.total && !s.reliable ? 'Unreliable' : '']);
+        s.unknown ? s.range.map(pct).join(' / ') : '—', s.total && !s.reliable ? 'Unreliable' : '']);
       pairs.push([model,screen.id,describe(best), best ? best.chance + '%' : 'Unknown',
         observations.length ? observations.join(' · ') : 'No new volunteers yet']);
     });
@@ -87,8 +87,8 @@ export function volunteerTables(study, predictions, rows) {
     table('Predictions beside first actions', 'Taps use the original picture’s pixels. Each guess is the model’s most likely action.',
       ['Model','Screen','Guess','Chance','Observed actions'],pairs),
     table('How often each model was right',
-      'Wait and doing nothing are different. Taps must land on the same marked control, or off it within 5% of the picture’s shorter side. Intervals are 95% Wilson intervals. Missing predictions are unknown.',
-      ['Model','Screen','Right','Share','Interval','Unknown','Possible','Note'],summaries),
+      'Wait and doing nothing are different. Taps must land on the same marked control, or off it within 5% of the picture’s shorter side. A wide 95% interval means the estimate is imprecise. The last pair of percentages counts each unknown as a miss, then as a match.',
+      ['Model','Screen','Right','Share','95% interval','Unknown','If unknowns missed / matched','Note'],summaries),
     table('What volunteers said', 'Private answers, including those who knew the game. No permission to publish unless agreed above.',
       ['Response','Screen','Choice','Time','What was it?','Expected','Nearly stopped by'],responses),
   ];

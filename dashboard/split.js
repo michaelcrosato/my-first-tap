@@ -5,7 +5,11 @@ import { compare } from './src/compare.js';
 const number = n => n.toLocaleString('en-US');
 const decimal = n => n.toLocaleString('en-US', { maximumFractionDigits:2 });
 const pct = n => n == null ? 'Unknown' : decimal(100 * n) + '%';
-const band = interval => interval ? interval.map(pct).join(' – ') : 'Unknown';
+const band = interval => {
+  if (!interval) return 'Unknown';
+  const [lo,hi] = interval.map(pct);
+  return lo === hi ? 'About ' + lo : lo + ' – ' + hi;
+};
 const points = n => (n < 0 ? '−' : n > 0 ? '+' : '') + decimal(100 * Math.abs(n));
 const examples = {
   gain:'Clear gain', loss:'Clear loss', guard:'60s loss', close:'Close result', early:'Too early', uneven:'Uneven split',
@@ -61,18 +65,19 @@ const template = `
     <details><summary>How to read a comparison</summary>
       <p>Open a First Tap comparison file with a target, a starting point and daily totals for A and B. The file stays in this tab. Choose any example to remove its results. The calculator above does not change the fixed target in a comparison.</p>
       <p>Read once, after the first full UTC day when both versions reach their target. A split with a probability below one in a thousand stops the decision.</p>
-      <p>For each version, count unknowns as misses. The 95% intervals show sampling uncertainty. The possible range shows what happens if all unknowns missed or all reached the mark.</p>
+      <p>For the decision, each version counts unknowns as misses. A wider 95% interval means a less precise estimate. The extra “if” figures describe these visits only and do not change the verdict.</p>
       <p>Keep a clear gain at 15 seconds unless the 60-second share clearly falls. Drop a clear loss at either mark. Otherwise the test is inconclusive. Return visits are a separate question.</p>
       <button class="sp-download" type="button">Download made-up JSON</button>
     </details>
-  </section>`;
+  </section>
+  <section class="sp-card sp-landing" hidden></section>`;
 
 function arm(label, data) {
   const { total, reached, unknown, rate, interval } = data;
   return `<div class="sp-arm"><span>${label}</span><b>${pct(rate)}</b>
     <small>${number(reached)} of ${number(total)} · ${number(unknown)} unknown</small>
-    <small>95% interval <em>${band(interval)}</em></small>
-    <small>Possible ${band([rate, (reached + unknown) / total])}</small>
+    <small>95% interval</small><b>${band(interval)}</b>
+    ${unknown ? `<small>If ${unknown===1?'the unknown visit':'all unknown visits'} reached the mark, ${pct((reached+unknown)/total)}.</small>` : ''}
     ${unknown > total / 5 ? '<strong class="sp-warning">Over 20% unknown</strong>' : ''}</div>`;
 }
 
@@ -92,31 +97,51 @@ function chart(marks) {
         <small>95% interval ${points(left)} to ${points(right)}</small>
       </div></div>`;
   });
-  return `<div class="sp-key"><span>Active play</span><span>A · Original</span><span>B · Change</span><span>Change in points</span></div>
+  return `<p class="sp-rule">The test counts each unknown as a miss in both versions. A wider 95% interval means a less precise estimate.</p>
+    <div class="sp-key"><span>Active play</span><span>A · Original</span><span>B · Change</span><span>Change in points</span></div>
     ${lines.join('')}<p class="sp-fine">B minus A, in percentage points. The dot is the difference and the line is its 95% interval. The centre tick marks zero. Unknowns count as misses in both versions.</p>`;
 }
 
+function landingContext({main,from,delivery}, local) {
+  const explanation = from === 'play'
+    ? 'This includes visitors who never chose Play. Only those assigned at Play enter the A/B comparison above.'
+    : 'This combines A and B. The verdict compares the versions separately.';
+  const heading = '<h3>All new arrivals · 15 seconds</h3><p>' + (local ? '' : 'Made-up visits. ') + explanation + '</p>';
+  if (!main) return heading + '<p>Share unknown. The arrival total is missing.</p>';
+  const { total,known,unknown,reached,rate,range,interval } = main;
+  const subject = unknown===1 ? 'the unknown visit' : 'all unknown visits';
+  return heading + `
+    <p>${number(total)} arrivals · ${number(reached)} of ${number(known)} known reached 15 seconds · ${number(unknown)} unknown.</p>
+    <p><b>${pct(rate)}</b> of known arrivals${interval ? ' · 95% interval <b>' + band(interval) + '</b>' : ''}${main.reliable ? '' : ' · Over 20% unknown'}</p>
+    ${unknown ? `<p>If ${subject} missed the mark, ${pct(range[0])}. If ${unknown===1?'it':'they'} reached it, ${pct(range[1])}.</p>` : ''}
+    ${delivery.unassigned || delivery.missedArm ? `<p class="sp-fine">${number(delivery.unassigned)} unassigned Plays count as unknown here. ${number(delivery.missedArm)} visits that opened the other version stay in their assigned group.</p>` : ''}`;
+}
+
+function early({a,b}, target, through) {
+  if (!through) return 'No closed UTC day is included yet. Check enrollment after the day ends.';
+  const short = a < target && b < target ? 'Both groups are' : (a < target ? 'A is' : 'B is');
+  const need = (name,n) => n < target ? name + ' needs ' + number(target - n) + ' more.' : '';
+  return short + ' still short of ' + number(target) + ' visits. ' + need('A',a) + ' ' + need('B',b);
+}
+
 function decision(result, local) {
-  const { verdict, totals, target, marks, main, from, through, delivery } = result;
+  const { verdict, totals, target, marks, from, through } = result;
   const text = {
-    'too early':'Wait for both groups to reach the fixed sample size and for the UTC day to close.',
+    'too early':early(totals,target,through),
     'uneven split':'The split is too uneven to trust. Check how visits were assigned before making a decision.',
     'keep it':'The 15-second share rose and there is no clear loss at 60 seconds.',
     'drop it':marks?.s60.interval[1] < 0 ? 'The 60-second share fell clearly. That rules out keeping this change.' : 'The 15-second share fell clearly.',
     'no clear difference':'The 15-second interval includes zero. The result is inconclusive.',
   };
   const tone = verdict === 'keep it' ? 'gain' : ['drop it','uneven split'].includes(verdict) ? 'loss' : 'neutral';
-  const landing = main ? `<b>${pct(main.rate)}</b> of known new arrivals reached 15 seconds · ${number(main.reached)} of ${number(main.known)} known · ${number(main.unknown)} unknown.
-    95% interval ${band(main.interval)}. Possible ${band(main.range)}.${main.reliable ? '' : ' Over 20% unknown.'}` : 'Landing share unknown. Arrival totals were missing.';
   return `<div class="sp-verdict ${tone}">
       <span>${local ? 'Local file · only in this tab' : 'Made-up visits'}</span>
       <h3>${verdict[0].toUpperCase() + verdict.slice(1)}</h3><p>${text[verdict]}</p>
     </div>
     <div class="sp-meta"><strong>From ${from === 'play' ? 'Play' : 'page seen'}</strong>
       <span>A · ${number(totals.a)}</span><span>B · ${number(totals.b)}</span><span>Target · ${number(target)} each</span>
-      <span>${through ? 'Through ' + through + ' UTC' : 'No closed days'}</span></div>
-    ${marks ? chart(marks) + `<p class="sp-landing">${landing}</p>
-      ${delivery.unassigned || delivery.missedArm ? `<p class="sp-fine">${number(delivery.unassigned)} unassigned Plays count as unknown in the landing share. ${number(delivery.missedArm)} visits that opened the other version stay in the assigned group.</p>` : ''}` : ''}`;
+      <span>${through ? 'Last closed day counted · ' + through + ' UTC' : 'No closed days'}</span></div>
+    ${marks ? chart(marks) : ''}`;
 }
 
 export function mountSplit(container) {
@@ -152,6 +177,8 @@ export function mountSplit(container) {
     for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.example === key));
     // Output contains only computed numbers, validated dates and fixed labels.
     get('.sp-result').innerHTML = decision(result, !key);
+    get('.sp-landing').hidden = !result.marks;
+    get('.sp-landing').innerHTML = result.marks ? landingContext(result, !key) : '';
     get('.sp-notice').textContent = get('.sp-verdict').innerText.trim();
   };
   function choose(key) {
@@ -180,6 +207,8 @@ export function mountSplit(container) {
       if (id !== revision) return;
       for (const button of choices) button.setAttribute('aria-pressed','false');
       get('.sp-result').replaceChildren();
+      get('.sp-landing').hidden = true;
+      get('.sp-landing').replaceChildren();
       get('.sp-notice').textContent = '';
       get('.sp-error').textContent = error instanceof SyntaxError || error instanceof TypeError
         ? 'Open a First Tap comparison JSON file with a target, starting point and daily totals.' : error.message;

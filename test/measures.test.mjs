@@ -151,12 +151,20 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   cli('report','--example','--out',output);
   const html = readFileSync(output, 'utf8');
   for (const label of [...Object.values(stages), 'Made-up', 'Automated runs', '22.2%', 'After play starts',
-    '2 of 9 known · 1 unknown', '20%–30%', 'Held back', 'Not measured', 'How long people waited']) {
+    '2 of 9 known · 1 unknown', 'If the unknown visit fell short, the share is 20%. If it reached this step, 30%.',
+    'Held back', 'Not measured', 'How long people waited']) {
     assert.ok(html.includes(label), label);
   }
+  const idea = html.match(/<aside>([\s\S]*?)<\/aside>/)[1];
+  assert.match(idea,/Made-up example/);
+  assert.match(idea,/3 of 10 known visitors never chose Play/);
+  assert.match(idea,/95% interval 10\.8%–60\.3%/);
+  assert.match(idea,/10 measured new visits/);
+  assert.match(idea,/Wait for more visits/);
+  assert.match(idea,/95% interval 6\.3%–54\.7%/);
   const file = join(dir,'plan.json');
   writeFileSync(file,JSON.stringify({kind:'players',total:1,stages:{arrived:{reached:1}}}));
-  assert.match(cli('report',file,'--out','-'), /Of 1 measured new visitors/);
+  assert.match(cli('report',file,'--out','-'), /Of 1 measured new visitor\./);
   assert.match(cli('size','10','20'), /3841/);
   assert.throws(() => cli('size','15','20','--out',file), /EEXIST/);
   const fixed = join(dir,'fixed.json');
@@ -167,6 +175,28 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   const win = JSON.parse(cli('compare',file));
   assert.equal(win.verdict,'keep it');
   assert.equal(win.main.total,4950);
+});
+
+test('reports explain sampling uncertainty separately from missing results', () => {
+  function view(total,reached,unknown) {
+    const counts = {kind:'players', total, stages:{s15:{reached,unknown}}};
+    return report({counts,suggestion:'Consider changing the instructions.'});
+  }
+  const one = view(1,1,0);
+  assert.match(one,/The 95% interval shows which rates are plausible for similar visitors/);
+  assert.match(one,/20\.7%–100%/);
+  assert.doesNotMatch(one,/Possible |100%–100%|0%–0%|Made-up example/);
+  assert.match(one,/1 measured new visit\./);
+  assert.match(one,/Wait for more visits/);
+  const some = view(100,40,10);
+  assert.match(some,/If all unknown visits fell short, the share is 40%. If they reached this step, 50%/);
+  assert.doesNotMatch(some,/Wait for more visits/);
+  const all = view(2,0,2);
+  assert.match(all,/0 of 0 known · 2 unknown/);
+  assert.match(all,/No outcomes are known/);
+  assert.match(all,/If all unknown visits fell short, the share is 0%. If they reached this step, 100%/);
+  assert.doesNotMatch(all,/95% interval Unknown/);
+  assert.doesNotMatch(view(0,0,0),/If all unknown|If the unknown/);
 });
 
 test('a quick solved practice puzzle still shows completion, replay and the time checkpoints', () => {

@@ -61,6 +61,12 @@ test('private offline gallery embeds each picture once, scales points and escape
   const html = readFileSync(join(dir,'predictions.html'),'utf8');
   assert.equal(html.match(/data:image\/png;base64,/g).length,2);
   assert.match(html,/left:25%;top:60%/);
+  assert.match(html,/Shown as it first appears/);
+  assert.doesNotMatch(html,/On screen for 0 s/);
+  assert.match(html,/Already visible for 2 s/);
+  assert.match(html,/The model saw only the ad/);
+  assert.match(html,/for="pin-0-0-0"/);
+  assert.match(html,/id="pin-0-0-0" type="checkbox" checked/);
   assert.match(html,/\(50, 60\)<b>25 of 100/);
   assert.match(html,/No valid answer/);
   assert.match(html,/&lt;script&gt;Test&lt;\/script&gt;/);

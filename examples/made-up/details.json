@@ -1,7 +1,7 @@
 {
   "title": "Orbit Run",
   "subtitle": "Made-up visits and automated runs for a sample game.",
-  "suggestion": "Three of ten new visitors never chose Play. Test a first screen that shows a ship in motion beside Play, then ask visitors what they expected.",
+  "suggestion": "Made-up example · 3 of 10 known visitors never chose Play (0 unknown, 95% interval 10.8%–60.3%). Test a first screen that shows a ship in motion beside Play, then ask visitors what they expected.",
   "tables": [
     {
       "kind": "automated",

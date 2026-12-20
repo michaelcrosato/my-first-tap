@@ -60,12 +60,43 @@ function embed(base, file) {
   return 'data:image/' + mime + ';base64,' + bytes.toString('base64');
 }
 
-// This function is the entire in-browser application. Never turn copy, source
+// Register a native leave warning only while the decisions differ from
+// the last export. The separate photo payload never enters this snapshot.
+export function reviewGuard(audit, target) {
+  let saved = JSON.stringify(audit), dirty = false;
+  const warn = event => {
+    event.preventDefault();
+    event.returnValue = true;
+  };
+  return (exported = false) => {
+    const current = JSON.stringify(audit);
+    if (exported) saved = current;
+    if (dirty !== (current !== saved)) {
+      dirty = current !== saved;
+      if (dirty) target.addEventListener('beforeunload',warn);
+      else target.removeEventListener('beforeunload',warn);
+    }
+    return dirty;
+  };
+}
+
+// Keep this viewer and its guard self-contained. Never turn copy, source
 // URLs, file names or the reviewer’s words into markup or navigation targets.
-function viewer() {
+function viewer(guard) {
   const el = id => document.getElementById(id);
   const { audit, photos } = JSON.parse(el('data').textContent);
   const { routes } = audit;
+  const changed = guard(audit,window);
+  function reminder(exported = false) {
+    const dirty = changed(exported);
+    document.body.toggleAttribute('data-unsaved',dirty);
+    const line = dirty ? 'Unsaved changes. Choose Export JSON before leaving.'
+      : exported ? 'Export requested. Check that review.json downloaded before leaving.'
+      : 'Notes are not saved. Export JSON before leaving.';
+    for (const notice of document.querySelectorAll('.export-note')) {
+      if (notice.textContent !== line) notice.textContent = line;
+    }
+  }
   const controls = (id, fn) => el(id).onclick = fn;
   const text = (id, t) => el(id).textContent = t;
   const button = (title, action) => {
@@ -190,7 +221,7 @@ function viewer() {
   function edit(field,value) {
     if (field === 'verdict' || field === 'why') route.handovers[pair][field]=value;
     else route[field]=value;
-    text('save','Changes stay on this page until you export.');
+    reminder();
     tabs();
     updateStatus();
   }
@@ -199,13 +230,17 @@ function viewer() {
   el('next').oninput = e=>edit('next',e.target.value);
   el('choice').onchange = e=>edit('disposition',e.target.value);
   controls('export',()=>{
-    const a = document.createElement('a');
+    // Firefox treats a download from the review iframe as a frame
+    // navigation. Use its same-origin host document when available.
+    const host = window.frameElement?.ownerDocument ?? document;
+    const a = host.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)+'\n'], {type:'application/json'}));
     a.download = 'review.json';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    text('save','Export requested. Keep review.json beside your original pictures.');
+    reminder(true);
   });
+  reminder();
   show(0);
 }
 
@@ -216,7 +251,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 system-ui,
 main{max-width:1250px;margin:auto;padding:20px clamp(14px,3vw,36px)}
 header,nav,.line,.actions,.brand{display:flex;align-items:center;gap:12px}
 header,.line{justify-content:space-between}
-header{border-bottom:1px solid var(--rule);padding-bottom:16px}
+header{border-bottom:1px solid var(--rule);padding-bottom:12px;flex-wrap:wrap}
+.export-note{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+#save{flex-basis:100%;order:6;text-align:right}
+[data-unsaved] .export-note{color:#854900;font-weight:650}
 .brand{font-size:19px;font-weight:780;letter-spacing:-.04em;white-space:nowrap}
 .brand:before{content:'';border-radius:50%;border:3px solid var(--green);width:24px;height:24px;box-shadow:inset 0 0 0 4px var(--paper);background:var(--green)}
 #review{flex:1;color:var(--muted);font-size:15px}
@@ -270,7 +308,7 @@ fieldset{min-width:0;padding:0;border:0;margin:0}
 textarea{display:block;width:100%;margin-top:6px;resize:vertical;line-height:1.45}
 ul{margin:10px 0 0;padding-left:19px;font-size:15px}
 li{margin-bottom:4px}
-footer{margin-top:12px}
+footer{margin-top:8px}
 dialog{border:none;border-radius:12px;max-width:96vw;padding:12px;background:white}
 dialog::backdrop{background:#071c20dd}
 #large img{display:block;max-width:100%;max-height:78vh;margin:12px auto 0;object-fit:contain}
@@ -282,6 +320,7 @@ dialog::backdrop{background:#071c20dd}
  #route{order:5;flex-basis:100%}
  #position{flex:1}
  #totals{display:none}
+ #save{text-align:left}
  #strip button{flex-basis:111px}
  #strip img{height:116px}
  #steps button{font-size:13px}
@@ -307,14 +346,15 @@ export function gallery(input, folder) {
     for (const file of [p.file,p.alternateFile]) if (file) photos[file] ??= embed(base,file);
   }
   const data = JSON.stringify({audit, photos}).replaceAll('<','\\u003c');
-  const script = ('(' + viewer + ')()').replaceAll('\r\n','\n');
+  const script = ('(' + viewer + ')(' + reviewGuard + ')').replaceAll('\r\n','\n');
   const digest = createHash('sha256').update(script).digest('base64');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex"><title>First Tap · Promise check</title><style>${styles}</style></head>
   <body><main>
-  <header><div class="brand">First Tap</div><span id="review"></span><span id="totals"></span><button id="export">Export JSON ↓</button></header>
+  <header><div class="brand">First Tap</div><span id="review"></span><span id="totals"></span><button id="export" aria-describedby="save">Export JSON ↓</button>
+  <small id="save" class="export-note" role="status">Notes are not saved. Export JSON before leaving.</small></header>
   <nav aria-label="Paths"><span id="position"></span><button id="prev" aria-label="Previous path">←</button>
   <select id="route" aria-label="Choose a path"></select><button id="forward" aria-label="Next path">→</button>
   <button id="nextBreak">Next break</button></nav>
@@ -330,8 +370,8 @@ export function gallery(input, folder) {
     <div><fieldset><legend id="handover"></legend>
       <div id="verdicts">${verdicts.map(v=>`<label data-state="${v}"><input type="radio" name="verdict" value="${v}">${v[0].toUpperCase()+v.slice(1)}</label>`).join('')}</div>
     </fieldset>
-    <label>Why?<textarea rows="3" id="reason" placeholder="Give one reason you can see."></textarea></label>
-    <small id="hint"></small>
+    <label>Why?<textarea rows="3" id="reason" aria-describedby="hint reminder" placeholder="Give one reason you can see."></textarea></label>
+    <small id="hint"></small><small id="reminder" class="export-note"></small>
     <details open><summary>What to check</summary><ul>
       <li>Is it the same game and build?</li>
       <li>Do you start in the scene you saw, or have to find it?</li>
@@ -344,8 +384,8 @@ export function gallery(input, folder) {
   <section class="panel"><div class="line"><h2>What comes next?</h2>
   <select id="choice" aria-label="What comes next"><option value="none">No action</option><option value="test">Test</option>
   <option value="lead">Next idea</option><option value="owner">For the owner</option></select></div>
-  <textarea rows="3" id="next" aria-label="Next step" placeholder="Which change is worth trying?"></textarea></section>
-  <footer><small id="save" aria-live="polite">Private review. Export your notes before leaving this page.</small></footer>
+  <textarea rows="3" id="next" aria-label="Next step" aria-describedby="next-reminder" placeholder="Which change is worth trying?"></textarea></section>
+  <footer><small id="next-reminder" class="export-note"></small></footer>
   <dialog id="zoom"><div class="line"><strong id="caption"></strong><button id="close">Close</button></div><div id="large"></div></dialog>
   </main><script type="application/json" id="data">${data}</script><script>${script}</script></body></html>`;
 }

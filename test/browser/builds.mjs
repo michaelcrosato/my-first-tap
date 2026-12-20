@@ -33,6 +33,10 @@ async function inspect(browser,width){
     const target=card.nth(i), f=b.frames[j];
     await target.locator('img.ready').waitFor();
     assert.equal(await target.getAttribute('data-id'),b.id);
+    assert.equal(await target.locator('h2').innerText(),b.title+(b.version?' v'+b.version:''));
+    const photo=await target.locator('.build-photo').boundingBox();
+    const caption=await target.locator('.build-scene').boundingBox();
+    assert.ok(caption.y+caption.height<=photo.y,'scene visible above its own screenshot');
     const result=await target.evaluate(el=>({
       url:el.querySelector('img').src, width:el.querySelector('img').naturalWidth, link:el.querySelector('a').href,
       model:el.querySelector('p').innerText, label:el.querySelector('.build-scene').innerText,
@@ -47,9 +51,22 @@ async function inspect(browser,width){
   await page.locator('dialog.pair .pair-stop').click();
   await page.goto(base+'#overview');
   await page.locator('.compare-link').click();
+  await page.getByRole('button',{name:'Two-person test',exact:true}).waitFor();
   for (const family of ['ferry','race','engine']) {
     const choices=catalog.filter(b=>b.family===family);
     await page.locator('[data-game='+family+']').click();
+    if(family==='engine') {
+      assert.match(await page.locator('[data-intro]').innerText(),/different scenes/i);
+      const tabs=page.locator('[data-scenes] button');
+      for (const [i,tab] of (await tabs.all()).entries()) {
+        const text=await tab.innerText();
+        assert.ok(text.includes(choices[0].frames[i].label) && text.includes(choices[1].frames[i].label));
+      }
+    }
+    if(family==='race') {
+      assert.match(await page.locator('[data-intro]').innerText(),/Grand Torque.*original game title/);
+      assert.equal(await card.nth(1).locator('h2').innerText(),'Grand Tour de Torque');
+    }
     for(const b of choices){
       await choose(0,b);
       for(let j=0;j<3;j++){
@@ -60,12 +77,32 @@ async function inspect(browser,width){
     await choose(0,choices[0]);await choose(1,choices[1]);
     await page.locator('[data-swap]').click();
     await verify(0,choices[1],2);await verify(1,choices[0],2);
+    if(family==='engine') {
+      const labels=await page.locator('[data-scenes] [aria-pressed=true] span').allTextContents();
+      assert.deepEqual(labels,['A · '+choices[1].frames[2].label, 'B · '+choices[0].frames[2].label]);
+    }
     await page.locator('[data-swap]').click();
     await verify(0,choices[0],2);
+    const photos=await page.locator('.build-photo').evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()));
+    assert.ok(photos[0].right<=photos[1].left && photos[0].top===photos[1].top,'both builds are side by side');
+    const url=page.url();
     await card.first().locator('[data-zoom]').click();
-    await page.locator('.build-zoom[open] img.ready').waitFor();
-    assert.equal(await page.locator('.build-zoom img').getAttribute('src'),choices[0].frames[2].file);
-    await page.locator('.build-zoom button').click();
+    const zoom=page.locator('.build-zoom[open]');
+    const photo=zoom.locator('img.ready');
+    await photo.waitFor();
+    const initial=await photo.boundingBox();
+    for (const side of [0,1,0]) {
+      const control=zoom.locator('[data-flip="'+side+'"]');
+      await control.tap();
+      await photo.waitFor();
+      assert.equal(await control.getAttribute('aria-pressed'),'true');
+      assert.equal(await photo.getAttribute('src'),choices[side].frames[2].file);
+      const heading=await zoom.locator('h2').innerText();
+      assert.ok(heading.includes(choices[side].title) && heading.includes(choices[side].frames[2].label));
+      assert.deepEqual(await photo.boundingBox(),initial,'flipping keeps the image in place');
+      assert.equal(page.url(),url);
+    }
+    await zoom.getByRole('button',{name:'Close'}).click();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   assert.equal(seen.size,60);

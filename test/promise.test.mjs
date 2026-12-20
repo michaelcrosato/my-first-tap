@@ -4,7 +4,7 @@ import test from 'node:test';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gallery, promise, review } from '../src/promise.js';
+import { gallery, promise, review, reviewGuard } from '../src/promise.js';
 
 const picture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const path = () => ({id:'pears',pictures:Array.from({length:4},()=>({file:'pear.png'}))});
@@ -69,4 +69,43 @@ test('one offline file, no embedded executable copy, with each image only once',
   assert.equal(data.audit.routes[0].pictures[1].alternateFile,'pear.png');
   assert.equal(data.photos['pear.png'],'data:image/png;base64,' + picture.toString('base64'));
   await assert.rejects(promise([file,'--out',file]),/separate HTML/);
+});
+
+
+test('one leave warning protects all unsaved changes, then disarms after undo or export', t => {
+  const input = review(madeUp()), route = input.routes[0];
+  const listeners = new Set();
+  const changed = reviewGuard(input,{
+    addEventListener(type,fn) {
+      assert.equal(type,'beforeunload');
+      assert.equal(listeners.size,0);
+      listeners.add(fn);
+    },
+    removeEventListener(type,fn) {
+      assert.equal(type,'beforeunload');
+      assert.ok(listeners.delete(fn));
+    },
+  });
+  assert.equal(changed(),false);
+  route.handovers[0].why='A pear is already falling.';
+  assert.equal(changed(),true);
+  route.handovers[0].verdict='kept';
+  assert.equal(changed(),true);
+  assert.equal(listeners.size,1);
+  let blocked = false;
+  const event = {preventDefault(){blocked=true;}};
+  [...listeners][0](event);
+  assert.ok(blocked && event.returnValue);
+  assert.equal(changed(true),false);
+  assert.equal(listeners.size,0);
+  route.next='Start with one pear.';
+  assert.equal(changed(),true);
+  route.next='';
+  assert.equal(changed(),false);
+  assert.equal(listeners.size,0);
+  const html = gallery(input,temp(t));
+  assert.match(html,/<header>[^]*?Export JSON ↓[^]*?Notes are not saved[^]*?<\/header>/);
+  assert.match(html,/id="reason" aria-describedby="hint reminder"/);
+  assert.match(html,/id="next" aria-label="Next step" aria-describedby="next-reminder"/);
+  assert.doesNotMatch(html,/localStorage|sessionStorage|sendBeacon|fetch\(/);
 });

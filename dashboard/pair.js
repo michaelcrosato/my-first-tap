@@ -22,8 +22,8 @@ export function pairScreens(builds) {
 }
 
 export function firstChoice(ms, point) {
-  if (ms >= limit) return {action:'No action'};
-  if (!point) return {action:'Chose to wait'};
+  if (ms >= limit) return {action:'Timed out'};
+  if (!point) return {action:'Waited'};
   const clamp = value => Math.max(0,Math.min(1,value));
   return {action:'Tapped', x:clamp(point.x), y:clamp(point.y)};
 }
@@ -54,7 +54,7 @@ export function startPair(builds, onSwap = () => {}) {
   const header = element('header');
   const answers = [];
   const images = [];
-  let tick;
+  let tick, enlarged;
   function close() {
     clearInterval(tick);
     answers.length = images.length = 0;
@@ -66,13 +66,17 @@ export function startPair(builds, onSwap = () => {}) {
     dialog.remove();
   }
   function onHide() { if (document.hidden) close(); }
-  header.append(element('b','Two-person practice'),action('Stop & clear',close,'pair-stop'));
+  header.append(element('b','Two-person test'),action('Stop & clear',close,'pair-stop'));
   heading.id = 'pair-heading';
   heading.tabIndex = -1;
   dialog.setAttribute('aria-labelledby', heading.id);
   dialog.append(header,heading,content);
   document.body.append(dialog);
-  dialog.addEventListener('cancel',close);
+  dialog.addEventListener('cancel',event=>{
+    if (dialog.dataset.mode !== 'zoom') return close();
+    event.preventDefault();
+    compare(enlarged);
+  });
   dialog.addEventListener('close',close,{once:true});
   dialog.onkeydown = event => { if (event.key === 'Escape') event.stopPropagation(); };
   document.addEventListener('visibilitychange',onHide);
@@ -102,9 +106,10 @@ export function startPair(builds, onSwap = () => {}) {
     box.onchange = () => { begin.disabled = !box.checked; };
     show('consent', i ? 'Pass to person 2' : 'Person 1, ready?',
       element('p','Tap where you would act next, choose to wait, or let five seconds pass. Take turns without watching each other.'),
-      element('p','Each person sees a different build. Compare both choices here. Nothing is saved or sent. Stop at any time.','pair-note'),
+      element('p',i ? 'Person 1’s choice is kept for this comparison only. You’ll see both choices after your turn.' :
+        'This is a practice run. Each person sees a different build. You’ll see both choices after the second turn.','pair-note'),
       label, begin,
-      element('small','On a keyboard, use the arrow keys and Enter.'));
+      element('small','Nothing leaves this device. Hiding or closing the test clears both turns. On a keyboard, use the arrow keys and Enter.'));
   }
 
   async function play(i,keyboard) {
@@ -161,21 +166,51 @@ export function startPair(builds, onSwap = () => {}) {
     },50);
   }
 
-  function compare() {
+  // Use the exact image from the turn. The marker always sits inside a
+  // wrapper the size of the displayed image, with no caption or padding.
+  function resultPhoto(i) {
+    const photo = element('span',null,'pair-image');
+    const img = images[i];
+    img.alt = screens[i].frame.alt;
+    photo.append(img);
+    if (answers[i].action === 'Tapped') {
+      const marker = element('i',String(i+1),'pair-marker');
+      marker.setAttribute('aria-hidden','true');
+      position(marker,answers[i]);
+      photo.append(marker);
+    }
+    return photo;
+  }
+
+  function zoom(i) {
+    enlarged = i;
+    const {title,credit,frame} = screens[i];
+    const choice = answers[i];
+    const photo = resultPhoto(i);
+    photo.style.setProperty('--aspect',images[i].naturalWidth / images[i].naturalHeight);
+    const controls = element('div',null,'pair-tools');
+    controls.append(action('Back to results',()=>compare(i),'outline'));
+    const marker = photo.querySelector('.pair-marker');
+    if (marker) {
+      controls.append(action('Hide marker',event=>{
+        marker.hidden = !marker.hidden;
+        event.currentTarget.textContent = marker.hidden ? 'Show marker' : 'Hide marker';
+      },'outline'));
+    }
+    show('zoom',person(i)+' · '+choice.action,controls,
+      element('p',[title,credit,frame.label].filter(Boolean).join(' · ')),photo);
+    if (marker) content.append(element('small','Tap position · '+Math.round(100*choice.x)+'% from the left, '+
+      Math.round(100*choice.y)+'% from the top.'));
+  }
+
+  function compare(returnTo) {
     const cards = element('div',null,'pair-cards');
     screens.forEach(({title,credit,frame},i)=>{
       const card = element('article');
-      const choice = answers[i];
-      const photo = element('div',null,'pair-image');
-      const img = images[i];
-      img.alt = frame.alt;
-      photo.append(img);
-      if (choice.action === 'Tapped') {
-        const marker = element('i',String(i+1),'pair-marker');
-        position(marker,choice);
-        photo.append(marker);
-      }
-      card.append(element('b',person(i)+' · '+choice.action),photo,element('h3',title),element('p',credit));
+      const button = action('',()=>zoom(i),'pair-enlarge');
+      button.setAttribute('aria-label',['Enlarge '+person(i),title,credit,frame.label].filter(Boolean).join(' · '));
+      button.append(resultPhoto(i),element('span','Enlarge','pair-open'));
+      card.append(element('b',person(i)+' · '+answers[i].action),button,element('h3',title),element('p',credit));
       cards.append(card);
     });
     const buttons = element('footer');
@@ -186,8 +221,9 @@ export function startPair(builds, onSwap = () => {}) {
       consent(0);
     },'outline'),action('Finish & clear',close));
     show('results','Compare first choices',cards,
-      element('p','What did you expect to happen next? Was anything hard to find? Swap builds to try the other screen.'),
-      element('small','Two practice turns can reveal a confusing choice. They cannot tell you which build performs better.'),buttons);
+      element('p','What did you expect? What was hard to find?'),
+      element('small','Two practice turns can reveal confusion. They cannot tell you which build is better.'),buttons);
+    if (returnTo != null) cards.children[returnTo].querySelector('button').focus();
   }
   dialog.showModal();
   consent(0);

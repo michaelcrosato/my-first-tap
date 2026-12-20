@@ -31,19 +31,22 @@
     <h1 id="task"></h1>
     <p>You'll see <span id="count"></span> pictures, starting with the ad. You have five seconds for each one.</p>
     <p>Tap where you would on the picture. Choose <b>I'd wait</b> if you'd deliberately wait. You can also do nothing.</p>
-    <p>Each picture appears once. There are no right answers. Nothing opens when you tap.</p>
+    <p>Each picture appears once. Text may continue below the edge. A picture doesn’t scroll or open links. There are no right answers.</p>
+    <p class="notice">Stay on this page while a picture is showing. Switching apps or hiding the page ends the test and clears all your answers.</p>
     <button id="ready">Show the ad</button>
   </section>
   <section id="trial" hidden>
     <div class="line"><b id="progress"></b><span id="elapsed"></span></div>
     <div class="media"><div class="frame"><img id="picture" alt="Test picture" draggable="false"></div>
     <p id="words"></p></div>
+    <p id="stay">Hiding this page now clears all answers.</p>
     <div class="line"><span class="time" role="timer" id="time"></span><button id="wait">I'd wait</button></div>
   </section>
   <section id="questions" hidden>
     <span class="kicker" id="step"></span>
     <h1>What stood out?</h1>
-    <p>Short answers are fine. Skip any question. Please leave out personal details.</p>
+    <p class="notice" role="status" id="recorded"></p>
+    <p>These three answers are optional. Please leave out personal details.</p>
     <label>What did you see?<textarea maxlength="180" rows="2"></textarea></label>
     <label><span id="expect"></span><textarea maxlength="180" rows="2"></textarea></label>
     <label>What nearly stopped you, if anything?<textarea maxlength="180" rows="2"></textarea></label>
@@ -53,27 +56,28 @@
     <span class="kicker">Last step</span>
     <h1>How did it compare?</h1>
     <fieldset><legend>Was the game what the ad showed?</legend>
-      <label><input name="match" type="radio" value="yes">Yes</label>
+      <label><input name="match" type="radio" value="yes" required>Yes</label>
       <label><input name="match" type="radio" value="partly">Partly</label>
       <label><input name="match" type="radio" value="no">No</label>
       <label><input name="match" type="radio" value="unsure">Unsure</label>
     </fieldset>
     <fieldset><legend>Had you seen the game before today?</legend>
-      <label><input name="familiar" type="radio" value="yes">Yes</label>
+      <label><input name="familiar" type="radio" value="yes" required>Yes</label>
       <label><input name="familiar" type="radio" value="no">No</label>
       <label><input name="familiar" type="radio" value="unsure">Unsure</label>
     </fieldset>
     <label class="check"><input type="checkbox" id="quote">It's OK to publish my words. (Optional)</label>
-    <button id="make" disabled>Show my code</button>
+    <p id="required" role="status">Answer both questions to get your code.</p>
+    <button id="make" aria-describedby="required" disabled>Show my code</button>
   </section>
   <section id="share" hidden>
     <span class="kicker">All done</span>
     <h1>Thanks for trying it</h1>
     <p>Your code contains your answers. Nothing has been sent. Copy it and send it privately to the person who invited you if you'd like them to use it.</p>
-    <label>Your answer code<textarea readonly id="code" rows="4"></textarea></label>
-    <button id="copy">Copy code</button>
+    <button id="copy">Copy full code</button>
     <p role="status" id="copied"></p>
-    <button class="link" id="clear">Clear this page</button>
+    <button class="link" id="clear">Stop &amp; clear</button>
+    <label id="code-label">Your code<textarea readonly id="code" rows="2"></textarea></label>
     <p class="credit" id="credit"></p>
   </section>
   <section id="stopped" hidden>

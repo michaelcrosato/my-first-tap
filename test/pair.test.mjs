@@ -24,10 +24,10 @@ test('two people see the first picture from their own chosen build, even with th
   }
 });
 
-test('a late tap cannot replace no action and a deliberate wait stays distinct',()=>{
-  assert.deepEqual(firstChoice(20,null),{action:'Chose to wait'});
+test('a late tap cannot replace a timeout and a deliberate wait stays distinct',()=>{
+  assert.deepEqual(firstChoice(20,null),{action:'Waited'});
   assert.deepEqual(firstChoice(4999,{x:0.3,y:0.6}),{action:'Tapped',x:0.3,y:0.6});
-  assert.deepEqual(firstChoice(5000,{x:0.3,y:0.6}),{action:'No action'});
-  assert.deepEqual(firstChoice(5100,null),{action:'No action'});
+  assert.deepEqual(firstChoice(5000,{x:0.3,y:0.6}),{action:'Timed out'});
+  assert.deepEqual(firstChoice(5100,null),{action:'Timed out'});
   assert.deepEqual(firstChoice(1,{x:-0.01,y:1.01}),{action:'Tapped',x:0,y:1});
 });

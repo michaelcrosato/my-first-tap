@@ -9,7 +9,7 @@ try {
   const { value } = await lines[Symbol.asyncIterator]().next();
   const url = value?.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
   if (!url) throw Error('Could not open the local dashboard.');
-  for (const name of ['team','feedback','feedback-tabs','feedback-import','dashboard-game','builds','pair','split','creator','volunteer']) {
+  for (const name of ['team','feedback','feedback-tabs','feedback-import','screen-review','dashboard-game','builds','pair','split','creator','volunteer']) {
     const child = spawn(node,['test/browser/'+name+'.mjs',...(name==='volunteer'?[]:['--all'])],{
       stdio:'inherit',env:{...process.env,FEEDBACK_URL:url+'#feedback'},
     });

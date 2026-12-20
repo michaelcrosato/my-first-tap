@@ -51,14 +51,14 @@ export function practicePage(published) {
     </div>
     <label class="check"><input type="checkbox" id="agree" autocomplete="off">I'm 18 or older and agree to this practice run.</label>
     <button id="start"`);
-  change('Short answers are fine. Skip any question. Please leave out personal details.',
+  change('These three answers are optional. Please leave out personal details.',
     'Use made-up words or skip these questions. The code leaves out typed answers.');
   change(/<label class="check"><input type="checkbox" id="quote".*?<\/label>/, '');
   change('Show my code', 'Show practice code');
-  change(/<h1>Thanks for trying it<\/h1>[\s\S]*?<textarea readonly id="code"/, `<h1>Your practice code</h1>
+  change(/<h1>Thanks for trying it<\/h1>[\s\S]*?<button id="copy"/, `<h1>Your practice code</h1>
     <p>Copy this code and return to the dashboard’s Volunteer test tab. Paste it there and choose <b>Score this code</b>.</p>
     <p>Only the dashboard accepts this practice code. Clear both pages when you finish.</p>
-    <label>Practice code<textarea readonly id="code"`);
+    <button id="copy"`);
   change('answers[index].words = fields.map(field => field.value.trim());', "answers[index].words = ['', '', ''];");
   change("kind:'volunteers', id:study.id,", "kind:'practice', id:'practice-'+study.id,");
   change("quote:$('quote').checked", 'quote:false');

@@ -76,7 +76,7 @@ function milestones() {
 
 function overview() {
   panel.innerHTML = `
-    <p class="lead">First Tap shows where new players stop and helps you test ways to keep them playing.</p>
+    <p class="lead">Follow the path from an ad to 15 seconds of active play. Test one change at a time.</p>
     ${journey(visit?1:0)}
     <div class="hero-grid">
       <section class="play-card">
@@ -100,7 +100,7 @@ function overview() {
         <div><h3>Compare game builds</h3><p>Ferry Go Rising, Grand Torque and my-3D2dge</p></div>
         ${icon('arrow')}
       </a>
-      ${link('builds?game=ferry&pair=1','Start a two-person test','outline')}
+      ${link('builds?game=ferry&pair=1','Two-person test','outline')}
     </section>
     <section class="routes">
       <div class="section-title">
@@ -131,7 +131,7 @@ function demo() {
   <div class="demo-aside"><section class="panel progress-card" id="practice" aria-live="polite"></section>
   <section class="panel box"><h2>Why 15 seconds?</h2>
   <p>Opening a game is easy to measure. Playing for 15 seconds tells us someone stayed long enough to try it.</p>
-  <p>With a report, your first move starts the clock. Time updates on each move. Pauses and hidden tabs don’t count.</p></section></div></div>`;
+  <p>Your first move starts the clock. We count up to ten seconds between taps, once you tap again. Holding a control counts until you release it. Pauses and hidden tabs don’t count.</p></section></div></div>`;
   frame = panel.querySelector('iframe');
   updatePractice();
 }
@@ -199,7 +199,7 @@ function summary(mode) {
     t===null?'Active time is unknown.':'You saved before 15 seconds.';
   const detail=visit.completed && t!==null && t<15 ? 'You finished early. That counts as a completion.' :
     'The 15-second mark helps us see who keeps playing after opening a game.';
-  return `<h2>${headline}</h2>${milestones()}<p>${detail} Your first move starts the clock. Pauses and hidden tabs don’t count.</p>
+  return `<h2>${headline}</h2>${milestones()}<p>${detail} The clock starts on your first move and adds up to ten seconds between taps. Holding a control counts until you release it. Pauses and hidden tabs don’t count.</p>
     <p class="quiet">This is one practice visit. ${visit.play===true ? 'The puzzle opens directly, so finding Play isn’t measured.' : ''}</p>
     <div class="toolbar">${link('predictions','Explore AI predictions')}${link('night-lights','Play again','text-link')}${link('feedback','Give feedback','text-link')}</div>`;
 }
@@ -287,7 +287,7 @@ function guide(){
       <ol class="steps">
         <li><a href="#builds">Compare game builds</a>. Choose two builds, or <a href="#builds?game=ferry&pair=1">start the ferry test without previewing it</a>. Each person gets one picture for five seconds. Pass the phone between turns, then discuss the two choices.</li>
         <li><a href="#night-lights">Play Night Lights</a>. Choose Play with a report and make moves for at least 15 seconds. Try Pause, then Resume.</li>
-        <li><a href="#report">Check your visit</a>. Menu time should be outside active play. Switch to the sample to see how unknown results appear.</li>
+        <li><a href="#report">Check your visit</a>. Pause and check that the clock stays still. The puzzle starts directly, so finding Play is unmeasured. Compare with the sample report.</li>
         <li><a href="#promise">Review Grand Torque</a>. Compare the ad to the first race. Mark any promise you think is broken and write why.</li>
         <li><a href="#predictions">Compare model guesses</a>. Check where their top taps land on the picture.</li>
         <li><a href="#volunteers">Rehearse the volunteer test</a>. Copy your practice code back to the scorer. Keep it separate from real volunteers.</li>
@@ -305,11 +305,17 @@ async function render() {
   const slug=location.hash.slice(1).split('?')[0];
   const key=Object.hasOwn(nav,slug) ? slug : 'overview';
   if (key===route && key!=='builds') return;
+  if (route==='promise' && panel.querySelector('iframe')?.contentDocument?.body?.hasAttribute('data-unsaved')) {
+    if (!confirm('Leave this review and discard edits? Choose Cancel to export your notes first.')) {
+      history.replaceState(history.state,'','#promise');
+      return;
+    }
+  }
   const page = ++pageNumber;
   cleanup?.(); cleanup=null; frame=null; previous=route; route=key;
   drawer(false);
   const name = nav[key][0];
-  const title = key==='overview' ? 'What keeps players engaged?' : name;
+  const title = key==='overview' ? 'Where do new players stop?' : name;
   byId('title').textContent=title;
   byId('crumb').textContent=name;
   byId('give').hidden=key==='feedback';

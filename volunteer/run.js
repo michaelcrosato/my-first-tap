@@ -22,6 +22,7 @@ function stop() {
   closed = true;
   clearInterval(timer);
   answers = [];
+  $('recorded').textContent = $('copied').textContent = '';
   picture.removeAttribute('src');
   for (const el of document.querySelectorAll('input')) el.checked = false;
   for (const el of document.querySelectorAll('textarea')) el.value = '';
@@ -67,6 +68,9 @@ function finish(action, point = {}) {
   picture.removeAttribute('src');
   $('words').textContent = '';
   $('step').textContent = $('progress').textContent;
+  $('recorded').textContent = {
+    tap:'You tapped the picture.', wait:'You chose to wait.', nothing:'Time ran out.'
+  }[answers[index].action];
   $('expect').textContent = index ? 'What did you expect to happen next?' : 'What did you expect to see and do after tapping the ad?';
   $('next').textContent = index + 1 < study.screens.length ? 'Next picture' : 'Last questions';
   $('next').disabled = false;
@@ -90,7 +94,23 @@ $('next').onclick = () => {
 };
 
 const choice = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
-$('finish').onchange = () => { $('make').disabled = !(choice('match') && choice('familiar')); };
+$('finish').onchange = () => {
+  const answered = [choice('match'), choice('familiar')].filter(Boolean).length;
+  $('make').disabled = answered !== 2;
+  $('required').textContent = ['Answer both questions to get your code.',
+    'One more answer to get your code.', 'Both questions answered.'][answered];
+};
+
+// Keep the actions within reach even for long codes. Fit the entire
+// code below them so manual selection does not miss a hidden last line.
+function fitCode() {
+  if ($('share').hidden) return;
+  const code = $('code');
+  code.style.height = 'auto';
+  code.style.height = code.scrollHeight + code.offsetHeight - code.clientHeight + 2 + 'px';
+}
+window.addEventListener('resize', fitCode);
+$('code').onclick = () => $('code').select();
 $('make').onclick = () => {
   const response = {
     kind:'volunteers', id:study.id, consent:true, date:new Date().toISOString().slice(0,10),
@@ -102,14 +122,16 @@ $('make').onclick = () => {
   $('code').value = 'FT1.' + btoa(raw).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
   $('credit').textContent = study.credit;
   page('share');
+  fitCode();
 };
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('code').value);
-    $('copied').textContent = 'Code copied.';
+    if (!closed) $('copied').textContent = 'The full code is on your clipboard.';
   } catch {
-    $('code').focus();
+    if (closed) return;
+    $('code').focus({preventScroll:true});
     $('code').select();
-    $('copied').textContent = 'Use your device’s Copy command on the selected code.';
+    $('copied').textContent = 'The full code is selected. Use your device’s Copy command.';
   }
 };

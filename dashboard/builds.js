@@ -56,8 +56,8 @@ export async function mountBuilds(panel, feedback, current) {
   root.className='builds';
   root.innerHTML=`
     <div class="build-intro">
-      <p>Compare real screenshots from each build. Pick two versions, then take turns finding the first tap.</p>
-      <button class="btn" data-pair>${personIcon} Test with a teammate</button>
+      <p data-intro></p>
+      <button class="btn" data-pair>${personIcon} Two-person test</button>
     </div>
     <div class="build-groups" role="group" aria-label="Game">
     ${Object.entries(names).map(([family,name])=>`<button data-game="${family}" aria-label="${name}">
@@ -71,32 +71,42 @@ export async function mountBuilds(panel, feedback, current) {
     <div class="build-cards">${['A','B'].map((letter,i)=>`
       <article class="build-card panel">
         <label><b>${letter}</b><select aria-label="Build ${letter}" data-index="${i}"></select></label>
+        <div class="build-heading"><h2></h2><span class="build-scene" data-side="${letter}"></span></div>
         <button class="build-photo" type="button" data-zoom="${i}"></button>
-        <div class="build-credit"><h2></h2><p></p><div>
-          <span class="build-scene"></span>
-          <a target="_blank" rel="noreferrer">Open on 52in1 ↗</a></div></div>
+        <div class="build-credit"><p></p><a target="_blank" rel="noreferrer">Open on 52in1 ↗</a></div>
       </article>`).join('')}</div>
     <div class="build-notes"><p data-note></p>
       <div class="build-links"><button class="outline" data-share>Copy comparison link</button>
       <a class="text-link" href="#feedback">Give feedback →</a></div>
       <span role="status" data-status></span>
     </div>
-    <details class="build-info"><summary>How to test with two people</summary>
+    <details class="build-info"><summary>Two-person test instructions</summary>
       <p>Choose two builds. One person gets A’s selected picture for five seconds, the other gets B’s. Pass the device between turns. Compare where you tapped and say what you expected. These are practice choices. They never enter the live study.</p>
       <p>Swap builds to reverse the order. Use Give feedback to save an observation with the two build names. Export the note to share it privately with your teammate.</p>
       <p>The pictures are saved with this dashboard. Open on 52in1 takes you to the selected game’s public page, which needs an internet connection.</p>
     </details>
-    <dialog class="build-zoom" aria-label="Full screenshot"><div><h2></h2><button type="button" class="outline">Close</button></div><figure></figure></dialog>`;
+    <dialog class="build-zoom" aria-label="Full screenshot">
+      <div><div role="group" aria-label="Show build">
+        <button type="button" data-flip="0">Show A</button>
+        <button type="button" data-flip="1">Show B</button>
+      </div><button type="button" class="outline">Close</button></div>
+      <figure></figure><h2 aria-live="polite"></h2>
+    </dialog>`;
   panel.replaceChildren(root);
   const get = q=>root.querySelector(q);
   const cards = [...root.querySelectorAll('.build-card')];
   const zoom=get('dialog');
-  zoom.querySelector('button').onclick=()=>zoom.close();
+  zoom.querySelector('.outline').onclick=()=>zoom.close();
   zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close();});
   const status=get('[data-status]');
   function draw(changeGroup=false) {
     const {family,choices,pair,scene}=state;
     root.dataset.family=family;
+    get('[data-intro]').textContent=family==='engine'
+      ? 'The engine and standalone Emberdeep show different scenes. Their tasks aren’t directly comparable.'
+      : pair.some(b=>b.title!==names[family])
+        ? 'Both builds belong to '+names[family]+'. Each keeps its original game title.'
+        : 'Compare two builds of '+names[family]+'. Tap either picture to view it full size and switch between A and B.';
     for(const button of root.querySelectorAll('[data-game]')) {
       const active = button.dataset.game===family;
       button.setAttribute('aria-pressed',String(active));
@@ -119,8 +129,13 @@ export async function mountBuilds(panel, feedback, current) {
       }));
     }
     [...tabs.children].forEach((tab,i)=>{
-      const label=pair[0].frames[i].label;
-      tab.textContent=label===pair[1].frames[i].label ? label : 'View '+(i+1);
+      const [a,b]=pair.map(build=>build.frames[i].label);
+      if (a===b) tab.textContent=a;
+      else tab.replaceChildren(...[a,b].map((label,j)=>{
+        const line=document.createElement('span');
+        line.textContent=(j?'B':'A')+' · '+label;
+        return line;
+      }));
       tab.setAttribute('aria-pressed',String(i===scene));
     });
     cards.forEach((card,i)=>{
@@ -142,8 +157,8 @@ export async function mountBuilds(panel, feedback, current) {
       link.setAttribute('aria-label','Open '+title(b)+' by '+credit(b)+' on 52in1');
     });
     get('[data-note]').textContent=family==='engine'?
-      'The engine and standalone Emberdeep have separate game pages. The standalone credit lists no effort level.':
-      'Choosing the other card’s build swaps A and B. Both screenshots follow the selected scene.';
+      'Tap either picture to enlarge it. The standalone game lists no effort level.':
+      'Tap a picture to enlarge it. Selecting the other build swaps A and B.';
     const summary=pair.map((b,i)=>(i?'B':'A')+' · '+title(b)+' · '+credit(b)+' · '+b.frames[scene].label).join('\n');
     feedback(summary);
     status.textContent='';
@@ -167,12 +182,17 @@ export async function mountBuilds(panel, feedback, current) {
     draw();
   }
   get('[data-swap]').onclick=swap;
-  for(const button of root.querySelectorAll('[data-zoom]')) button.onclick=()=>{
-    const b=state.pair[button.dataset.zoom];
-    zoom.querySelector('h2').textContent=title(b)+' · '+credit(b)+' · '+b.frames[state.scene].label;
+  function enlarge(i) {
+    const b=state.pair[i];
+    zoom.querySelector('h2').textContent=(i?'B':'A')+' · '+title(b)+' · '+credit(b)+' · '+b.frames[state.scene].label;
+    for (const control of zoom.querySelectorAll('[data-flip]')) {
+      control.setAttribute('aria-pressed',String(Number(control.dataset.flip)===i));
+    }
     zoom.querySelector('figure').replaceChildren(photo(b,state.scene));
-    zoom.showModal();
-  };
+    if (!zoom.open) zoom.showModal();
+  }
+  for(const button of root.querySelectorAll('[data-zoom]')) button.onclick=()=>enlarge(Number(button.dataset.zoom));
+  for(const button of zoom.querySelectorAll('[data-flip]')) button.onclick=()=>enlarge(Number(button.dataset.flip));
   get('[data-share]').onclick=async ()=>{
     try {await navigator.clipboard.writeText(location.href);status.textContent='Comparison link copied.';}
     catch {status.textContent='Copy this page’s address to share the same builds and scene.';}

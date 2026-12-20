@@ -26,6 +26,15 @@ async function run(browser, engine, width) {
   const empty = async () => assert.ok(await page.evaluate(() =>
     !sessionStorage.length && !localStorage.length && !document.cookie &&
     [...document.querySelectorAll('textarea')].every(field => !field.value)));
+  const hidden = async () => {
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{value:true,configurable:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await empty();
+    assert.ok(await page.locator('#stopped').isVisible());
+    assert.equal(await page.locator('#picture').getAttribute('src'),null);
+  };
   const shot = async label => {
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     if (engine === 'chromium') await page.screenshot({path:dir + '/' + width + '-' + label + '.png',fullPage:true});
@@ -37,10 +46,13 @@ async function run(browser, engine, width) {
     await shot('intro');
     await tap('agree');
     await tap('start');
+    assert.match(await page.locator('#instructions').innerText(),/ends the test and clears all your answers/);
     await shot('task');
     await tap('ready');
     await page.locator('#picture').waitFor({state:'visible'});
   }
+  await consent();
+  await hidden();
   await consent();
   await tap('wait');
   await page.locator('#questions textarea').first().fill('Discard me');
@@ -55,11 +67,19 @@ async function run(browser, engine, width) {
     const box = await image.boundingBox();
     assert.ok(box.x >= 0 && box.y >= 0 && box.y + box.height <= (phone ? 844 : 900));
     assert.ok(Math.abs(box.width/box.height-screen.width/screen.height) < .01);
+    const wait = await page.locator('#wait').boundingBox();
+    const warning = await page.locator('#stay').boundingBox();
+    assert.ok(box.y + box.height <= warning.y && warning.y + warning.height <= wait.y);
+    assert.ok(wait.y + wait.height <= (phone ? 844 : 900));
+    assert.ok(await page.locator('#stay').isVisible());
+    assert.match(await page.locator('#stay').innerText(),/clears all answers/);
     await shot('screen-' + i);
     if (i === 1) await tap('wait');
     else if (i !== 2) await image.tap();
     await page.locator('#questions').waitFor({state:'visible'});
     assert.equal(await image.getAttribute('src'),null);
+    const expected = i === 1 ? 'You chose to wait.' : i === 2 ? 'Time ran out.' : 'You tapped the picture.';
+    assert.equal(await page.locator('#recorded').innerText(),expected);
     if (i === 0) {
       await shot('question');
       await page.locator('#questions textarea').first().fill('Made up • 雨 & <sample>');
@@ -68,8 +88,12 @@ async function run(browser, engine, width) {
   }
   await shot('finish');
   assert.equal(await page.locator('#make').isDisabled(),true);
+  assert.match(await page.locator('#required').innerText(),/both questions/);
   await page.locator('[name=match][value=partly]').tap();
+  assert.ok(await page.locator('#make').isDisabled());
+  assert.match(await page.locator('#required').innerText(),/One more answer/);
   await page.locator('[name=familiar][value=no]').tap();
+  assert.ok(await page.locator('#make').isEnabled());
   await tap('make');
   const row = decode(study,await page.locator('#code').inputValue());
   assert.deepEqual(row.answers[0].words,['Made up • 雨 & <sample>','','']);
@@ -85,7 +109,21 @@ async function run(browser, engine, width) {
       assert.ok(Math.abs(answer.x - width/2) < 4 && Math.abs(answer.y - height/2) < 4);
     }
   }
+  const code = page.locator('#code');
+  const fits = () => code.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1);
+  assert.ok(await fits());
   await shot('done');
+  // Exercise both clipboard paths without writing the tester’s clipboard.
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,
+    value:{writeText:async value=>{ window.testCopied=value; }}}));
+  await tap('copy');
+  assert.equal(await page.evaluate(()=>window.testCopied),await code.inputValue());
+  assert.match(await page.locator('#copied').innerText(),/full code is on your clipboard/);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+  await tap('copy');
+  assert.ok(await code.evaluate(el=>el.selectionStart===0 && el.selectionEnd===el.value.length));
+  assert.match(await page.locator('#copied').innerText(),/full code is selected/);
+  assert.equal(await page.locator('#clear').innerText(),'Stop & clear');
   await tap('clear');
   await empty();
   assert.deepEqual(requests,[]);

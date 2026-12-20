@@ -12,15 +12,17 @@ See [dashboard feedback and retest steps](dashboard-feedback.md) for the first-t
 2. Pass the phone. Person 2 gets a separate turn on the second build. Both turns must finish before the choices appear together.
 3. Compare the screens. Ask each other what you expected and what was difficult to find. Choose **Finish & clear**. Use **Give feedback** to record a note if useful. The two build names and scene labels are filled in under Steps.
 
+On the results screen, enlarge either picture and hide the marker to read the control underneath. **Waited** means the person chose to wait. **Timed out** means the five seconds elapsed without a choice.
+
 The first comparison is Claude Opus 5.5 xhigh and GPT-6.3 Astra xhigh, both called Ferry Go Rising. Your choices stay in memory until you close the test. They do not become volunteer records or enter the live split. A second round is useful for checking a change, but both people have now seen the screens.
 
 ## Switch games and builders
 
 - [Ferry Go Rising](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry) has ten separate builds. Switch between the start menu, market rescue and tram crossing.
 - [Grand Torque](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=race) has eight builds. Look at both the garage and the driving views.
-- [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=engine) shows the v0.182.0 engine and standalone Emberdeep. Check the credits under each picture. The standalone release has no published effort level.
+- [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=engine) shows the v0.182.0 engine and standalone Emberdeep. The scenes represent different tasks. Compare their controls and clarity, without treating them as identical challenges. The standalone release has no published effort level.
 
-On **Game builds**, choose A and B. The dropdowns show each version's builder or edition. Switching a build changes its screenshots, credit and game link together. Choosing the version on the other card swaps the two. Use **Copy comparison link** to reopen the same game, pair and scene. Tap a picture to enlarge it. **Test with a teammate** uses the selected scene for both turns.
+On **Game builds**, choose A and B. The dropdowns show each version's builder or edition. Switching a build changes its screenshots, credit and game link together. Choosing the version on the other card swaps the two. Use **Copy comparison link** to reopen the same game, pair and scene. Tap a picture to enlarge it. **Two-person test** uses the pictures currently selected. On a phone, tap either picture to enlarge it and switch between A and B in the same space.
 
 On **AI predictions**, the model buttons change who is guessing the next tap. Both predictors were given the very same Grand Torque pictures from the GPT-6.3 Astra persistent build. The picture stays fixed while the markers and explanation change. Use **Compare game builds** for a different game or builder.
 

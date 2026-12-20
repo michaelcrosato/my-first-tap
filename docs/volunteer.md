@@ -12,7 +12,13 @@ Open `private/try/index.html`. You can put this **one file** on a phone or a sta
 
 > Have a few minutes and a phone? I'm testing the first minute of a game. If you're 18 or older and haven't seen the game before, please try this once. You'll see pictures and have five seconds to decide what to do on each one. You can stop at any time. If you'd like me to use your answers, send me the code privately at the end.
 
-Invite five to eight people for early clues. For a share, aim for at least forty. Give each person just one version. The page shows the ad first, then one screen at a time. It removes each picture before asking questions. The person can tap, say they'd wait or do nothing. Hiding the page during a timed picture ends the test and clears it.
+Invite five to eight people for early clues. For a share, aim for at least forty. Give each person just one version. The page shows the ad first, then one screen at a time. It removes each picture before asking questions. The person can tap, say they'd wait or do nothing. The page names the action on the next screen. All three written answers are optional. Both final choices are required. If in doubt, choose **Unsure**. Permission to quote is optional.
+
+Each picture is the full image the models saw. A phone screenshot can end midway through a line because the page continues below that screen. The image itself cannot scroll. The wait button and timer sit outside it.
+
+Stay on the page during each timed picture. Switching apps or hiding the tab then ends the test and clears the answers. **Stop & clear** does the same. After a stop, don't replay the pictures as a new first impression.
+
+Choose **Copy full code** to copy every character. If clipboard access is blocked, the page selects the full code for the device’s Copy command. The code is readable. Send it only to the inviter, privately, if you want the answers used. Clearing the page cannot erase a copy from the clipboard.
 
 ## Bring one code back
 

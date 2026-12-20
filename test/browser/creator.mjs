@@ -28,6 +28,9 @@ async function exercise(browser, name) {
   const tap = selector => page.locator(selector).tap();
   const advance = ms => page.clock.fastForward(ms);
   const visit = () => page.evaluate(async () => (await import('/first-tap.js')).firstTap.visit());
+  const rule = 'Light all nine tiles. Tap to flip a tile and its neighbours, except diagonals.';
+  const visible = selector => page.locator(selector).isVisible();
+  const text = selector => page.locator(selector).innerText();
   const storage = () => page.evaluate(() => [localStorage.length, sessionStorage.length]);
   const hide = hidden => page.evaluate(value => {
     Object.defineProperty(document, 'hidden', {configurable:true, value});
@@ -38,11 +41,19 @@ async function exercise(browser, name) {
     if (name === 'chromium') await page.screenshot({path:folder + '/' + label + '.png',fullPage:true});
   };
   await shot('choice');
+  assert.equal(await text('#message'),rule);
+  assert.equal(await visible('#grid'),false);
+  assert.equal(await visible('#meter'),false);
   assert.equal(await visit(), null);
   assert.deepEqual(await storage(), [0,0]);
   await tap('#yes');
   await page.clock.runFor(200);
   await shot('play');
+  assert.equal(await visible('#grid'),false);
+  assert.ok(await visible('#meter'));
+  assert.equal(await text('#elapsed'),'0.0 / 15 s');
+  assert.equal(await text('#download'),'No download yet.');
+  assert.equal(await text('#stop'),'Stop & clear');
   const idle = {
     kind:'players', new:true, arrived:0, usable:0, scrolled:false, action:'none', play:false,
     found:false, pageLoaded:false, loaded:false, input:false, control:false, active:false,
@@ -59,8 +70,13 @@ async function exercise(browser, name) {
   await page.clock.runFor(400);
   const menu = {...loading, loaded:.3};
   assert.deepEqual(await visit(), menu);
+  assert.equal(await text('#message'),rule);
+  assert.equal(await visible('#grid'),false);
   await tap('#begin');
   await advance(1000);
+  assert.ok(await visible('#grid'));
+  assert.equal(await text('#message'),rule);
+  assert.equal(await text('#elapsed'),'0.0 / 15 s');
   const ready = {...menu, input:.4, control:.4};
   assert.deepEqual(await visit(), ready);
   await page.evaluate(() => document.querySelector('#grid button').dispatchEvent(new PointerEvent('pointerdown', {bubbles:true})));
@@ -68,11 +84,15 @@ async function exercise(browser, name) {
   await tap('#grid button:nth-child(1)');
   const active = {...ready, active:1.4, seconds:0, uncapped:0};
   assert.deepEqual(await visit(), active);
+  const board = () => page.locator('#grid button').evaluateAll(tiles =>
+    tiles.map(t=>t.getAttribute('aria-pressed')==='true' ? '1' : '0').join(''));
+  assert.equal(await board(),'101001110');
   await advance(8000);
   await tap('#grid button:nth-child(2)');
   await tap('#pause');
   await advance(28000);
   assert.deepEqual(await visit(), {...active,seconds:8,uncapped:8});
+  assert.equal(await text('#elapsed'),'8.0 / 15 s');
   await tap('#pause');
   await tap('#grid button:nth-child(3)');
   await advance(4000);
@@ -86,19 +106,45 @@ async function exercise(browser, name) {
   assert.deepEqual(await visit(), {...active,seconds:15,uncapped:15});
   await page.clock.runFor(260);
   assert.match(await page.locator('#status').textContent(),/15 seconds of active play reached/);
+  assert.equal(await text('#elapsed'),'15.0 s');
+  assert.equal(await text('#download'),'No download yet.');
   await shot('puzzle');
   const result = await visit();
   if (name === 'chromium') {
     const [download] = await Promise.all([page.waitForEvent('download'),tap('#save')]);
     await download.saveAs(folder + '/made-up.jsonl');
     assert.deepEqual(JSON.parse(readFileSync(folder + '/made-up.jsonl')),result);
-    assert.match(await page.locator('#status').textContent(),/Download started/);
+    assert.match(await text('#download'),/Download started/);
+    assert.match(await text('#status'),/15 seconds of active play reached/);
     await shot('saved');
   }
+  await advance(1400);
+  await tap('#grid button:nth-child(5)');
+  await page.clock.runFor(300);
+  assert.equal(await text('#elapsed'),'16.6 s');
+  if (name === 'chromium') assert.match(await text('#download'),/changed since the download/);
   await tap('#stop');
+  assert.ok(await visible('#yes'));
+  assert.equal(await visible('#grid'),false);
+  assert.equal(await visible('#meter'),false);
+  assert.equal(await page.locator('#time').getAttribute('value'),'0');
+  assert.equal(await page.locator('#download').textContent(),'');
   assert.deepEqual(await storage(),[0,0]);
   assert.equal(await visit(),null);
   assert.equal(posts.length,0);
+  await tap('#no');
+  await tap('#play');
+  await page.clock.runFor(400);
+  await tap('#begin');
+  for (const n of [1,5,9]) await tap('#grid button:nth-child(' + n + ')');
+  assert.ok(await visible('#again'));
+  assert.equal(await visible('#meter'),false);
+  assert.equal(await visible('#save'),false);
+  assert.deepEqual(await storage(),[0,0]);
+  assert.equal(await visit(),null);
+  await tap('#reset');
+  assert.ok(await visible('#yes'));
+  assert.equal(await visible('#grid'),false);
 
   // An optional same-origin collector receives additive counts and no URL,
   // input values, pointer positions or credentials.
@@ -150,13 +196,21 @@ async function exercise(browser, name) {
 
   await page.setViewportSize({width:1280,height:900});
   await page.reload();
+  assert.equal(await visible('#grid'),false);
   await tap('#yes');
   await shot('desktop');
   await tap('#play');
   await page.clock.runFor(400);
   await tap('#begin');
-  for (const n of [1,5,9]) await tap('#grid button:nth-child(' + n + ')');
+  await tap('#grid button:nth-child(1)');
+  await advance(1700);
+  for (const n of [5,9]) await tap('#grid button:nth-child(' + n + ')');
   assert.equal((await visit()).completed,true);
+  assert.ok(await visible('#meter'));
+  assert.equal(await text('#elapsed'),'1.7 / 15 s');
+  assert.match(await text('#status'),/finish counts/);
+  assert.equal(await text('#download'),'No download yet.');
+  await shot('solved');
   await tap('#again');
   assert.equal((await visit()).replayed,true);
   // A same-tab link transfers the visit, even across separate JS heaps.

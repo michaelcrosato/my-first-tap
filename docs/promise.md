@@ -38,8 +38,11 @@ the maker and the next tap. Mark it **Kept**, **Partly kept** or **Broken** and 
 what you see. Give any break a test, a next idea or a suggestion for the owner. Show the owner both pictures
 before changing a post. A mismatch is a lead. Ask players what they expected.
 
-**Export JSON before you leave.** The page keeps notes in memory and sends nothing. Save the downloaded
-`review.json` next to `audit.json`. Rebuild the page with your notes by running
+**Export JSON before you leave.** The page keeps notes in memory and sends nothing. It flags edits beside
+the export button and under the fields. You can move between pairs and paths within the review. Export
+before switching dashboard pages, reloading or closing the tab. Some browsers can ask before you leave,
+but a phone can close the page without warning. Check that `review.json` downloaded and save it next to
+`audit.json`. Rebuild the page with your notes by running
 
 ```sh
 node bin/first-tap.mjs promise private/check/review.json

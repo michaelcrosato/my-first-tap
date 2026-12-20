@@ -50,7 +50,7 @@ function tables(comparisons, unknown) {
     const names = i < 2 ? ['A', 'B'] : ['Below', 'Reached'];
     for (const [j, group] of [c.a, c.b].entries()) {
       rows.push([c.label + ' · ' + names[j], group.reached + ' / ' + group.total, pct(group.rate),
-        span(group.interval), group.unknown, span(group.range), group.total && !group.reliable ? 'Unreliable' : '']);
+        span(group.interval), group.unknown, group.unknown ? group.range.map(pct).join(' / ') : '—', group.total && !group.reliable ? 'Unreliable' : '']);
     }
   }
   return [
@@ -60,7 +60,7 @@ function tables(comparisons, unknown) {
       rows:comparisons.map(c => [c.label, points(c.delta), c.interval?.map(points).join(' to ') ?? 'Unknown', c.finding]) },
     { kind:'players', title:'Recorded returns',
       note:`Another play in the same browser from 12 hours through seven days after first active play. A lost link or signal leaves up to ${unknown} visitors outside the active groups. Recorded shares and Wilson intervals use the whole group. The range allows every unknown to have returned. Over one in five unknown makes a result unreliable.`,
-      headers:['Group', 'Back / total', 'Share', '95% interval', 'Unknown', 'Possible range', 'Caution'], rows },
+      headers:['Group', 'Back / total', 'Share', '95% interval', 'Unknown', 'If unknowns stayed away / returned', 'Caution'], rows },
   ];
 }
 

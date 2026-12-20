@@ -135,11 +135,11 @@ function byMark(rows, now) {
       const total = n(all, 's' + s, 'active');
       const r = share(n(ready, 'back' + s, 'returned'), total, total - n(ready, 's' + s, 'active'));
       groups.push([(above ? 'At least ' : 'Below ') + s + ' s', r.reached + ' / ' + r.known, pct(r.rate), span(r.interval),
-        r.unknown, span(r.range), r.reliable ? '' : 'Unreliable']);
+        r.unknown, r.unknown ? r.range.map(pct).join(' / ') : '—', r.reliable ? '' : 'Unreliable']);
     }
   }
   return { kind:'players', title:'Who returned after active play?', note:'New active players who opened another game 12 hours to 7 days later in the same browser. Allow a day for play to start and a week of follow-up after the whole arrival day closes. Younger groups are unknown. A difference need not be caused by playing longer.',
-    headers:['First visit', 'Back / known','Share','95% interval','Unknown','Possible range','Caution'], rows:groups };
+    headers:['First visit', 'Back / known','Share','95% interval','Unknown','If unknowns stayed away / returned','Caution'], rows:groups };
 }
 
 export function liveReport({ rows, enrollment, requests, returns, since, last }, now = Date.now()) {

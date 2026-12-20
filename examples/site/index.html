@@ -32,11 +32,10 @@
     #status{color:var(--gold);font-weight:650}
     [hidden]{display:none!important}
     @media(max-height:700px){main{padding-top:14px}#grid{width:min(100%,240px);margin:16px auto}h1{font-size:38px;margin-top:12px}#settings{margin-top:14px;padding-top:12px}}
-    [data-demo] main:has(#yes:disabled) #grid{display:none}
-    [data-demo] main:has(#choice:not([hidden])){padding-top:clamp(28px,13vh,96px)}
-    [data-demo] #no{display:block;margin:12px auto;min-height:44px}
-    [data-demo] #grid[inert]{opacity:.48}
-    [data-demo] #grid button:focus-visible{outline:3px solid white;outline-offset:2px}
+    main:has(#choice:not([hidden])){padding-top:clamp(28px,13vh,96px)}
+    #no{display:block;margin:12px auto;min-height:44px}
+    #grid[inert]{opacity:.48}
+    #grid button:focus-visible{outline:3px solid white;outline-offset:2px}
     [data-demo] main{padding:18px 14px}
     [data-demo] h1{font-size:36px;margin:6px auto}
     [data-demo] #message{font-size:15px;min-height:3em;margin-bottom:8px}
@@ -44,20 +43,28 @@
     [data-demo] #grid button{border-radius:15px}
     [data-demo] #settings{margin-top:12px;padding-top:10px}
     [data-demo] #settings p{max-width:38ch}
-    [data-demo] #yes{width:min(306px,100%);margin-top:6px}
+    #yes{width:min(306px,100%);margin-top:6px}
     [data-demo] #pause{width:min(306px,100%);background:#323d66;color:white}
     [data-demo] .quiet{font-size:14px}
     #meter{display:flex;gap:10px;align-items:center;max-width:306px;margin:0 auto 5px;font-variant-numeric:tabular-nums}
     #meter progress{flex:1;min-width:40px;width:0;height:10px;accent-color:var(--gold)}
+    @media(max-height:700px){
+      html:not([data-demo]) main{padding:10px 14px}
+      html:not([data-demo]) #grid{width:clamp(187px,33svh,236px);padding:9px;gap:7px;margin:10px auto}
+      html:not([data-demo]) #grid button{border-radius:14px}
+      html:not([data-demo]) :is(#message,#settings){font-size:14px;line-height:1.35}
+      html:not([data-demo]) #message{margin-bottom:10px}
+      html:not([data-demo]) #settings{margin-top:9px;padding-top:9px}
+    }
   </style>
 </head>
 <body>
   <main>
     <header>First Tap example</header>
     <h1>Night Lights</h1>
-    <p id="message" role="status">Light all nine tiles. Each tap flips a tile and its neighbours.</p>
+    <p id="message" role="status">Light all nine tiles. Tap to flip a tile and its neighbours, except diagonals.</p>
     <div data-game>
-      <div id="grid" aria-label="Light puzzle" role="group" inert></div>
+      <div id="grid" aria-label="Light puzzle" role="group" hidden inert></div>
       <div id="controls">
         <button id="play" data-play hidden>Play</button>
         <button id="begin" hidden>Start puzzle</button>
@@ -67,8 +74,8 @@
     <button id="pause" hidden>Pause</button>
     <div id="settings" data-ignore>
       <div id="choice">
-        <p>Try local counts? This browser keeps stages and times. Nothing is sent.</p>
-        <button disabled id="yes" class="quiet">Use local counts</button>
+        <p>Count this visit? This browser keeps stages and times. Nothing is sent.</p>
+        <button disabled id="yes">Use local counts</button>
         <button disabled id="no" class="quiet">Skip counting</button>
       </div>
       <div id="export" hidden>
@@ -77,9 +84,10 @@
           <progress id="time" max="15" value="0"></progress>
           <span id="elapsed" role="timer">0 / 15 s</span>
         </div>
-        <p id="status" role="status">Local counts only. Save once when you're done.</p>
+        <p id="status" role="status"></p>
+        <p id="download" role="status" hidden></p>
         <button id="save" class="quiet">Save this visit</button>
-        <button id="stop" class="quiet">Clear and stop</button>
+        <button id="stop" class="quiet">Stop &amp; clear</button>
       </div>
       <button id="reset" class="quiet" hidden>Start a new trial</button>
     </div>

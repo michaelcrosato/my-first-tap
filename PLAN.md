@@ -506,6 +506,12 @@ Made, and why:
     writes in browsers that support Web Locks. Before imported wording replaces a saved note, let the
     reviewer keep their own version, take the other or apply only the status.
 
+25. **Review the current screens against the December 20 reports.** Keep the timed pictures, model answers
+    and exact game titles intact. Label whole phone viewports, distinguish the games' different scenes,
+    and make tap positions readable one at a time. Protect unsaved reviews. Show sampling uncertainty
+    separately from the effect of missing visits, and all arrivals separately from assigned Plays.
+    [UI findings and decisions](docs/ui-review.md) records what held up and why some proposed fixes changed.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -551,7 +557,7 @@ Remaining decisions for the owner. Work continues with the choices below.
 | 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` and visibility fix `d2e8162b`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
 | 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
 | 5 | The promise, from ad to first play | 4 | done | [Build gallery](docs/team.md#switch-games-and-builders), [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
-| 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
+| 6 | Predictions | 4, 5 | done | [Screen retests](docs/ui-review.md), [blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Separate two-person practice](docs/team.md#start-with-two-people), [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
 | 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | done | 52in1 `a01ed451` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Both groups received real assignments. The first private snapshot is in `private/52in1/first-counts/`. |
 | 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, [guided demo and feedback retest](docs/dashboard-feedback.md), [sharing and reconciling feedback](docs/team.md#share-feedback) |
