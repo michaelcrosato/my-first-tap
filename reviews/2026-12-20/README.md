@@ -8,7 +8,7 @@ turned down and why.
 | --- | --- | --- | --- | --- |
 | [Full review](gemini-full.md) | Gemini 4 Carbon High | everything; it ran the code | `f8802f7` | 7 · 8 · 5 |
 | Full review | GPT-6.3 Astra Ultra | everything; it ran the code | | still running |
-| Full review | Claude Opus 5.5, max effort | everything; it ran the code | | still running |
+| [Full review](opus-full.md) | Claude Opus 5.5, max effort | everything; it ran the code | `f8802f7` | 2 · 6 · 8 |
 | Audit | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | | still running |
 | [UI review](muse-ui.md) | MetaMuse 1.3, max effort | the screens and the words, from pictures | `ce3b6a2` | 1 · 5 · 3 |
 | [UI review](grok-ui.md) | Grok 4.7 | the screens and the words, from pictures | `ce3b6a2` | 5 · 9 · 0 |
@@ -35,6 +35,12 @@ First Tap moved on while they worked, so check each finding on `main` before act
 - `7e55b44` Add MetaMuse's and Grok's UI reviews for box-2 to check
 - `00f2986` Protect private team notes across tabs and review changed wording before import
 - `32a4d1e` Add MetaMuse's second UI review, of the build gallery and two-person test
+- `1e63921` Add Gemini 4 Carbon's full review for box-2 to check
+- `c55f427` Make phone comparisons, timing and private review controls clear after 30 screen checks
+
+52in1 changed some of the files the reviewers read, after the copy they had (`527e0513`):
+
+- `6af4ec84` Keep driving measurable after a hidden load and count game-night returns in view
 
 ## Pictures
 
