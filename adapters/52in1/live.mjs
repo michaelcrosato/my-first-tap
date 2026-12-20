@@ -10,6 +10,9 @@ import { marks, stages, timed } from '../../src/counts.js';
 import { compare } from '../../src/compare.js';
 import { checkCount, share } from '../../src/stats.js';
 import { report } from '../../src/report.js';
+import { predictionTable } from '../../src/prediction-report.js';
+import { volunteerTables, validate } from '../../src/volunteer.js';
+import { review } from '../../src/promise.js';
 import { closed, date, day, out, pct, read, save, span } from './hub.js';
 import { returnTable, returnsSql } from './baseline.mjs';
 
@@ -95,7 +98,9 @@ export function counts(rows, now = Date.now(), { first, unsettled, uncertain } =
   return {
     kind: 'players', total, seen: seen >= measured ? seen : null, measured, returning: sum(rows.filter(r => r.fresh === 'returning'), 'arrived'),
     newUnknown: sum(rows.filter(r => r.fresh === 'unknown'), 'arrived'), actions, stages: status,
-    waits: keyed(timed.filter(k => k !== 'arrived'), k => histogram(first, k)),
+    // The first deployment stored a flag for arrival. A zero there
+    // means timing wasn't collected, never an instant page load.
+    waits: keyed(timed, k => histogram(k === 'arrived' ? first.filter(r => r.ms > 0) : first, k)),
     scrolled: { reached: n('scrolled'), unknown: 0 },
     afterStart: keyed(marks, key => ({ reached: n(key), unknown: 0 })),
     heldBack: keyed(marks, key => n('u' + key.slice(1)) >= n(key) ? n('u' + key.slice(1)) - n(key) : null),
@@ -227,6 +232,42 @@ export function freeze(plan, query, today = date(Date.now())) {
   return { input, result:compare(input,today) };
 }
 
+// The owner can refresh the whole report without asking a model again.
+// Keep free text in the dedicated volunteer report, never in a second file.
+export function addEvidence(view, dir, now) {
+  const data = file => {
+    const at = path.join(dir,file);
+    if (existsSync(at)) return JSON.parse(readFileSync(at,'utf8'));
+  };
+  const lab = data('lab/table.json');
+  if (lab) {
+    if (lab.kind !== 'automated') throw Error('Keep the automated run separate.');
+    view.tables.push(lab);
+  }
+  const audit = data('audit.json');
+  if (audit) {
+    const {routes} = review(audit);
+    view.tables.push({
+      kind:'automated', title:'The promise on a phone',
+      note:'A human review of the automated pictures. See promise.html for the pictures and reasons. A mismatch cannot tell us why anyone stopped.',
+      headers:['Way in','Kept','Partly kept','Broken','Next step'],
+      rows:routes.map(r => [r.channel+' · '+r.title,...['kept','partly kept','broken'].map(v => r.handovers.filter(h => h.verdict === v).length),r.next]),
+    });
+  }
+  const study = data('study.json'), predictions = data('predictions.json');
+  if (study && predictions) {
+    view.tables.push(predictionTable(study,predictions));
+    if (!/^[a-z0-9_-]{1,80}$/i.test(study.id)) throw Error('Check the study name.');
+    const file = path.join(dir,'responses-'+study.id+'.jsonl');
+    const people = existsSync(file) ? readFileSync(file,'utf8').trim().split(/\r?\n/).filter(Boolean)
+      .map(line=>validate(study,JSON.parse(line))).filter(row=>now-Date.parse(row.date)<90*day) : [];
+    const [,pairs,scores] = volunteerTables(study,predictions,people);
+    view.tables.push(pairs,scores);
+  }
+  if (data('test.json')) view.suggestion = 'Keep both starts running until the fixed sample closes. The test opens the rainy cockpit directly after Play. Check delivery here. Use the frozen comparison for a decision.';
+  return view;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options:{ days:{type:'string'}, closed:{type:'boolean'}, read:{type:'string'} } });
   if (values.read) {
@@ -251,12 +292,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       returns: read(returnsSql(until, true)),
     };
     const view = liveReport(data, now);
-    const lab = path.join(out, 'lab/table.json');
-    if (existsSync(lab)) {
-      const table = JSON.parse(readFileSync(lab, 'utf8'));
-      if (table.kind !== 'automated') throw Error('Keep the automated run separate.');
-      view.tables.push(table);
-    }
+    addEvidence(view, out, now);
     save('live.json', view);
     save('live.html', report(view));
     console.log(path.join(out,'live.html'));

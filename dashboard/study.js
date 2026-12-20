@@ -29,6 +29,43 @@ export function scoreVolunteer(code) {
   return score(code,scoringKey,forecasts,rules);
 }
 
+// Only the dashboard copy changes. Keep the published task, pictures and timer.
+// Fail the build if a changed template could leave real study instructions
+// or real volunteer codes in the rehearsal.
+export function practicePage(published) {
+  const change = (from, to) => {
+    const next = published.replace(from, () => to);
+    if (next === published) throw Error('Check the practice page against the published study.');
+    published = next;
+  };
+  change(/<title>.*?<\/title>/, '<title>First Tap · Team practice</title>');
+  change('First Tap</span><button', 'Practice</span><button');
+  change(/<div class="intro">[\s\S]*?<button id="start"/, `<div class="intro">
+      <span class="kicker">Team practice</span>
+      <h1>Try the six pictures</h1>
+      <p>Rehearse the volunteer test. Practice stays separate from the study.</p>
+    </div>
+    <div class="details">
+      <p>This tab keeps your choices and times until you clear it or close it. Your practice code includes those choices and times. It leaves out anything you type.</p>
+      <p>Use made-up answers only. Stop and clear at any time.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="agree" autocomplete="off">I'm 18 or older and agree to this practice run.</label>
+    <button id="start"`);
+  change('Short answers are fine. Skip any question. Please leave out personal details.',
+    'Use made-up words or skip these questions. The code leaves out typed answers.');
+  change(/<label class="check"><input type="checkbox" id="quote".*?<\/label>/, '');
+  change('Show my code', 'Show practice code');
+  change(/<h1>Thanks for trying it<\/h1>[\s\S]*?<textarea readonly id="code"/, `<h1>Your practice code</h1>
+    <p>Copy this code and return to the dashboard’s Volunteer test tab. Paste it there and choose <b>Score this code</b>.</p>
+    <p>Only the dashboard accepts this practice code. Clear both pages when you finish.</p>
+    <label>Practice code<textarea readonly id="code"`);
+  change('answers[index].words = fields.map(field => field.value.trim());', "answers[index].words = ['', '', ''];");
+  change("kind:'volunteers', id:study.id,", "kind:'practice', id:'practice-'+study.id,");
+  change("quote:$('quote').checked", 'quote:false');
+  change("'FT1.'", "'PRACTICE1.'");
+  return published;
+}
+
 function extract(dir) {
   const data = read('../docs/try/index.html').split('id="study">')[1]?.split('</script>')[0];
   const {id,task,screens,words,credit} = JSON.parse(data);
@@ -89,7 +126,7 @@ function volunteers(study, predictions) {
     note:'One fictional response. ' + t.note}));
   const html = report({
     title:'Do the predictions match?',
-    subtitle:'Compare a volunteer’s first choice on each picture with two model predictions. This is a screen test. It measures no gameplay.',
+    subtitle:'Compare six first choices with two model predictions. Practice stays separate from volunteer results.',
     tables,
   });
   const data = JSON.stringify({study:scoringKey, forecasts}).replaceAll('<','\\u003c');
@@ -97,12 +134,12 @@ function volunteers(study, predictions) {
   const hash = createHash('sha256').update(script).digest('base64');
   const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">`;
   const prompt = `<article><h3>Check one code on this device</h3>
-    <p>Paste a code shared with permission. This page scores it in your browser and never sends or saves it.</p>
-    <label for="code">Volunteer code</label>
-    <textarea id="code" placeholder="FT1.…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="150000" rows="2"></textarea>
+    <p>Paste your practice code or a volunteer code shared with permission. This page scores it in your browser and never sends or saves it.</p>
+    <label for="code">Practice or volunteer code</label>
+    <textarea id="code" placeholder="PRACTICE1.… or FT1.…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="150000" rows="2"></textarea>
     <button id="compare">Score this code</button> <button id="clear">Clear</button>
     <p id="message" role="status"></p></article>
-    <details><summary>How a match works</summary><p>Use the most likely single action. Two taps match on the same marked control or, elsewhere, within 5% of the shorter side of the picture. Waiting differs from doing nothing. Only someone new to the game counts.</p></details>
+    <details><summary>How a match works</summary><p>Use the most likely single action. Two taps match on the same marked control or, elsewhere, within 5% of the shorter side of the picture. Waiting differs from doing nothing. Only volunteers new to the game count. The team can rehearse either way.</p></details>
     <div id="output"></div><div id="example">
     <aside><b>Made-up example</b> The actions below are fictional. No volunteer or player records are included.</aside>`;
   const style = `<style>

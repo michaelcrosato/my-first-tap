@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildStudyPages, scoreVolunteer } from '../dashboard/study.js';
 import { checkAnswer } from '../src/predict.js';
+import { decode } from '../src/volunteer.js';
 
 const json = html => JSON.parse(html.split('type="application/json" id="study">')[1].split('</script>')[0]);
 const study = json(readFileSync(new URL('../docs/try/index.html',import.meta.url),'utf8'));
@@ -51,6 +52,7 @@ test('all three standalone reviews build from published assets without service c
 test('the code scorer uses marked controls, independent screen choices and no free text', () => {
   const data = fake();
   const result = scoreVolunteer(encode(data));
+  assert.equal(result.practice,false);
   assert.equal(result.familiar,'no');
   assert.deepEqual(result.scores.map(s=>[s.correct,s.known,s.unknown]),[[6,6,0],[6,6,0]]);
   assert.doesNotMatch(result.html,/private answer|script|made-up choice|FT1\./);
@@ -61,6 +63,23 @@ test('the code scorer uses marked controls, independent screen choices and no fr
     const excluded = scoreVolunteer(encode({...data,familiar}));
     assert.deepEqual(excluded.scores,[]);
     assert.match(excluded.html,/Left out/);
+  }
+});
+
+test('practice has its own code and cannot enter the volunteer importer even under a different prefix', () => {
+  const demo = {...fake(),kind:'practice',id:'practice-'+study.id,familiar:'yes'};
+  demo.answers.forEach(a => { a.words = ['','','']; });
+  const rehearse = row => encode(row).replace('FT1.','PRACTICE1.');
+  const code = rehearse(demo);
+  const result = scoreVolunteer(code);
+  assert.equal(result.practice,true);
+  assert.deepEqual(result.scores.map(s=>s.correct),[6,6]);
+  assert.throws(()=>decode(study,code));
+  assert.throws(()=>decode(study,encode(demo)));
+  assert.throws(()=>scoreVolunteer(encode(demo)));
+  for (const change of [{kind:'volunteers'},{id:study.id},{quote:true},{consent:false},{date:date(-90)},
+      {date:date(1)},{answers:fake().answers},{answers:[]}]) {
+    assert.throws(()=>scoreVolunteer(rehearse({...demo,...change})));
   }
 });
 

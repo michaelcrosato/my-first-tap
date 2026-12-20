@@ -144,3 +144,6 @@ get('save').onclick = () => {
   get('status').textContent = 'Download started. Look for visit.jsonl in your downloads.';
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
+
+// The puzzle module can finish loading after the first paint.
+get('yes').disabled = get('no').disabled = false;

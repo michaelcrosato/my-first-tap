@@ -13,7 +13,17 @@ test('the only public team files are the example, browser code and approved stud
     assert.doesNotMatch(key,/private|\.\.\/|responses-|live\.json|^\//i);
     if(typeof content === 'string') assert.doesNotMatch(content,/\/home\/|private\/52in1|responses-rain-|first_tap_daily|CF_API_TOKEN/i,key);
   }
-  assert.equal(built.get('volunteer/index.html'),readFileSync('docs/try/index.html','utf8'));
+  const real = readFileSync('docs/try/index.html','utf8');
+  const practice = built.get('volunteer/index.html');
+  const study = html => html.split('id="study">')[1].split('</script>')[0];
+  assert.equal(study(practice),study(real));
+  assert.match(real,/Volunteer study/);
+  assert.match(real,/'FT1\.'/);
+  assert.doesNotMatch(real,/PRACTICE1\./);
+  assert.match(practice,/Team practice/);
+  assert.match(practice,/Only the dashboard accepts/);
+  assert.match(practice,/PRACTICE1\./);
+  assert.doesNotMatch(practice,/FT1\.|Volunteer study|send it|publish my words|90 days|who invited|localStorage|sessionStorage/);
   assert.match(built.get('example.html'),/Made-up/);
   assert.doesNotMatch(built.get('volunteer/index.html'),/"target"|"predictions"|"feedback"/);
   for (const [key,html] of built) if (key.endsWith('.html')) {

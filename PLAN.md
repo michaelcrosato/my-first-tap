@@ -486,6 +486,12 @@ Made, and why:
 18. **Team checks without a second checkout.** The owner approved a public dashboard here with sample visits
     and local feedback. Only the consent page, approved pictures and public examples belong in that site.
 
+19. **Keep practice separate.** The team page produces a different kind of code and excludes typed replies.
+    Its practice game waits until its controls work. The home page of the study stays unchanged.
+20. **Give the visitor five visible seconds.** Record the wait from the page request separately. A speculative
+    browser fetch must not leave a landing cookie that turns the first visible visit into a return. The
+    experiment still starts at the same Play press, with the same size and decision rule.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -528,18 +534,32 @@ The owner's to make. Work goes on at the default until then:
 | 0 | The repository and this plan | | done | the first commits |
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
-| 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` live, `node adapters/52in1/live.mjs`, private sandbox and load checks |
+| 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` and visibility fix `d2e8162b`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
 | 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer and three runs to 60 seconds |
 | 5 | The promise, from ad to first play | 4 | done | [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
-| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | 52in1 `a01ed451` · both starts checked locally. Deal at Play. |
+| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | 52in1 `a01ed451` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Enrollment check pending. |
 | 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, with save feedback |
-| 10 | Read the results | 7, 8 | todo | |
+| 10 | Read the results | 7, 8 | handed over | [Return check](docs/follow-up.md), protected comparison and private volunteer scores. Needs people and time. |
 
 ## Waiting
 
-Nothing yet. Each line here says what is needed, from whom, and the command or action that comes next.
+- **First race.** Run `node adapters/52in1/live.mjs` for arrival, delivery and enrollment counts only. First
+  estimated read on 2027-01-02 UTC. Use `node adapters/52in1/live.mjs --read private/52in1/test.json`.
+  An early check reads enrollment alone. Wait for the first closed UTC day with enough assigned visits in
+  both arms. Review the frozen file with `node bin/first-tap.mjs compare private/52in1/compare.json`.
+  The sample, the evidence and what could prove the idea wrong are in `private/52in1/first-race.md`.
+- **Volunteers.** The owner chooses whom to invite using [the short invitation](docs/volunteer.md#a-short-invitation).
+  Import each consenting person's code with `node bin/first-tap.mjs add private/52in1/study.json`.
+  Inspect `private/52in1/volunteers.html` and delete codes and replies when finished, within 90 days.
+- **Returns and ways in.** Run `node adapters/52in1/follow-up.mjs` nine UTC dates after the last
+  included arrival date, before the 90-day expiry. Review `private/52in1/follow-up.html`. Run
+  `node adapters/52in1/live.mjs --closed` for the separate paths and active marks. Recheck the pictures
+  for links whose visitors leave early. After two tests without a gain, reassess who came and why.
+- **The next change.** Review [the result rule](#the-verdict) and the pictures in the private promise gallery.
+  Keep or drop the first change after the read. If there is no clear improvement, keep the original while
+  deciding what to try next. The owner decides on any further release, ad or copy change.
 
 ## Sources
 

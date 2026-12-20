@@ -1,14 +1,20 @@
 /** The repository's own rules: links lead somewhere, the ledger is readable, nothing private is committed. */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-const tracked = git('ls-files');
+// Download ZIP has no Git index. Still check the delivered documents
+// and ignore rule. A checkout always verifies the real index as well.
+const checkout = existsSync(path.join(ROOT,'.git'));
+const tracked = checkout ? git('ls-files') : [
+  ...readdirSync(ROOT).filter(f => f.endsWith('.md')),
+  ...readdirSync(path.join(ROOT,'docs')).filter(f => f.endsWith('.md')).map(f=>'docs/'+f),
+];
 
 /** A heading's anchor, as GitHub makes it. */
 const anchor = (heading) =>
@@ -43,5 +49,6 @@ test('the ledger has a row for every step, each with a known status', () => {
 
 test('nothing private is committed, and git ignores the private folder', () => {
   assert.deepEqual(tracked.filter((file) => file.startsWith('private/')), []);
-  assert.deepEqual(git('check-ignore', 'private/anything.json'), ['private/anything.json']);
+  assert.ok(read('.gitignore').split(/\r?\n/).includes('/private/'));
+  if (checkout) assert.deepEqual(git('check-ignore', 'private/anything.json'), ['private/anything.json']);
 });

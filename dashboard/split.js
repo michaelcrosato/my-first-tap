@@ -39,7 +39,11 @@ const template = `
       <p>At Play, eligible new visitors who allow measurement get one of two starts at random. The landing page varies independently.</p>
       <div><b>A</b><p><strong>Original start</strong>Open the menu. Choose Drive to race on a dry track.</p></div>
       <div><b>B</b><p><strong>Rain start</strong>Go straight to the starting grid in the cockpit, with rain, a mirror and pit stops.</p></div>
-      <p class="sp-fine">The team page shows no live results.</p>
+      <nav aria-label="Preview the two live starts">
+        <a target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=a">Preview A ↗</a>
+        <a target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=b">Preview B ↗</a>
+      </nav>
+      <p class="sp-fine">Both open 52in1 in a new tab. Press Play. Previews stay outside the split test. Normal site activity may still count.</p>
     </section>
   </div>
   <section class="sp-card sp-compare">

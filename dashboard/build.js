@@ -3,7 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStudyPages } from './study.js';
+import { buildStudyPages, practicePage } from './study.js';
 import { gamePages } from './game.js';
 import { report } from '../src/report.js';
 import { readRows } from '../src/deltas.js';
@@ -16,7 +16,7 @@ export function pages() {
   const example = report({...JSON.parse(read('examples/made-up/details.json')),
     counts:readRows(sample.trim().split('\n').map(s => JSON.parse(s)))});
   const files = new Map([
-    ['index.html',read('dashboard/index.html')], ['volunteer/index.html',consent],
+    ['index.html',read('dashboard/index.html')], ['volunteer/index.html',practicePage(consent)],
     ['example.html',example], ['example.jsonl',sample],
     ['first-tap.js',read('first-tap.js')],
   ]);

@@ -210,7 +210,7 @@ function guide(){
         <li><a href="#promise">Review Grand Torque</a>. Compare the ad to the first race. Mark any promise you think is broken and write why.</li>
         <li><a href="#predictions">Compare model guesses</a>. Check where their top taps land on the picture.</li>
         <li><a href="#volunteers">Rehearse the volunteer test</a>. Copy your practice code back to the scorer. Keep it separate from real volunteers.</li>
-        <li><a href="#split-test">Try the split test</a>. Look for a result that is too early to call. All numbers in the simulator are made up.</li>
+        <li><a href="#split-test">Try the split test</a>. Use Preview A and Preview B to try both races outside the live comparison. Look for a result that is too early to call. All numbers in the simulator are made up.</li>
         <li><a href="#feedback">Log feedback</a>. Include the feature, what you tried, what happened and what you expected. No names, visitor data or keys.</li>
       </ol>
       <h2>Combine the team's notes</h2>

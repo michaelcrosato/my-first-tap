@@ -15,6 +15,7 @@
     h1{font-size:clamp(40px,10vw,52px);letter-spacing:-.05em;line-height:1.2;margin:16px auto 8px}
     p{margin:0 auto 16px;max-width:32ch;color:#d3d9ee}
     button{background:var(--gold);border:0;border-radius:16px;color:var(--night);font:inherit;font-weight:750;cursor:pointer;padding:14px 20px;min-height:46px;touch-action:manipulation}
+    button:disabled{opacity:.55;cursor:wait}
     button:hover{filter:brightness(1.12)}
     :focus-visible{outline:3px solid white;outline-offset:4px}
     .quiet{font-size:15px;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
@@ -62,8 +63,8 @@
     <div id="settings" data-ignore>
       <div id="choice">
         <p>Try local counts? This browser keeps stages and times. Nothing is sent.</p>
-        <button id="yes" class="quiet">Use local counts</button>
-        <button id="no" class="quiet">Skip counting</button>
+        <button disabled id="yes" class="quiet">Use local counts</button>
+        <button disabled id="no" class="quiet">Skip counting</button>
       </div>
       <div id="export" hidden>
         <div id="meter" hidden>

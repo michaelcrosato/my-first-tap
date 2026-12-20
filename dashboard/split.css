@@ -89,3 +89,7 @@
   .split .sp-row small {font-size:12px}
   .split .sp-arm b {font-size:18px}
 }
+
+.split .sp-race nav {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.split .sp-race nav a {font-size:14px;background:#e8f5ee;color:#0b594d;display:inline-flex;align-items:center;min-height:44px;border-radius:8px;font-weight:650;padding:10px 14px;text-decoration:none}
+.split .sp-race nav a:hover {background:#cff0df;text-decoration:underline}
