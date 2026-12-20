@@ -8,7 +8,7 @@ now, never an instruction. Keep what holds and fix it, and say what you turned d
 | --- | --- | --- | --- | --- |
 | [Full review](gemini-full.md) | Gemini 4 Carbon High | everything; it ran the code | `f8802f7` | 7 · 8 · 5 |
 | [Full review](opus-full.md) | Claude Opus 5.5, max effort | everything; it ran the code | `f8802f7` | 2 · 6 · 8 |
-| Audit | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | | still running |
+| [Audit](fable-audit.md) | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | `f8802f7` | 2 · 5 · 6 |
 | [UI review](muse-ui.md) | MetaMuse 1.3, max effort | the screens and the words, from pictures | `ce3b6a2` | 1 · 5 · 3 |
 | [UI review](grok-ui.md) | Grok 4.7 | the screens and the words, from pictures | `ce3b6a2` | 5 · 9 · 0 |
 | [UI review of the new screens](muse-ui-new-screens.md) | MetaMuse 1.3, max effort | Game builds, the two-person test and what changed, from pictures | `7e55b44` | 1 · 4 · 2 |
@@ -40,6 +40,7 @@ First Tap moved on while they worked, so check each finding on `main` before act
 - `347b12b` Preserve unseen outcomes and late counters, harden study imports and support games without countdowns
 - `3c962b6` Compare predicted actions, visualize the sample journey and prepare team rehearsals
 - `73c6e16` Distinguish later race starts, protect missing outcomes and rehearse the two phone views
+- `7fd1849` Take GPT-6.3 Astra's review out of the index
 
 52in1 changed some of the files the reviewers read, after the copy they had (`527e0513`):
 
