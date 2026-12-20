@@ -10,7 +10,7 @@ try {
   const url = value?.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
   if (!url) throw Error('Could not open the local dashboard.');
   const failed = [];
-  for (const name of ['team','feedback','feedback-tabs','feedback-import','screen-review','dashboard-game','builds','pair','campaigns','speed','split','creator','volunteer','lab','landing']) {
+  for (const name of ['team','feedback','feedback-tabs','feedback-import','screen-review','dashboard-game','builds','pair','campaigns','speed','wait-demo','split','creator','volunteer','lab','landing']) {
     const child = spawn(node,['test/browser/'+name+'.mjs',...(name==='volunteer'?[]:['--all'])],{
       stdio:'inherit',env:{...process.env,FEEDBACK_URL:url+'#feedback'},
     });

@@ -18,8 +18,16 @@ function changed(before, after) {
   return patch;
 }
 
+// Keep the wire format additive. Each observed arrival contributes one
+// seen counter, even if we can't infer the site's total number of views.
+function counters(rows) {
+  const counts = countVisits(rows);
+  counts.seen ??= counts.measured;
+  return counts;
+}
+
 export function changes(before, after) {
-  const delta = changed(countVisits(before ? [before] : []), countVisits([after]));
+  const delta = changed(counters(before ? [before] : []), counters([after]));
   return Object.keys(delta).length ? { kind: 'players', delta } : null;
 }
 
@@ -44,7 +52,7 @@ function add(total, patch) {
 // submitted field replace another count or name an arbitrary property.
 export function readRows(rows) {
   if (!rows.some(row => Object.hasOwn(row, 'delta'))) return countVisits(rows);
-  const total = countVisits([]);
+  const total = counters([]);
   for (const row of rows) {
     if (row.kind !== 'players' || !row.delta) throw Error('Keep count changes apart from visits and other evidence.');
     if (['seen','measured','returning','newUnknown','total'].some(k => row.delta[k] === -1)) invalid();
@@ -61,5 +69,6 @@ export function readRows(rows) {
     if (c.stages[mark].reached !== c.afterStart[mark].reached || c.heldBack[mark] < 0 ||
         c.heldBack[mark] > n - c.afterStart[mark].reached) invalid();
   }
+  if (total.seen === total.measured) total.seen = null;
   return total;
 }

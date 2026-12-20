@@ -9,7 +9,7 @@ import { size } from '../src/stats.js';
 
 const usage = `First Tap
   report --example
-  report VISITS.jsonl|VISITS.ndjson [--details TABLES.json] [--out private/report.html]
+  report VISITS.jsonl|VISITS.ndjson [--details TABLES.json] [--short-before 5|15|60] [--out private/report.html]
   report COUNTS.json [--out private/report.html]
   size SHARE_PERCENT IMPROVEMENT_PERCENT [--from arrived|play] [--out private/plan.json]
   compare TEST.json [--out private/verdict.json]
@@ -31,7 +31,7 @@ function save(path, text, once = false) {
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const pretty = data => JSON.stringify(data, null, 2);
 
-function makeReport(file, { example, details, out }) {
+function makeReport(file, { example, details, out, 'short-before': short }) {
   const demo = name => new URL('../examples/made-up/' + name, import.meta.url);
   if (example) {
     file = demo('visits.jsonl');
@@ -40,6 +40,15 @@ function makeReport(file, { example, details, out }) {
   const name = /\.(?:jsonl|ndjson)$/i.test(String(file)) ? String(file) : 'counts.json';
   const input = parseReportFile(readFileSync(file, 'utf8'), name);
   const context = details ? json(details) : {};
+  if (short != null && !['5','15','60'].includes(short)) throw Error('Choose 5, 15 or 60 for --short-before.');
+  if (short != null || context.shortBefore != null || context.seen != null) {
+    if (!input.counts) throw Error('Supply player counts for coverage or short-game settings.');
+    if (short != null || context.shortBefore != null) input.counts.shortBefore = short != null ? Number(short) : context.shortBefore;
+    if (context.seen != null) {
+      if (input.counts.seen != null && context.seen < input.counts.seen) throw Error('Page views cannot be below the count already supplied.');
+      input.counts.seen = context.seen;
+    }
+  }
   save(out || 'private/report.html', report({
     ...input, title: context.title ?? input.title, subtitle: context.subtitle ?? input.subtitle,
     suggestion: context.suggestion ?? input.suggestion, tables: [...input.tables ?? [], ...context.tables ?? []],
@@ -56,7 +65,7 @@ async function run([command, ...args]) {
   if (command === "predictions") return (await import("../src/prediction-report.js")).predictionReport(args);
   const option = { type: 'string' };
   const options = { out: option };
-  if (command === 'report') Object.assign(options, { example: { type: 'boolean' }, details: option });
+  if (command === 'report') Object.assign(options, { example: { type: 'boolean' }, details: option, 'short-before':option });
   if (command === 'size') options.from = option;
   const { positionals, values } = parseArgs({ args, allowPositionals: true, options });
   const [file] = positionals;
@@ -70,7 +79,8 @@ async function run([command, ...args]) {
     if (!['arrived', 'play'].includes(from)) throw Error('Choose arrived or play.');
     const plan = { kind: 'players', from, target, now, lift, days: [] };
     if (values.out) return save(values.out, pretty(plan), true);
-    return console.log(target + ' visits per version from ' + from + ' (95% confidence, 80% power).');
+    return console.log(target + ' visits per version from ' + from + ' (two-sided 5% level and 80% planned power at 15 seconds).\n'+
+      'Use everyone at the split as the denominator. Count unknown outcomes as misses. The separate 60-second check can also rule out a change.');
   }
   if (command === 'compare' && positionals.length === 1) {
     const result = compare(json(file));

@@ -44,7 +44,8 @@ node bin/first-tap.mjs size 15 20
 
 Open `private/report.html` in a browser. The visits are made up. Two out of nine known new visitors reached
 15 seconds. One more visitor has an unknown result. The second command sizes a test for a change from
-15% to 18%. See [measures and comparisons](docs/measures.md) to bring your own visits or daily counts.
+15% to 18%. For sizing, use everyone at the split and count missing 15-second outcomes as misses.
+The separate 60-second check can also rule out a change. See [measures and comparisons](docs/measures.md) to bring your own visits or daily counts.
 Keep real visits, pictures and reports in `private/`, which Git ignores.
 
 ## Try your own visit

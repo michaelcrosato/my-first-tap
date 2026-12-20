@@ -209,7 +209,9 @@ label it as made up.
 - `compare` gives every verdict above on made-up counts, an uneven split and a fall at 60 seconds among them;
 - adding two kinds of evidence together fails with a plain message;
 - `size` agrees with this table. Better means a share of itself: 15% becomes 16.5%, 18% and 19.5%. These are visits
-  for each version, for a 1 in 20 chance of a false result and 4 in 5 of finding a real one:
+  for each version. The two-sided 5% level and planned 80% power apply to the 15-second comparison
+  among everyone at the split, with unknowns counted as misses. The separate check at 60 seconds
+  can also reject a change. The chance of a decision when nothing changed depends on both measures.
 
 | Share now | 10% better | 20% better | 30% better |
 | --- | --- | --- | --- |
@@ -530,6 +532,16 @@ Made, and why:
     first control and game canvas during verified input separately. The [speed flags](docs/speed.md) are
     lab checks. They can identify a stalled screen, but cannot tell us that a player quit or why.
 
+29. **Check missing signals beside the original decision.** Keep the fixed comparison. Show when
+    missing outcomes could erase its apparent gain or loss. Label the sizing denominator, separate
+    the 60-second guard, and count Start as a menu action. Measured visits alone cannot show how
+    many declined. The owner approved the return-note clarification and cleanup. The
+    [audit decisions](docs/code-review.md#claude-fable--audited-version-f8802f7) cover all 13 items.
+30. **Show when preparation can save time.** Compare extra transfer, request and unpacking time
+    with work removed from a device. Use measured loads above five seconds to suggest checking a
+    progress hint. Reserve optional practice for a verified loading wait above ten seconds. Neither
+    the menu nor the countdown qualifies. The preview never changes a game or counts as a visit.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -570,10 +582,10 @@ Remaining decisions for the owner. Work continues with the choices below.
 | Step | What | Needs | Status | Shown by |
 | --- | --- | --- | --- | --- |
 | 0 | The repository and this plan | | done | the first commits |
-| 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors, [report validation](docs/dashboard-feedback.md#retest-on-20-december-2026) and verdict tests |
+| 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors, [signal audit](docs/code-review.md), [report validation](docs/dashboard-feedback.md#retest-on-20-december-2026) and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
 | 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` and visibility fixes `d2e8162b` and `6af4ec84`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
-| 4 | Automated runs | 1 | done | [Speed flags and first 15 seconds](docs/speed.md), [Cold runs](docs/lab.md), `lab` with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
+| 4 | Automated runs | 1 | done | [Speed flags and first 15 seconds](docs/speed.md), [preparation costs and waits](docs/speed.md#decide-what-to-prepare-in-advance), [Cold runs](docs/lab.md), `lab` with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
 | 5 | The promise, from ad to first play | 4 | done | [Mock campaigns](docs/team.md#follow-a-mock-ad), [Build gallery](docs/team.md#switch-games-and-builders), [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Screen retests](docs/ui-review.md), [blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Separate two-person practice](docs/team.md#start-with-two-people), [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
@@ -593,7 +605,8 @@ for the checks that work with this repository alone.
   An early check reads enrollment alone. Wait for the first closed UTC day with enough assigned visits in
   both arms, then allow the following UTC day for its last counters. If January 1 qualifies, the
   earliest read is January 3 at 00:00 UTC. Review the frozen file with `node bin/first-tap.mjs compare private/52in1/compare.json`.
-  Open `private/52in1/diagnostics.html` after the verdict to explore where each group stopped.
+  Read the `signals` warning and check measurement loss before acting on a result. Do not reopen
+  a test or change its target. Open `private/52in1/diagnostics.html` after the verdict to explore where each group stopped.
   The sample, the evidence and what could prove the idea wrong are in `private/52in1/first-race.md`.
 - **Volunteers.** The owner chooses whom to invite using [the short invitation](docs/volunteer.md#a-short-invitation).
   Import each consenting person's code with `node bin/first-tap.mjs add private/52in1/study.json`.

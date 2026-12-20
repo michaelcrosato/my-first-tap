@@ -51,3 +51,24 @@ Numbers refer to the original findings. The [screen reviews](ui-review.md) also 
 | 16 | The first review already consolidated the two difference intervals. |
 
 The dashboard also shows both original phone screens beside the matching [live preview links](team.md#check-the-live-starts-on-a-second-phone). The made-up simulator opens on **Too early** to avoid suggesting a live win.
+
+## Claude Fable · audited version f8802f7
+
+The [original review set](https://github.com/michaelcrosato/my-first-tap/tree/e2e3931/reviews/2026-12-20) is available in Git history. The audit arrived after the first fixes. Each finding below was checked against the current code.
+
+| Finding | Resolution |
+| --- | --- |
+| 1 | Lost signals can produce a misleading win or loss. Keep the original rule, and put the unknown rates, interval for their difference and worst-case outcome range next to the decision. Flag an imbalance, excessive loss or a reversal that is possible if missing outcomes differ. Comparing raw missing counts as a coin toss would ignore unequal enrollment. Investigate before acting. |
+| 2 | A stored consent choice could make all visitors look returning. Keep the explicit site answer and the precise consent-key exception. Using only a newly installed script's own flag would incorrectly declare earlier visitors new. |
+| 3 | A retained game input can now carry through the countdown. Clearing a menu, pause or focus loss still ends a hold. Grand Torque itself clears controls on reset. The key that chooses Start is a menu input and cannot count as an active move. |
+| 4 and 8 | Size the 15-second comparison with everyone at the split, including unknowns as misses. The 60-second guard can also reject a change. Neither the nominal significance level nor planned power describes the combined rule. The private first-race calculation used a planning assumption with no estimated baseline. Its target is unchanged. |
+| 5 | A late permission cannot establish the first action or how early an already usable button was ready. Leave those times unknown. If the script observes a blocked button become usable, it can still time that transition. Use known time bounds for the five-second question. |
+| 6 | Reports already showed completion and replay when reported. Allow a short game to declare its first inapplicable mark in the command or details file, including a file of multiple visits. The practice puzzle has no fixed duration. A quick solution is still a finish. |
+| 7 | The current check focuses the practice code box and verifies the exact value before scoring. A failure names the affected suite and the other suites still run. |
+| 9 | Reopening can produce the original menu. Keep the assignment and report a later switch separately from a missed first launch. The counter only covers opens after its release. |
+| 10 | Require an explicit player label on comparison plans. Reject differently labelled days, arms and marks too. |
+| 11 | Measured visits alone cannot count the people who declined. Their page and unmeasured totals stay unknown without anonymous evidence. An explicit total can establish a genuine zero. |
+| 12 | With the owner's approval, clarify the screen group, versions, browser storage and return interval. Clear expired notes on a later visible visit, old tab state after inactivity and stored measurement state on withdrawal. A page alone cannot count as returning. |
+| 13 | The public practice scorer necessarily contains the targets it uses. The standalone volunteer page does not. For a new blind prediction, disable browsing and use fresh unpublished pictures and targets. |
+
+**A check of the test rule.** We simulated 20,000 pairs of made-up groups of 2,402 visits each. Both groups had a 15% chance of reaching 15 seconds and a 7% chance of reaching 60 seconds. Reaching 60 always implied reaching 15. The 15-second interval alone excluded zero in 958 simulations (4.79%). Including the separate 60-second guard produced 467 keep and 857 drop decisions (6.62% together). At 15% versus 18% with the same 60-second chance, 15,925 of 20,000 trials kept the change. These results describe these settings only.

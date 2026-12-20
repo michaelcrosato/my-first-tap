@@ -44,6 +44,10 @@ These examples are mock campaigns. They spend nothing and send no ad data.
 
 No accounts, game files or extra software are needed to inspect the recorded runs. To time the mock pages on your computer, use `npm run bench:pages` after the browser install below. See [the test targets and setup](speed.md). The most useful follow-up is to see if a flagged delay or stall is also visible on a real phone. Mention your device type, the build and the action in **Give feedback**.
 
+For a quick rehearsal, select **Grand Torque** and open **Preview the loading hint**. Choose **Try the hint**, then practise steering with the buttons or arrow keys. The controls disappear as soon as loading finishes. Switch to a faster build and check that short waits receive no extra activity.
+
+In **Build on the phone or download a prebuilt asset?**, change the connection from 15 to 3 Mb/s in the older-phone example. The time saving should turn into a cost. Restore 15 Mb/s and choose the faster phone example. The result should reflect that device's generation and unpacking times. All of these inputs are local to the calculator.
+
 ## A five-minute run
 
 | Open | Try | Check |

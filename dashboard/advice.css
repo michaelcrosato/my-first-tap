@@ -1,0 +1,26 @@
+.speed-advice .asset-context{max-width:81ch;margin:8px 0 17px}
+.asset-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.asset-columns>div{background:#f3f6f2;border-radius:11px;padding:16px}
+.speed .asset-columns h3{font-size:17px;letter-spacing:-.025em;margin:0 0 7px}
+.speed .asset-columns p,.speed .asset-context,.speed .asset-cost p{font-size:14px;line-height:1.55}
+.asset-columns p+p{margin-top:10px}
+.speed .speed-advice .asset-fine{font-size:13px;color:var(--muted);margin:13px 0}
+.speed .speed-advice summary{list-style-position:inside;padding:15px 0;line-height:1.45}
+.speed .speed-advice details{border-top:1px solid var(--border)}
+.speed .speed-advice details:last-child[open]{padding-bottom:0}
+.speed .speed-advice details p{margin:0 0 12px}
+.speed .speed-advice details[open] summary{color:var(--accent)}
+.asset-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.asset-presets button{min-height:44px;padding:7px 13px;background:#e6efe9;border-radius:9px;font-size:14px;font-weight:650}
+.asset-presets button[aria-pressed=true]{background:var(--accent);color:#fff}
+.asset-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.asset-inputs label{display:flex;flex-direction:column;justify-content:space-between;gap:7px;font-size:13px;font-weight:650;color:var(--muted)}
+.asset-inputs input{width:100%;min-width:0;font:inherit;font-size:16px;background:white;color:var(--ink);min-height:45px;border:1px solid #a3bbb4;border-radius:9px;padding:8px 11px}
+.asset-request{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;min-height:51px}
+.asset-request input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.asset-result{background:var(--forest);color:white;border-radius:10px;padding:17px 19px;overflow-wrap:anywhere}
+.speed .asset-result strong{color:#cbfac4;font-size:19px}
+.speed .speed-advice .asset-result p{color:white;margin:7px 0 0}
+.speed .speed-advice details p.asset-fine{margin:13px 0 0}
+@container (max-width:840px){.asset-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@container (max-width:670px){.asset-columns{grid-template-columns:1fr;gap:10px}.asset-columns>div{padding:14px}.asset-presets button{flex:1;font-size:13px}.asset-result{padding:13px 15px}}

@@ -49,6 +49,14 @@ For example, the made-up visit below tells us someone chose Play and started pla
 {"kind":"players","new":true,"arrived":true,"play":6,"active":2.5,"s5":true,"seconds":null}
 ```
 
+If a game is designed to finish before a mark, declare that mark for the whole report. For example, use
+`node bin/first-tap.mjs report private/visits.jsonl --short-before 15` or add `"shortBefore": 15` to the
+details file. Choose 5, 15 or 60. Check finishes and replays instead of the later marks.
+
+A file containing only measured visits cannot establish how many visitors declined. If you counted page
+views separately for exactly the same pages and dates, supply that total as `seen` in the details file.
+Without it or explicit anonymous page views, coverage stays unknown.
+
 ## Bring totals
 
 The same command accepts `private/counts.json`. A minimal made-up example follows.
@@ -77,13 +85,19 @@ Coverage counts must fit inside one another. For example, measured visits cannot
 
 ## Fix one test before it starts
 
-Randomly deal two versions at the first point they differ. Keep the same version for that visit. Use `arrived` for a landing page change or `play` for a change after pressing Play. In this example a 20% relative improvement takes 15% to 18%.
+Randomly deal two versions at the first point they differ. Keep the same version for that visit. Use `arrived` for a landing page change or `play` for a change after pressing Play.
+
+**Size the test from everyone at the split.** Divide the number who reached 15 seconds by everyone who reached the split. Count unknowns as misses. The headline report uses only known outcomes from arrival, so the two shares can differ.
+
+For example, suppose 1,000 visitors press Play, 120 reach 15 seconds and 200 have unknown results. That is 15% of 800 known visits but 12% of everyone at Play. A 20% relative gain from 12% to 14.4% needs 3,122 visits per version. If the starting share at the split really is 15%, the same lift takes it to 18%.
 
 ```sh
 node bin/first-tap.mjs size 15 20 --from play --out private/plan.json
 ```
 
-Keep this plan unchanged. The target is 2,402 new visits per version for a two-sided 5% test with 80% power. In a copy called `private/test.json`, put one row per UTC day in `days`, including empty days. Set `start` to the first UTC date to check for an omitted first day. Here is one made-up row.
+This second example needs 2,402 new visits per version. The calculator aims for 80% power at a two-sided 5% level for the 15-second comparison alone. The separate 60-second check adds another way to drop a change. When nothing changed, the chance of a keep or drop decision can therefore exceed 5%.
+
+Keep the plan unchanged. In a copy called `private/test.json`, keep the required `"kind": "players"` at the top level. Leave automated runs, predictions and volunteers out. Put one row per UTC day in `days`, including empty days. Set `start` to the first UTC date to check for an omitted first day. Here is one made-up row.
 
 ```json
 {"day":"2026-01-01","seen":9000,"a":{"total":2500,"s5":950,"s15":375,"s60":150},"b":{"total":2520,"s5":980,"s15":{"reached":454,"unknown":21},"s60":167}}
@@ -100,6 +114,15 @@ node bin/first-tap.mjs compare private/test.json --out private/verdict.json
 ```
 
 The command skips open days and stops at the first qualifying day. `--out` for size and compare refuses to overwrite a file. When the sample is short, the command prints **too early** and leaves the output path free for the final decision. Uneven enrollment with an exact two-sided binomial probability below 0.001 gives no verdict. Unknowns count as missed in both versions for this decision. Each `delta` is B minus A, as a fraction. The 95% interval uses Newcombe's method with independent Wilson intervals. Keep a clear 15-second gain unless there is a clear loss at 60. Drop a clear loss at either. Otherwise there is no clear difference. Review returns separately once their week has passed.
+
+### Check the signals before acting
+
+Beside a completed verdict, `signals` audits the counts at 15 and 60 seconds. This check leaves the decision, sample and timing unchanged. An early exit and a lost signal can look alike.
+
+- **Unequal measurement.** Each version shows its unknown count out of everyone assigned to it. The audit flags a difference when the 95% Newcombe interval for the difference in unknown shares excludes zero. This uses each version’s own total even when A and B differ in size. More than one in five unknown in either version also triggers a warning.
+- **Could the direction change?** `reachRange` gives the lowest and highest change in the share reaching the mark. The low end lets only A’s unknowns reach it. The high end lets only B’s reach it. These bounds describe these visits alone. The audit flags a clear gain at 15 seconds or a clear loss at either mark if the range includes zero.
+
+Try **Missing signals** on the dashboard. A records 375 of 2,500. B records 300 of 2,500 with 500 unknown. Both have 15% among known results. The fixed rule says **Drop it**, but the change could range from −3 to +17 percentage points. Check the game link and counters in both versions before acting. Keep every assignment in the original comparison.
 
 ## Late counters on 52in1
 

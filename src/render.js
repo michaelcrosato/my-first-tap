@@ -78,7 +78,8 @@ function journey(c, suggestion) {
   });
   const short = c.shortBefore != null;
   const eligible = key => !short || !marks.includes(key) || Number(key.slice(1)) < c.shortBefore;
-  const played = marks.filter(eligible).map(key => [stages[key], c.afterStart[key]]);
+  const checkpoints = marks.filter(eligible);
+  const played = checkpoints.map(key => [stages[key], c.afterStart[key]]);
   // Show genuine completion and replay signals even for games without a
   // fixed maximum duration. Finishing quickly is a valid practice result.
   if (short || c.completed.known || c.replayed.known) played.push(['Completed', c.completed], ['Chose to replay', c.replayed]);
@@ -108,7 +109,9 @@ function journey(c, suggestion) {
     ${path('From arrival to play', `Of ${number(c.total)} measured new ${c.total === 1 ? 'visitor' : 'visitors'}. Each step stands on its own. Solid means reached, stripes mean unknown. More than one in five unknown makes a share unreliable.`,
       Object.keys(stages).filter(eligible).map(key => [stages[key], c.stages[key]]))}
     <div class="columns">
-      ${table({title: 'Who we counted', note: 'Only measured first visits enter the path.', headers: ['Group', 'Count'], rows: coverage})}
+      ${table({title: 'Who we counted', note: 'Only measured first visits enter the path.' +
+        (seen == null && measured != null ? ' Measured visits alone cannot tell us how many other people saw the page.' : ''),
+        headers: ['Group', 'Count'], rows: coverage})}
       ${table({title: 'First action', note: 'What people did first, even if they never pressed Play.', headers: ['Action', 'Visits'],
         rows: [...first, ['Unknown', c.stages.action.unknown]]})}
     </div>
@@ -117,9 +120,9 @@ function journey(c, suggestion) {
       headers: ['Stage', 'Timed', 'Median', '3 in 4', 'Untimed', 'Missed', 'Unknown'], rows: waits})}
     ${path('After play starts', `Of ${number(started)} new players who acted with control. Another play 12 hours to 7 days later counts as a return.` +
       (short ? ' For a short game, we look at finishing and replaying instead of later marks.' : ''), [...played, ['Came back', c.returned]])}
-    ${table({title: 'Long gaps between actions', note: 'At most ten seconds between actions count unless a control stays held. Here is how many players would reach each mark only without the cap.',
-      headers: ['Mark', 'Held back', 'Players', 'Unknown'], rows: marks.filter(eligible).map(key =>
-        [stages[key], c.heldBack?.[key], started, c.capUnknown])})}
+    ${checkpoints.length ? table({title: 'Long gaps between actions', note: 'At most ten seconds between actions count unless a control stays held. Here is how many players would reach each mark only without the cap.',
+      headers: ['Mark', 'Held back', 'Players', 'Unknown'], rows: checkpoints.map(key =>
+        [stages[key], c.heldBack?.[key], started, c.capUnknown])}) : ''}
   `;
 }
 

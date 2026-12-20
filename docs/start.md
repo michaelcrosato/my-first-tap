@@ -24,15 +24,19 @@ Stop the server with Ctrl+C, then run the command below. Substitute the actual p
 node bin/first-tap.mjs report "$HOME/Downloads/visit.jsonl" --out private/my-report.html
 ```
 
-Open `private/my-report.html` in your browser. Did you reach the 15-second mark? **First input** includes a menu tap. **Active play** is the row for your first real move with control. Compare the number who pressed Play with those who made a move. Night Lights waits for your permission, so the first action and time of arrival are unknown. You may also see an unknown for **Play within 5s**. One visit tests the wiring. Wait for more visits before drawing conclusions.
+Open `private/my-report.html` in your browser. Did you reach the 15-second mark? **First input** includes a menu tap. **Active play** is the row for your first real move with control. Compare the number who pressed Play with those who made a move. Night Lights waits for your permission, so the first action is unknown. **Page seen** and **Play usable** count as reached without a time. You may also see an unknown for **Play within 5s**. One visit tests the wiring. Wait for more visits before drawing conclusions.
 
-The clock starts with the first action after control becomes available. Menu taps and loading don't start it. A held control counts until released. Between taps, the clock waits for the next one, then adds up to ten seconds. Nothing accrues after the last tap. Pauses and hidden tabs break the gap. For a short game, use finishes and replays in place of later marks. See [measures and comparisons](measures.md) for the file formats and the test rule.
+The clock starts with the first move when control is available. Menu taps and loading don't start it. A held control counts until released. Between taps, the clock waits for the next one, then adds up to ten seconds. Nothing accrues after the last tap. Pauses and hidden tabs break the gap. See [measures and comparisons](measures.md) for the file formats and the test rule.
+
+If your game is designed to finish before 15 seconds, add `--short-before 15` to the report command. It shows finishes and replays in place of the 15- and 60-second marks. Choose the first mark the design rules out, 5, 15 or 60. A single quick solve in an open-ended puzzle still shows the finish and the time marks.
 
 ## 3. Connect your game
 
 Serve [first-tap.js](../first-tap.js) and its four modules [clock.js](../src/clock.js), [deltas.js](../src/deltas.js), [counts.js](../src/counts.js) and [stats.js](../src/stats.js). Keep the four modules in `src/` beside `first-tap.js`. Use HTTP or HTTPS. Keep your reports and visit files outside what you serve.
 
-Mark your Play link or button with `data-play` and the part of the page where people act with `data-game`. Add `data-ignore` to the controls for the measurement itself. Keep Pause and other site controls outside the game area. A small landing page can start like this.
+Mark your Play link or button with `data-play` and the part of the page where people act with `data-game`. Inside the game area, put `data-menu` on Start, Replay or their menu container. These taps and keys count as first input. Holding Enter on Start cannot start the clock. Leave `data-menu` off the actual play controls.
+
+Add `data-ignore` to the controls for the measurement itself. Keep Pause and other site controls outside the game area. A small landing page can start like this.
 
 ```html
 <a data-play href="/game/">Play</a>
@@ -54,9 +58,11 @@ firstTap.start({
 });
 ```
 
-`ignoreStorage` skips exact names in both local and session storage. Only list keys you have permission to check and know are new on this visit. Never ignore a key that may show a previous visit. First Tap's own keys cannot be ignored.
+`ignoreStorage` skips exact names in both local and session storage. Only list keys you have permission to check and know are new on this visit. Never ignore a key that may show a previous visit. First Tap's own keys cannot be ignored. If your site already knows someone is new, you can instead pass `newVisit: true`. Use `false` for a known return or `null` when unsure.
 
-When counting starts late, the page counts as seen. The arrival time and first action stay unknown. First Tap also assumes a late start if the page is in view and has already loaded or had a user gesture. The times for Play usable and Play chosen run from the page request, including any wait for consent.
+When counting starts late, the page counts as seen. The arrival time and first action stay unknown. First Tap also assumes a late start if the page is in view and has already loaded or had a user gesture.
+
+If Play is already usable at the first check, its ready time stays unknown. If First Tap sees the button become usable later, it can time that change. Play times run from the page request, including any wait for consent. A scroll before permission is unknown.
 
 Pressing Play within five seconds of the request always qualifies. Waiting more than five seconds after counting begins always misses. If someone agreed at four seconds and pressed Play at seven, the answer is unknown.
 
@@ -88,13 +94,15 @@ For a website or an app, mark the main action in place of Play. Call `control` w
 
 ## What you keep
 
-Explain the measurement and retention before asking permission. Importing the module alone does nothing. Start it once permission is granted. A site that needs a total for people outside measurement should keep a separate anonymous page count.
+Explain the measurement and retention before asking permission. Importing the module alone does nothing. Start it once permission is granted.
+
+Measured visits alone leave **Page views** and **Not measured** unknown. If you have a separate anonymous total for the same pages and period, supply it as `seen` in the details file. For example, `{"seen": 80, "shortBefore": 15}` describes 80 made-up page views including measured visits, for a short game. Save it in `private/details.json` and add `--details private/details.json` to the report command. Leave out either field when it doesn't apply.
 
 On withdrawal, update the permission your `allowed` function reads, then call `firstTap.stop()` in every observing tab. This clears that tab's visit and the site's shared seen flag. It cannot recall downloads or counts already sent. Stopping one tab alone leaves other visits running if permission still holds.
 
 First Tap rechecks permission on storage changes from other tabs, on focus and before measuring or sending. A denial ends the visit. Restoring permission requires a new `start()`. Pass the withdrawal to every tab yourself, especially with cookies or in-memory choices. A suspended tab could miss a change if permission is restored before it wakes up. A memory-only practice run never touches the site's stored visit.
 
-The script keeps a tab's stages and elapsed times in session storage and a simple seen flag in local storage. No visitor ID, tap coordinates, keystrokes or typed words go into a visit. A browser with existing site storage looks returning. Blocked storage makes this unknown. If you have trusted site state from before this visit, supply `newVisit` at the landing. Use `true` for confirmed new, `false` for returning and `null` when unsure. This choice still applies if storage fails. Without session storage the script cannot join separate pages. A browser flag alone cannot tell which players returned in a week. Supply return counts separately when you have them.
+The script keeps a tab's stages and elapsed times in session storage and a simple seen flag in local storage. No visitor ID, tap coordinates, keystrokes or typed words go into a visit. A browser with existing site storage looks returning. Blocked storage makes this unknown unless you supplied `newVisit`. Without session storage the script cannot join separate pages. A browser flag alone cannot tell which players returned in a week. Supply return counts separately when you have them.
 
 For a manual export, save `JSON.stringify(firstTap.visit())` once per finished visit, one per line. Skip null results. You can inspect a visit by running the following in that page's browser console.
 

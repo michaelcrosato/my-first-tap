@@ -1,0 +1,29 @@
+details.wait-demo{margin-top:14px;border-top:1px solid var(--border,#dbe4df);font-size:15px}
+details.wait-demo>summary{color:var(--accent,#106757);padding:13px 0 4px;cursor:pointer;min-height:44px;font-weight:650}
+details.wait-demo p{margin:0 0 12px;font-size:14px;color:inherit}
+details.wait-demo .wd-note{color:var(--muted,#546b66)}
+.wd-board{background:var(--forest,#103e39);color:white;padding:16px;border-radius:12px}
+.wd-header,.wd-controls,.wd-board ol{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wd-header{flex-wrap:wrap}
+.wd-header strong{font-size:17px}
+.wd-header [role=timer]{font-size:13px;color:#c3e6d8;font-variant-numeric:tabular-nums}
+.wd-board ol{align-items:flex-start;gap:0;font-size:12px;list-style:none;margin:16px 0;padding:0}
+.wd-board li{position:relative;flex:1;min-width:0;text-align:center;color:#bed9d1}
+.wd-board li:before{display:block;content:'';width:10px;height:10px;border-radius:50%;background:#759f95;margin:0 auto 6px}
+.wd-board li:not(:last-child):after{content:'';position:absolute;height:1px;top:5px;left:calc(50% + 10px);width:calc(100% - 20px);background:#759f95}
+.wd-board .wd-reached{color:white}
+.wd-board .wd-reached:before{background:#acf3cb}
+.wd-board button{background:#e6f6ef;color:#103e39;padding:9px 12px;min-height:44px;border-radius:8px;font-size:14px;font-weight:700}
+.wd-board button:focus-visible{outline:3px solid #ffdb86;outline-offset:3px}
+.wd-board .wd-action{background:#ffdb86}
+.wd-practice{padding:12px 0;border-top:1px solid #759f95}
+.wd-controls{max-width:380px}
+.wd-controls output{position:relative;flex:1;min-width:0;border-radius:22px;background:#092c28;height:40px;overflow:hidden;text-indent:-9999px}
+.wd-controls output:before{content:'';position:absolute;top:8px;left:50%;margin-left:-8px;height:24px;width:16px;border-radius:6px;background:#acf3cb;box-shadow:inset 0 -5px #3faf94}
+.wd-controls output[data-side=left]:before{left:18%}
+.wd-controls output[data-side=right]:before{left:82%}
+@media(prefers-reduced-motion:no-preference){
+  .wd-board[data-state=running] li[aria-current]:before{animation:wd-glow 1.4s ease-in-out infinite alternate}
+  .wd-controls output:before{transition:left .18s ease-out}
+}
+@keyframes wd-glow{to{box-shadow:0 0 0 5px #acf3cb50}}

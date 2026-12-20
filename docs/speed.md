@@ -33,6 +33,31 @@ On a typical [60 Hz display](https://web.dev/articles/rendering-performance), a 
 
 A high average can hide one serious freeze. The motion flag uses the median rate across runs and the longest gap in **any** run. The gap includes the wait to the first frame and the quiet tail at the end. **All runs and test conditions** shows the number of gaps above 100.5 ms, the 95th percentile gap and the renderer for each run. The chart uses a separate median for each second. Check the individual runs before investigating an isolated spike.
 
+## Decide what to prepare in advance
+
+Open **What to try next** in [Speed checks](https://michaelcrosato.github.io/my-first-tap/dashboard/#speed). Each suggestion is a change to test on that build. Its likely benefit still needs a measurement.
+
+- **Grand Torque** builds the road and prepares lighting before the first race. Try saving fixed road textures with the game. Prepare the first camera and necessary mirrors before warming other views. Keep moving reflections and changing weather live.
+- **Ferry Go Rising** can prepare the scenery needed for the first trip before alternate areas. Compare the cost of prebuilt banks and rooftops with generating them on an older device. Test bringing in the chosen language first, with a fallback and the other languages still available on demand.
+- **my-3D2dge** can try a precomputed attack-range table for default characters. In standalone Emberdeep, check the size of the New Game control as well as frame rate. Treat the animation that lands the character separately from preparation.
+
+The calculator compares **only the work that one new asset replaces**. Enter the extra compressed download in decimal kB, throughput in Mb/s, time to generate the asset on the device, and time to unpack it and send it to the graphics processor. Add the request delay only for a separate request that the player must wait for.
+
+    Transfer time in ms = extra kB × 8 / Mb per second
+    Saving in ms = generation time − transfer time − request delay − unpack time
+
+In the older-phone example, 600 extra kB at 15 Mb/s costs 320 ms in transfer. Another request costs 70 ms and unpacking takes 180 ms. Against 1,200 ms of generation, prebuilding saves 630 ms. At 3 Mb/s, the same choice adds 650 ms instead. Change the device timings independently of the connection speed. The values in the calculator are examples. The sizes shown above it come from the whole local game HTML and a level-six gzip trial. They leave out other requests, and some games can start before the whole file arrives.
+
+Check both versions on the target phone with a cold and a warm cache. Watch first control, memory pressure and the next 15 seconds. Deferring work can simply move the stall into play. Reject that trade if it makes the first move worse.
+
+## Help during a real wait
+
+The dashboard offers an optional **Preview the loading hint** only after a measured loading stage exceeds five seconds. For the mock campaigns the document load is a prompt to investigate. Confirm that a visitor is actually blocked before adding a message. Never cover a working control. A long menu choice, countdown or character animation by itself does not justify a loader.
+
+The two Grand Torque starts have a separate three-run check of when loading ended, before the menu choice or countdown. With a verified loading wait over ten seconds, the preview also lets the tester practise steering. It stops at the last measured milestone. This is a rehearsal only, independent of the active-play clock, visitor counts and the live experiment.
+
+For a real implementation, show the current step and next step using actual progress signals. Use a time estimate only when it is reliable. Avoid fabricated percentages. Keep animation light, respect reduced motion, support choosing to wait and hand control back immediately. Require a new input for real play. These cutoffs are First Tap's design choices. See [Nielsen Norman Group on response times and feedback](https://www.nngroup.com/articles/response-times-3-important-limits/) for the rationale. Only a controlled test could tell us if a hint helps visitors stay.
+
 ## What was tested
 
 Each cold start uses a fresh Chromium browser with Pixel 7 touch emulation at 412 × 839 CSS pixels, a 1.35× CPU slowdown, 15 Mb/s throughput and 70 ms latency. Local copies remove the live service and real network variation. The computer's graphics processor still does the rendering. Compare builds from the same batch, then check the suspected issue on the target hardware.
@@ -67,3 +92,5 @@ node tools/bench/assemble.mjs --runs 3
 With no `--all` the runner checks the two featured ferries, both Emberdeep editions and both Grand Torque starts. To time one build, pass its catalogue ID, for example `node tools/bench/run.mjs my-3d2dge --runs 1`. Use the race ID followed by `-a` or `-b` for one start. Screenshots taken with `--capture` are for diagnosis only.
 
 Raw draws, proof of movement and failed screenshots remain in `private/perf/runs/`. A failed route, lost touch, hidden tab or incomplete sample requires inspection. Never turn a failed run into a zero. The assembler verifies the build, test profile and raw timing trace before writing `private/perf/speed.json`. It omits the raw files and identifiers unrelated to the public builds. Review that file before replacing `dashboard/data/speed.json`. The dashboard itself never runs the game code or queries the owner's player database.
+
+To repeat the independent preparation check, run both full [cold starts](lab.md) and then `node tools/bench/preparation.mjs`. Inspect `private/perf/preparation.json` before replacing `dashboard/data/preparation.json`. The check uses only game file sizes and automated loading stages. The timing from this separate set of runs should never be subtracted from the speed panel's total.

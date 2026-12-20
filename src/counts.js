@@ -79,7 +79,8 @@ export function countVisits(visits) {
     return started.filter(row => row[key] === false && row.uncapped >= checkpoint).length;
   });
   return {
-    kind: 'players', seen: seen.length, measured: measured.length,
+    // A recorder that starts at consent cannot count people who declined.
+    kind: 'players', seen: seen.length > measured.length ? seen.length : null, measured: measured.length,
     returning: returning.length, newUnknown: measured.length - first.length - returning.length,
     total: rows.length, stages: keyed(Object.keys(stages), key => tally(rows, key)),
     afterStart: keyed(marks, key => tally(started, key)),
@@ -96,6 +97,9 @@ export function countVisits(visits) {
 export function summarize(counts) {
   playersOnly(counts);
   const total = checkCount(counts.total);
+  if (counts.shortBefore != null && ![5,15,60].includes(counts.shortBefore)) {
+    throw Error('Use 5, 15 or 60 for shortBefore.');
+  }
   for (const n of [counts.seen,counts.measured,counts.returning,counts.newUnknown,counts.capUnknown]) {
     if (n != null) checkCount(n);
   }

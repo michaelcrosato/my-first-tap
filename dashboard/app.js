@@ -437,7 +437,9 @@ async function render() {
     try {
       const mount=key==='campaigns' ? (await import('./campaigns.js')).mountCampaigns : (await import('./speed.js')).mountSpeed;
       if (page!==pageNumber) return;
-      await mount(panel,new URLSearchParams(location.hash.split('?')[1]),text=>{exampleNotes=text;},()=>page===pageNumber);
+      const close=await mount(panel,new URLSearchParams(location.hash.split('?')[1]),text=>{exampleNotes=text;},()=>page===pageNumber);
+      if (page!==pageNumber) close?.();
+      else cleanup=close;
     } catch {
       if (page===pageNumber) panel.innerHTML='<p class="lead">This example could not load. Check the connection and reload.</p>';
     }

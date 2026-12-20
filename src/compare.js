@@ -25,6 +25,41 @@ function difference(a, b) {
   return { a: left, b: right, ...newcombe(left,right) };
 }
 
+// Audit measurement separately, after the fixed decision. Each arm can
+// have a different number assigned, so compare the fractions missing.
+function signalCheck(mark, primary) {
+  const missing = ({unknown,total}) => ({
+    unknown, total, rate:unknown / total, interval:wilson(unknown,total),
+  });
+  const a = missing(mark.a), b = missing(mark.b);
+  const {delta,interval} = newcombe(a,b);
+  const different = interval[0] > 0 || interval[1] < 0;
+  const unreliable = a.unknown > a.total / 5 || b.unknown > b.total / 5;
+
+  // Lowest B minus A if only A's unknowns reached the mark, highest
+  // if only B's did. These bounds describe the assigned visits alone.
+  const high = arm => (arm.reached + arm.unknown) / arm.total;
+  const reachRange = [mark.b.rate - high(mark.a), high(mark.b) - mark.a.rate];
+  const fragile = (primary && mark.interval[0] > 0 && reachRange[0] <= 0)
+    || (mark.interval[1] < 0 && reachRange[1] >= 0);
+  return {a,b,delta,interval,different,unreliable,reachRange,fragile};
+}
+
+function auditSignals(marks) {
+  const s15 = signalCheck(marks.s15,true), s60 = signalCheck(marks.s60,false);
+  const reasons = [];
+  for (const [flag,message] of [
+    ['different','The shares of unknown outcomes differ between versions'],
+    ['unreliable','Over one in five outcomes is unknown in at least one version'],
+    ['fragile','Unknown outcomes could erase or reverse the recorded difference'],
+  ]) {
+    const seconds = [s15[flag] && 15,s60[flag] && 60].filter(Boolean);
+    if (seconds.length) reasons.push(message + ' at ' + seconds.join(' and ') + ' seconds.');
+  }
+  const warning = reasons.length ? 'Check the signals before acting. ' + reasons.join(' ') : null;
+  return {warning,s15,s60};
+}
+
 function dayNumber(day) {
   const n = Date.parse(day);
   if (!Number.isFinite(n) || new Date(n).toISOString().slice(0, 10) !== day) {
@@ -34,13 +69,14 @@ function dayNumber(day) {
 }
 
 function checkKind(row) {
-  if (row.kind != null && row.kind !== 'players') throw Error('Only players count in a split test.');
+  if (Object.hasOwn(row,'kind') && row.kind !== 'players') throw Error('Only players count in a split test.');
 }
 
 function addMark(rows, mark) {
   let reached = 0, total = 0, unknown = 0;
   for (const row of rows) {
     const item = row[mark];
+    if (item && typeof item === 'object') checkKind(item);
     const n = typeof item === 'number' ? item : item?.reached;
     const u = item == null ? row.total : (item.unknown ?? 0);
     share(n ?? 0, row.total, u);
@@ -54,8 +90,8 @@ function addMark(rows, mark) {
 // Accumulate enrollment alone until the first closed day with enough
 // visits in both versions. No outcome is returned before then.
 export function compare(plan, today = new Date().toISOString().slice(0, 10)) {
+  if (plan?.kind !== 'players') throw Error('Only players count in a split test. Label the plan with kind "players".');
   const { target, from, days, start } = plan;
-  checkKind(plan);
   if (!checkCount(target)) throw Error('Fix a positive target for each version.');
   if (!['arrived', 'play'].includes(from)) throw Error('Choose arrived or play as the start of the test.');
   const todayNumber = dayNumber(today);
@@ -114,5 +150,5 @@ export function compare(plan, today = new Date().toISOString().slice(0, 10)) {
     s15.a.unknown + s15.b.unknown + delivery.unassigned);
   const verdict = s60.interval[1] < 0 || s15.interval[1] < 0 ? 'drop it'
     : s15.interval[0] > 0 ? 'keep it' : 'no clear difference';
-  return { ...status, split, verdict, delivery, main, marks };
+  return { ...status, split, verdict, signals:auditSignals(marks), delivery, main, marks };
 }

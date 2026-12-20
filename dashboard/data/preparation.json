@@ -1,0 +1,87 @@
+{
+  "kind": "automated",
+  "sizes": [
+    {
+      "id": "ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136",
+      "bytes": 2929105,
+      "gzip": 819550
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544",
+      "bytes": 1849974,
+      "gzip": 578831
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659",
+      "bytes": 3115285,
+      "gzip": 872595
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541",
+      "bytes": 2271891,
+      "gzip": 633364
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927",
+      "bytes": 1920590,
+      "gzip": 601200
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550",
+      "bytes": 1936910,
+      "gzip": 532760
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547",
+      "bytes": 1519738,
+      "gzip": 486907
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702",
+      "bytes": 1662749,
+      "gzip": 469775
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635",
+      "bytes": 2429403,
+      "gzip": 670438
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632",
+      "bytes": 2160773,
+      "gzip": 612731
+    },
+    {
+      "id": "my-3d2dge",
+      "bytes": 13372758,
+      "gzip": 4040750
+    },
+    {
+      "id": "drive-emberdeep-foundry",
+      "bytes": 2320402,
+      "gzip": 746540
+    },
+    {
+      "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233",
+      "bytes": 4370584,
+      "gzip": 1267406
+    }
+  ],
+  "race": {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233",
+    "starts": {
+      "a": {
+        "runs": 3,
+        "document": 5488,
+        "ready": 12233,
+        "lighting": 2656
+      },
+      "b": {
+        "runs": 3,
+        "document": 5438,
+        "ready": 11665,
+        "lighting": 2455
+      }
+    }
+  }
+}

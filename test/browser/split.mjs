@@ -30,6 +30,7 @@ async function check(browser, width, name) {
   await page.goto(site + '#split-test');
   const panel = page.locator('.split');
   const landing = panel.locator('.sp-landing');
+  const signals = panel.locator('.sp-signals');
   const tap = label => panel.getByRole('button', { name:label, exact:true }).click();
   const outcome = panel.locator('.sp-verdict h3');
   const amount = () => panel.locator('.sp-size').textContent();
@@ -40,6 +41,7 @@ async function check(browser, width, name) {
   assert.match(await amount(), /2,402/);
   assert.equal(await outcome.textContent(),'Too early');
   assert.equal(await landing.isVisible(),false);
+  assert.equal(await signals.count(),0);
   await panel.locator('.sp-photo img').evaluateAll(images => Promise.all(images.map(i=>i.decode())));
   assert.equal(await panel.locator('.sp-starts section').count(),2);
   for (const [index, arm] of ['a','b'].entries()) {
@@ -54,8 +56,17 @@ async function check(browser, width, name) {
     assert.equal(link.searchParams.get('lp'),'a');
   }
   await shot('starts');
+  await tap('Missing signals');
+  assert.equal(await outcome.textContent(),'Drop it');
+  assert.match(await signals.innerText(),/Check the signals before acting/);
+  assert.match(await signals.innerText(),/A · 0 of 2,500 unknown/);
+  assert.match(await signals.innerText(),/B · 500 of 2,500 unknown/);
+  assert.match(await signals.innerText(),/−3 to \+17 points/);
+  assert.match(await panel.locator('.sp-notice').textContent(),/erase or reverse/);
+  await shot('missing');
   await tap('Clear gain');
   assert.equal(await outcome.textContent(),'Keep it');
+  assert.doesNotMatch(await signals.innerText(),/Check the signals before acting/);
   assert.equal(await panel.locator('.sp-compare .sp-landing').count(),0);
   assert.match(await landing.locator('h3').innerText(),/All new arrivals/);
   assert.match(await landing.innerText(),/Made-up visits/);
@@ -80,6 +91,7 @@ async function check(browser, width, name) {
     assert.equal(await outcome.textContent(),verdict);
     const ready = !['Too early','Uneven split'].includes(verdict);
     assert.equal(await panel.locator('.sp-row').count(), ready ? 3 : 0);
+    assert.equal(await signals.count(),ready ? 1 : 0);
     assert.equal(await landing.isVisible(),ready);
     if (ready) {
       assert.match(await panel.locator('[data-check="15"]').innerText(),/25 unknown/);
@@ -101,6 +113,12 @@ async function check(browser, width, name) {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), tap('Open JSON')]);
     await chooser.setFiles({ name:'comparison.json', mimeType:'application/json', buffer:Buffer.from(body) });
   };
+  const unlabelled = structuredClone(sample);
+  delete unlabelled.kind;
+  await open(JSON.stringify(unlabelled));
+  await panel.getByText(/Only players count in a split test/).waitFor();
+  assert.equal(await signals.count(),0);
+  assert.equal(await outcome.count(),0);
   await open(JSON.stringify(sample));
   await panel.locator('.sp-verdict').getByText(/Local file/).waitFor();
   assert.match(await panel.locator('[data-check="15"]').innerText(),/325 of 2,500/);

@@ -89,10 +89,13 @@ async function timing(browser, name) {
     <script type="module">
       import { firstTap } from '/first-tap.js';
       window.tap = firstTap;
-      if (location.pathname === '/known') tap.start({lateConsent:true});
+      if (location.pathname === '/known') {
+        document.querySelector('[data-play]').disabled = true;
+        tap.start({lateConsent:true});
+      }
       document.querySelector('#yes').onclick = () => tap.start();
     </script>`;
-  for (const [delay,wait,found] of [[4000,3000,null],[1000,1000,true],[4000,5100,false]]) {
+  for (const [delay,wait,found] of [[4000,3000,null],[7000,2000,null],[1000,1000,true],[4000,5100,false]]) {
     const page = await clockPage(browser,'timing',fixture);
     await page.clock.fastForward(delay);
     await page.locator('#yes').click();
@@ -100,6 +103,8 @@ async function timing(browser, name) {
     await page.locator('[data-play]').click();
     const row = await page.evaluate(()=>tap.visit());
     assert.equal(row.arrived,true);
+    assert.equal(row.usable,true);
+    assert.equal(row.scrolled,null);
     assert.equal(row.action,null);
     assert.equal(row.found,found);
     assert.ok(Math.abs(row.play - (delay + wait)/1000) <= .2, 'Play is timed from the request');
@@ -107,10 +112,16 @@ async function timing(browser, name) {
     assert.equal(totals.stages.action.unknown,1);
     assert.equal(totals.stages.found.unknown,found == null ? 1 : 0);
     assert.deepEqual(totals.waits.arrived,[]);
+    assert.deepEqual(totals.waits.usable,[]);
     await page.close();
   }
   const page = await clockPage(browser,'known',fixture);
   assert.equal(await page.evaluate(()=>tap.visit().arrived),true,'the integration can declare a late start');
+  await page.clock.runFor(500);
+  assert.equal(await page.evaluate(()=>tap.visit().usable),false);
+  await page.locator('[data-play]').evaluate(b=>{b.disabled=false;});
+  await page.clock.runFor(200);
+  assert.ok(await page.evaluate(()=>Number.isFinite(tap.visit().usable)),'a later transition can still be timed');
   await page.close();
   console.log(name + ': delayed consent, unknown first action and the five-second limits passed.');
 }
@@ -168,6 +179,16 @@ async function controls(browser, name) {
   await page.clock.fastForward(20000);
   await page.keyboard.up('ArrowRight');
   assert.equal((await visit()).seconds,20,'a move held through a countdown counts from control');
+  for (const [signal,expected] of [['countdown',28],['pause',30]]) {
+    await page.keyboard.down('ArrowRight');
+    await page.clock.fastForward(2000);
+    await page.evaluate(signal=>tap[signal](),signal);
+    await page.clock.fastForward(3000);
+    await page.evaluate(()=>tap.control());
+    await page.clock.fastForward(6000);
+    await page.keyboard.up('ArrowRight');
+    assert.equal((await visit()).seconds,expected,signal+' handles an existing hold');
+  }
   await page.close();
   console.log(name + ': delayed game area, gamepads and holding a key through a countdown passed.');
 }
@@ -362,14 +383,10 @@ async function exercise(browser, name) {
   assert.equal(await text('#download'),'No download yet.');
   assert.equal(await text('#stop'),'Stop & clear');
   const idle = {
-    kind:'players', new:true, arrived:true, usable:0, scrolled:false, action:null, play:false,
+    kind:'players', new:true, arrived:true, usable:true, scrolled:null, action:null, play:false,
     found:false, pageLoaded:false, loaded:false, input:false, control:false, active:false,
   };
-  const initial = await visit();
-  // Browser startup can use a few timer ticks before the clock is paused.
-  assert.ok(initial.usable <= .2);
-  idle.usable = initial.usable;
-  assert.deepEqual(initial, idle);
+  assert.deepEqual(await visit(), idle);
   const play = await page.evaluate(()=>Math.round(performance.now()/100)/10);
   await tap('#play');
   const loading = {...idle, play, found:true, pageLoaded:0};
@@ -452,6 +469,25 @@ async function exercise(browser, name) {
   await tap('#reset');
   assert.ok(await visible('#yes'));
   assert.equal(await visible('#grid'),false);
+
+  // Enter triggers a button click before keyup. The newly focused board
+  // must not inherit a held move from the Start puzzle menu.
+  await page.locator('#yes').press('Enter');
+  await page.locator('#play').press('Enter');
+  await page.clock.runFor(400);
+  await page.locator('#begin').focus();
+  await page.keyboard.down('Enter');
+  await advance(16000);
+  await page.keyboard.up('Enter');
+  const entered = await visit();
+  assert.ok(Number.isFinite(entered.input) && Number.isFinite(entered.control));
+  assert.equal(entered.active,false,'Start is input, but not a puzzle move');
+  assert.equal(entered.seconds,undefined);
+  assert.equal(await text('#elapsed'),'0.0 / 15 s');
+  await page.locator('#grid button').first().press('Enter');
+  assert.ok(Number.isFinite((await visit()).active),'Enter on the board is a move');
+  await tap('#stop');
+  assert.deepEqual(await storage(),[0,0]);
 
   // An optional same-origin collector receives additive counts and no URL,
   // input values, pointer positions or credentials.

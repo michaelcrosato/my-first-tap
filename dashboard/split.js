@@ -13,13 +13,18 @@ const band = interval => {
 const points = n => (n < 0 ? '−' : n > 0 ? '+' : '') + decimal(100 * Math.abs(n));
 const examples = {
   gain:'Clear gain', loss:'Clear loss', guard:'60s loss', close:'Close result', early:'Too early', uneven:'Uneven split',
+  signals:'Missing signals',
 };
 
 function example(name) {
-  const mark = reached => ({ reached, unknown:25 });
-  const group = (total, five, fifteen, sixty) => ({ total, s5:mark(five), s15:mark(fifteen), s60:mark(sixty) });
-  const a = group(name === 'early' ? 1200 : 2500, 650, 375, 180);
-  const b = group(name === 'uneven' ? 3000 : name === 'early' ? 1180 : 2500, 760,
+  const group = (total,five,fifteen,sixty,unknown=25) => ({
+    total, s5:{reached:five,unknown}, s15:{reached:fifteen,unknown}, s60:{reached:sixty,unknown},
+  });
+  // In the missing example exactly 15% of known visits reach the mark on
+  // both sides. Unknowns in B alone can drive the fixed-rule result.
+  const a = group(name === 'early' ? 1200 : 2500, 650, 375, 180, name === 'signals' ? 0 : 25);
+  const b = name === 'signals' ? group(2500,520,300,144,500) :
+    group(name === 'uneven' ? 3000 : name === 'early' ? 1180 : 2500, 760,
     name === 'loss' ? 300 : name === 'close' ? 390 : 450, name === 'guard' ? 100 : 192);
   return { kind:'players', from:'play', target:size(.15,.2), days:[
     { day:'2025-01-01', seen:8000, unassigned:24, missedArm:6, a, b },
@@ -30,13 +35,13 @@ const template = `
   <div class="sp-plan">
     <section class="sp-card">
       <h2>Plan a sample</h2>
-      <p>Try a starting share and a relative improvement at 15 seconds. The starting values are made up.</p>
+      <p>Use the share of everyone at the split who reached 15 seconds. Count unknowns as misses. The starting values are made up.</p>
       <div class="sp-pair">
         <label>Current share<span><input type="number" name="share" step="any" min="0" max="100" inputmode="decimal" value="15" required><i aria-hidden="true">%</i></span></label>
         <label>Relative lift<span><input type="number" name="lift" step="any" min="0" inputmode="decimal" value="20" required><i aria-hidden="true">%</i></span></label>
       </div>
       <div class="sp-size" role="status" aria-live="polite"></div>
-      <p class="sp-fine">80% power at a two-sided 5% significance level. Set the sample size before starting.</p>
+      <p class="sp-fine">Plan for 80% power at a two-sided 5% level for the 15-second check. The extra 60-second check can raise the overall false alarm rate above 5%. Fix the size before starting.</p>
       <p class="sp-note"><strong>Where does the test start?</strong> Assign visitors where the versions first differ. A change to the page starts on arrival. A change to the first race starts at Play.</p>
     </section>
     <section class="sp-card sp-race">
@@ -72,9 +77,10 @@ const template = `
     <div class="sp-notice" role="status"></div>
     <div class="sp-result"></div>
     <details><summary>How to read a comparison</summary>
-      <p>Open a First Tap comparison file with a target, a starting point and daily totals for A and B. The file stays in this tab. Choose any example to remove its results. The calculator above does not change the fixed target in a comparison.</p>
+      <p>Open a First Tap comparison file marked with kind “players”, a target, a starting point and daily totals for A and B. The file stays in this tab. Choose any example to remove its results. The calculator above does not change the fixed target in a comparison.</p>
       <p>Read once, after the first full UTC day when both versions reach their target. A split with a probability below one in a thousand stops the decision.</p>
       <p>For the decision, each version counts unknowns as misses. A wider 95% interval means a less precise estimate. The extra “if” figures describe these visits only and do not change the verdict.</p>
+      <p>The signal check compares unknown shares using each version’s own total. A 95% interval that excludes zero flags a difference. Over one in five unknown makes a share unreliable. The range for reaching a mark lets every unknown in A reach it and every unknown in B miss it, then reverses the assumptions.</p>
       <p>Keep a clear gain at 15 seconds unless the 60-second share clearly falls. Drop a clear loss at either mark. Otherwise the test is inconclusive. Return visits are a separate question.</p>
       <button class="sp-download" type="button">Download made-up JSON</button>
     </details>
@@ -133,20 +139,36 @@ function early({a,b}, target, through) {
   return short + ' still short of ' + number(target) + ' visits. ' + need('A',a) + ' ' + need('B',b);
 }
 
+function signalCheck({warning,s15,s60}) {
+  const share = (name,group) => `<p>${name} · ${number(group.unknown)} of ${number(group.total)} unknown (${pct(group.rate)})</p>`;
+  const mark = (seconds,m) => `<section><h5>${seconds} seconds</h5>
+    ${share('A',m.a)}${share('B',m.b)}
+    ${m.different ? `<small>Unknown share, B − A · ${points(m.delta)} points (95% interval ${m.interval.map(points).join(' to ')}).</small>` : ''}
+    ${m.fragile ? `<p><strong>Change in the share reaching ${seconds} seconds could range from ${m.reachRange.map(points).join(' to ')} points.</strong></p>` : ''}
+    </section>`;
+  return `<aside class="sp-signals${warning ? ' caution' : ''}">
+    <h4>Signal check</h4>
+    ${warning ? `<p>${warning}</p>` : ''}
+    <div>${mark(15,s15)}${mark(60,s60)}</div>
+    <small>An early exit and a lost signal can look alike. This check leaves the fixed verdict unchanged.</small>
+  </aside>`;
+}
+
 function decision(result, local) {
-  const { verdict, totals, target, marks, from, through } = result;
+  const { verdict, totals, target, marks, from, through, signals } = result;
   const text = {
     'too early':early(totals,target,through),
     'uneven split':'The split is too uneven to trust. Check how visits were assigned before making a decision.',
-    'keep it':'The 15-second share rose and there is no clear loss at 60 seconds.',
-    'drop it':marks?.s60.interval[1] < 0 ? 'The 60-second share fell clearly. That rules out keeping this change.' : 'The 15-second share fell clearly.',
+    'keep it':'The recorded 15-second share rose and there is no clear loss at 60 seconds.',
+    'drop it':marks?.s60.interval[1] < 0 ? 'The recorded 60-second share fell clearly.' : 'The recorded 15-second share fell clearly.',
     'no clear difference':'The 15-second interval includes zero. The result is inconclusive.',
   };
   const tone = verdict === 'keep it' ? 'gain' : ['drop it','uneven split'].includes(verdict) ? 'loss' : 'neutral';
-  return `<div class="sp-verdict ${tone}">
-      <span>${local ? 'Local file · only in this tab' : 'Made-up visits'}</span>
+  return `<div class="sp-verdict ${signals?.warning ? 'neutral' : tone}">
+      <span>${local ? 'Local file · only in this tab' : 'Made-up visits'}${marks ? ' · Fixed rule' : ''}</span>
       <h3>${verdict[0].toUpperCase() + verdict.slice(1)}</h3><p>${text[verdict]}</p>
     </div>
+    ${signals ? signalCheck(signals) : ''}
     <div class="sp-meta"><strong>From ${from === 'play' ? 'Play' : 'page seen'}</strong>
       <span>A · ${number(totals.a)}</span><span>B · ${number(totals.b)}</span><span>Target · ${number(target)} each</span>
       <span>${through ? 'Last closed day counted · ' + through + ' UTC' : 'No closed days'}</span></div>
@@ -188,7 +210,7 @@ export function mountSplit(container) {
     get('.sp-result').innerHTML = decision(result, !key);
     get('.sp-landing').hidden = !result.marks;
     get('.sp-landing').innerHTML = result.marks ? landingContext(result, !key) : '';
-    get('.sp-notice').textContent = get('.sp-verdict').innerText.trim();
+    get('.sp-notice').textContent = [get('.sp-verdict').innerText.trim(),result.signals?.warning].filter(Boolean).join(' ');
   };
   function choose(key) {
     revision++;

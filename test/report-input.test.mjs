@@ -33,6 +33,8 @@ test('made-up JSONL, JSON arrays, anonymous flags and deltas preserve zeroes and
 });
 
 test('raw totals and offline reports keep evidence categories separate',()=>{
+  for (const shortBefore of [5,15,60]) assert.equal(parse({...totals,shortBefore}).counts.shortBefore,shortBefore);
+  for (const shortBefore of [0,8,'15',true]) assert.throws(()=>parse({...totals,shortBefore}),/shortBefore/);
   assert.deepEqual(parse(totals),{counts:totals});
   assert.deepEqual(parse({kind:'players',total:0}),{counts:{kind:'players',total:0}});
   const tables=['players','predictions','automated','volunteers'].map(kind=>({

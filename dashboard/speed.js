@@ -1,3 +1,4 @@
+import { mountAdvice } from './advice.js';
 import { speedRows, speedBuilds, targets } from './src/performance.js';
 
 const names = {race:'Grand Torque', ferry:'Ferry Go Rising', engine:'my-3D2dge'};
@@ -121,7 +122,7 @@ async function read(file) {
 }
 
 export async function mountSpeed(panel, params, feedback, current) {
-  const [catalog,data] = await Promise.all([read('./catalog.json'),read('./speed.json')]);
+  const [catalog,data,preparation] = await Promise.all([read('./catalog.json'),read('./speed.json'),read('./preparation.json')]);
   if (!current()) return;
   const builds = speedBuilds(catalog,data.cases);
   const group = family => builds.filter(b=>b.family===family).sort((a,b)=>tested(b)-tested(a));
@@ -152,7 +153,10 @@ export async function mountSpeed(panel, params, feedback, current) {
       return new Option(name+(tested(b)?'':' · No runs'),b.id);
     }));
   }
+  let stopDemo;
   function draw() {
+    stopDemo?.();
+    stopDemo=undefined;
     const build = builds.find(b=>b.id===picker.value);
     const race = build?.family==='race';
     arm.parentElement.hidden = !race;
@@ -190,6 +194,12 @@ export async function mountSpeed(panel, params, feedback, current) {
       note.textContent = newGame[build.id];
       output.querySelector('details, .speed-compare').before(note);
     }
+    if (count) {
+      const advice = document.createElement('div');
+      advice.className = 'asset-host';
+      output.querySelector('.speed-cards').after(advice);
+      stopDemo = mountAdvice(advice,selected,preparation);
+    }
     for (const button of output.querySelectorAll('[data-row]')) {
       button.onclick = ()=>{
         const row = rows[button.dataset.row];
@@ -212,4 +222,5 @@ export async function mountSpeed(panel, params, feedback, current) {
   game.onchange=()=>{fill();draw();};
   picker.onchange=arm.onchange=draw;
   draw();
+  return ()=>stopDemo?.();
 }

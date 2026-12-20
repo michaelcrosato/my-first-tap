@@ -135,7 +135,7 @@ test('supplementary tables are text only and four kinds of evidence stay apart',
 
 const arm = (s15, s60 = 50, total = 1000) => ({ total, s5: Math.floor(.5*total), s15, s60 });
 const day = (a, b, date = '2026-01-01') => ({day:date, a, b, seen:4000});
-const plan = (...days) => ({target:1000, from:'play', days});
+const plan = (...days) => ({kind:'players',target:1000, from:'play', days});
 
 test('all verdicts including the 60s guardrail, with outcomes restricted to assigned visitors', () => {
   const read = (a, b) => compare(plan(day(a,b)), '2026-01-03');
@@ -237,6 +237,48 @@ test('measured visits without any confirmed new arrivals explain the empty resul
   assert.match(html,/Of 2 measured visits, none was identified as new/);
   assert.doesNotMatch(report({counts:countVisits([])}), /No confirmed new visits/);
   assert.doesNotMatch(report({counts:countVisits([visit({new:true})])}), /No confirmed new visits/);
+});
+
+test('a visits file can declare a short game and supply separate page coverage', t => {
+  const dir = mkdtempSync(join(tmpdir(),'short-game-'));
+  t.after(()=>rmSync(dir,{force:true,recursive:true}));
+  const source = join(dir,'visits.jsonl'), details = join(dir,'details.json');
+  const run = (...args) => execFileSync(process.execPath,['bin/first-tap.mjs','report',source,'--out','-',...args],
+    { encoding:'utf8', stdio:['ignore','pipe','pipe'] });
+  const settings = data => {
+    writeFileSync(details,JSON.stringify(data));
+    return run('--details',details);
+  };
+  const rows = [
+    visit({active:true,seconds:4.2,completed:true,replayed:true}),
+    visit({active:true,seconds:2,completed:false,replayed:false}),
+  ];
+  writeFileSync(source,rows.map(row=>JSON.stringify(row)).join('\n'));
+  const open = run();
+  assert.match(open,/New visitors reaching 15s/);
+  assert.match(open,/Page views<\/th><td>Unknown/);
+  assert.match(open,/Measured<\/th><td>2/);
+  assert.match(open,/Not measured<\/th><td>Unknown/);
+  assert.match(open,/Completed/);
+  assert.match(open,/Chose to replay/);
+  const short = run('--short-before','15');
+  assert.equal(short,settings({shortBefore:15}));
+  assert.match(short,/Finished after starting/);
+  assert.match(short,/1 of 2 known · 0 unknown/);
+  assert.match(short,/5 seconds/);
+  assert.match(short,/Completed/);
+  assert.match(short,/Chose to replay/);
+  assert.doesNotMatch(short,/15 seconds|60 seconds|reaching 15s/);
+  assert.doesNotMatch(run('--short-before','5'),/Long gaps between actions|5 seconds/);
+  const known = settings({shortBefore:60,seen:5});
+  assert.match(known,/15 seconds/);
+  assert.doesNotMatch(known,/60 seconds/);
+  assert.match(known,/Page views<\/th><td>5/);
+  assert.match(known,/Not measured<\/th><td>3/);
+  assert.match(settings({seen:2}),/Not measured<\/th><td>0/);
+  assert.throws(()=>settings({seen:1}),/page views/i);
+  assert.throws(()=>settings({shortBefore:'5'}),/shortBefore/);
+  assert.throws(()=>run('--short-before','7'),/short-before/);
 });
 
 test('reports explain sampling uncertainty separately from missing results', () => {

@@ -52,6 +52,13 @@
 .split .sp-verdict.loss {background:#fff1e7;color:#933f18}
 .split .sp-verdict p {color:inherit}
 .split .sp-verdict span {display:block;font-weight:720;font-size:12px;letter-spacing:.065em;text-transform:uppercase;margin-bottom:5px}
+.split .sp-signals {margin:10px 0;padding:14px 18px;border:1px solid var(--sp-rule);border-radius:10px}
+.split .sp-signals.caution {background:#fff7e6;border-color:#e6c98e;color:#773910}
+.split .sp-signals :is(h4,h5) {font-size:15px;margin:0}
+.split .sp-signals.caution :is(p,small) {color:inherit}
+.split .sp-signals>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:10px 0}
+.split .sp-signals section :is(small,p:has(strong)) {margin-top:6px}
+.split .sp-signals>p {margin-top:4px}
 .split .sp-meta {font-size:13px;color:var(--sp-muted);margin-block:15px;gap:5px 18px}
 .split .sp-meta span:last-child {margin-left:auto}
 .split .sp-key,.split .sp-row {display:grid;grid-template-columns:minmax(92px,.65fr) 1fr 1fr 1.18fr;align-items:center;gap:14px;padding:14px}
@@ -76,6 +83,7 @@
 .split details {border-top:1px solid var(--sp-rule);margin-top:18px;padding-top:14px}
 .split summary {color:var(--sp-green);width:fit-content}
 @container split (max-width:790px) {
+  .split .sp-signals>div {grid-template-columns:1fr}
   .split .sp-plan {grid-template-columns:1fr}
   .split .sp-card {padding:16px}
   .split .sp-key {display:none}
@@ -89,6 +97,7 @@
 }
 @container split (max-width:480px) {
   .split .sp-choices {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .split .sp-choices button:last-child:nth-child(odd) {grid-column:1/-1}
   .split .sp-choices button {padding:7px 6px;min-height:44px}
   .split .sp-open {width:100%}
   .split .sp-size {padding:12px 14px}

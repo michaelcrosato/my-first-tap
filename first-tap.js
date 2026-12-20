@@ -54,7 +54,7 @@ function observe({
   const time = () => origin + performance.now();
   const listeners = new AbortController();
   const on = (target, name, fn) => target.addEventListener(name, fn, { capture:true, passive:true, signal:listeners.signal });
-  let state, clock, playing = false, scrolled = false, frame, timer;
+  let state, clock, playing = false, scrolled = false, waitingForPlay = false, frame, timer;
   const pads = new Set();
   const visible = () => !document.hidden && !document.prerendering;
   // Decide at start, not on show(). A page loaded out of sight can still
@@ -123,10 +123,12 @@ function observe({
     state.uncapped = result.uncapped;
     if (crossed) flush();
   }
-  function input(type, id) {
-    if (!live() || !playing) return;
+  function input(type, id, target) {
+    if (!live() || !playing || target?.closest?.('[data-ignore]')) return;
     stage('input');
-    step(type, id);
+    // Enter can open the game before keyup. Keep that first menu input
+    // out of the set of moves held when control arrives.
+    if (!target?.closest?.('[data-menu]')) step(type, id);
   }
   function poll() {
     if (!live() || !playing) return;
@@ -149,9 +151,14 @@ function observe({
   function watchPlay() {
     if (!live() || gamePage || state.row.usable !== false || state.playAt) return;
     if ([...document.querySelectorAll(play)].some(usable)) {
-      state.row.usable = tenth(time() - state.requested);
-      state.row.scrolled = scrolled;
-    } else timer = setTimeout(watchPlay, 150);
+      // A button already usable at a late start has no observed ready time.
+      const late = state.row.arrived === true;
+      state.row.usable = late && !waitingForPlay ? true : tenth(time() - state.requested);
+      state.row.scrolled = late && !scrolled ? null : scrolled;
+    } else {
+      waitingForPlay = true;
+      timer = setTimeout(watchPlay, 150);
+    }
   }
   function show() {
     // Only a prior visible landing and Play can open a game clock in
@@ -244,7 +251,7 @@ function observe({
     if (e.isTrusted && !e.target.closest?.('[data-ignore]')) action('other');
   });
   on(window, 'pointerdown', e => {
-    if (e.isTrusted && e.target.closest?.(game)) input('down', e.pointerId);
+    if (e.isTrusted && e.target.closest?.(game)) input('down', e.pointerId, e.target);
   });
   on(window, 'pointerup', e => { if (e.isTrusted) step('up', e.pointerId); });
   on(window, 'pointercancel', e => { if (e.isTrusted) step('lost'); });
@@ -258,7 +265,7 @@ function observe({
       return;
     }
     if (directStart && (!e.target.closest?.(game) || !['Enter',' '].includes(e.key))) return;
-    if (e.target.closest?.(game) || e.target === document.body) input('down', e.code);
+    if (e.target.closest?.(game) || e.target === document.body) input('down', e.code, e.target);
   });
   on(window, 'keyup', e => { if (e.isTrusted) step('up', e.code); });
   show();

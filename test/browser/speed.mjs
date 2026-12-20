@@ -5,8 +5,10 @@ import { mkdirSync } from 'node:fs';
 import { chromium, firefox, webkit } from 'playwright';
 import { pages } from '../../dashboard/build.js';
 import { performanceSummary } from '../../src/performance.js';
+import { loadingPlan } from '../../src/asset-cost.js';
 
 const files=pages(), data=JSON.parse(files.get('speed.json')), catalog=JSON.parse(files.get('catalog.json'));
+const preparation=JSON.parse(files.get('preparation.json'));
 const base='http://127.0.0.1:7300/my-first-tap/dashboard/';
 const types={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',jpg:'image/jpeg',json:'application/json'};
 mkdirSync('private/speed',{recursive:true});
@@ -28,6 +30,7 @@ async function check(browser,width) {
   const photo=page.locator('.speed-picture img');
   const image=async label=>{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label);
+    await page.evaluate(()=>scrollTo(0,0));
     if(name==='chromium') await page.screenshot({path:'private/speed/'+width+'-'+label+'.png',fullPage:true});
   };
   await page.goto(base);
@@ -50,15 +53,46 @@ async function check(browser,width) {
       const ratings=await page.locator('.speed-cards .speed-heading .speed-badge').allTextContents();
       assert.deepEqual(ratings,[snapshot.times.control.rating,snapshot.rating]);
       assert.equal(await page.locator('.speed-bars li').count(),15);
+      const build=catalog.find(b=>b.id===item.id);
+      const plan=loadingPlan({build,times:snapshot.times,arm:item.arm},preparation);
+      assert.equal(await page.locator('.wait-demo').count(),Number(plan.hint));
+      assert.equal(await page.locator('.wd-practice').count(),Number(plan.practice));
+      const flagged=page.locator('.speed-flag');
+      assert.equal(await flagged.count(),Number(snapshot.gap.worst>100.5));
+      if (snapshot.gap.worst>100.5) assert.match(await flagged.getAttribute('title'),/Longest interruption/);
       assert.equal(new URLSearchParams(page.url().split('?')[1]).get('build'),item.id);
       if (index===0) await image(family);
+      if (family==='race' && index===0) {
+        await page.locator('.wait-demo summary').click();
+        await page.locator('.wd-action').click();
+        await page.locator('.wd-practice button').last().click();
+        assert.equal(await page.locator('.wd-board').getAttribute('data-state'),'running');
+        await image('hint');
+      }
+      if (family==='race' && index===1) {
+        assert.equal(await page.locator('.wd-board').getAttribute('data-state'),'idle');
+        assert.equal(await page.locator('.wd-practice').isVisible(),false);
+      }
     }
   }
   await page.reload();
   await page.locator('.speed-compare').waitFor();
   assert.equal(await pick.inputValue(),'drive-emberdeep-foundry');
-  await page.locator('.speed-results details').first().locator('summary').click();
-  await page.locator('.speed-results details').last().locator('summary').click();
+  const cost=page.locator('.asset-cost');
+  await cost.locator('summary').click();
+  const result=cost.locator('.asset-result');
+  assert.match(await result.innerText(),/Prebuilding saves 630 ms/);
+  await cost.locator('[name=mbps]').fill('3');
+  assert.match(await result.innerText(),/Building on the phone saves 650 ms/);
+  await cost.locator('[name=mbps]').fill('0');
+  assert.match(await result.innerText(),/faster than zero/);
+  await cost.locator('[name=mbps]').fill('15');
+  await cost.locator('[data-device=fast]').click();
+  assert.match(await result.innerText(),/Building on the phone saves 190 ms/);
+  await cost.locator('[name=request]').uncheck();
+  assert.match(await result.innerText(),/saves 120 ms/);
+  await page.locator('.speed-results > details').first().locator('summary').click();
+  await page.locator('.speed-results > details').last().locator('summary').click();
   await image('details');
   await page.locator('.speed-tools .text-link').click();
   await page.locator('#campaign-build').waitFor();
@@ -75,7 +109,7 @@ async function check(browser,width) {
   await page.close();
 }
 for (const engine of process.argv.includes('--all')?[chromium,firefox,webkit]:[chromium]){
-  const browser=await engine.launch();
+  const browser=await engine.launch(engine===chromium ? {args:['--disable-gpu']} : {});
   try { for(const width of [320,390,1280]) await check(browser,width); }
   finally { await browser.close(); }
 }

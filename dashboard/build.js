@@ -38,6 +38,7 @@ export function pages() {
   const digests = new Set();
   files.set('campaign.css',read('dashboard/campaign.css'));
   files.set('speed.json',read('dashboard/data/speed.json'));
+  files.set('preparation.json',read('dashboard/data/preparation.json'));
   for (const build of JSON.parse(files.get('catalog.json'))) {
     if (build.family === 'race') continue;
     for (const stage of ['entry','control']) {
@@ -50,10 +51,10 @@ export function pages() {
     }
     for (const [name,html] of Object.entries(campaign(build))) files.set(pathFor(build.id)+name,html);
   }
-  for (const name of ['app.js','style.css','feedback.js','feedback-import.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css','campaigns.js','campaigns.css','speed.js','speed.css']) {
+  for (const name of ['app.js','style.css','feedback.js','feedback-import.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css','campaigns.js','campaigns.css','speed.js','speed.css','advice.js','advice.css','wait-demo.js','wait-demo.css']) {
     files.set(name, read('dashboard/'+name));
   }
-  for (const name of ['clock.js','counts.js','deltas.js','stats.js','performance.js','compare.js','report-input.js','render.js','report.css']) {
+  for (const name of ['clock.js','counts.js','deltas.js','stats.js','performance.js','asset-cost.js','compare.js','report-input.js','render.js','report.css']) {
     files.set('src/'+name,read('src/'+name));
   }
   for (const [key,html] of Object.entries(buildStudyPages())) files.set(key.slice(1)+'.html',html);

@@ -34,3 +34,18 @@ test('incomplete or invalid changes fail. Replies cannot change another property
   assert.throws(() => readRows([changes(arrived,play)]));
   assert.throws(() => readRows([first, {kind:'automated', delta:{}}]), /apart/);
 });
+
+test('additive sends count observed views without inferring how many declined', () => {
+  const sent = changes(null,arrived);
+  assert.equal(sent.delta.seen,1);
+  assert.equal(sent.delta.measured,1);
+  assert.equal(readRows([sent]).seen,null);
+  assert.equal(readRows([arrived]).seen,null);
+  const unmeasured = {kind:'players',arrived:true,measured:false};
+  const extra = changes(null,unmeasured);
+  assert.deepEqual(extra.delta,{seen:1});
+  const all = readRows([extra,sent]);
+  assert.deepEqual(all,countVisits([arrived,unmeasured]));
+  assert.equal(all.seen,2);
+  assert.equal(all.measured,1);
+});
