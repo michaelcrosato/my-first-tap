@@ -19,6 +19,16 @@ export function motionRating(fps, gap) {
   return fps >= 50 && gap <= 100.5 ? 'Smooth' : 'Check';
 }
 
+// Highlight a repeatable place to inspect only if every complete run
+// has a long gap and those gaps begin within one second of each other.
+export function repeatWindow(runs) {
+  if (runs.length < 2 || !runs.every(r=>measured(r.worstAt) && measured(r.worst) &&
+    r.worst>100.5 && r.worstAt+r.worst<=15000)) return null;
+  const times=runs.map(r=>r.worstAt);
+  const first=Math.min(...times), last=Math.max(...times);
+  return last-first<=1000 ? {first,last} : null;
+}
+
 // Keep the run number for each extreme. The slowest load and the longest
 // frame gap can belong to different runs.
 function metric(values, lowerIsWorse = false) {

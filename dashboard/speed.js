@@ -1,5 +1,5 @@
 import { mountAdvice } from './advice.js';
-import { speedRows, speedBuilds, targets } from './src/performance.js';
+import { speedRows, speedBuilds, targets, repeatWindow } from './src/performance.js';
 
 const names = {race:'Grand Torque', ferry:'Ferry Go Rising', engine:'my-3D2dge'};
 const starts = {a:'A · Original', b:'B · Rain'};
@@ -75,6 +75,9 @@ function results(selected, data) {
   const control = times.control;
   const at=runs[pause.run-1]?.worstAt;
   const flag=valid(at) && pause.worst>100.5 ? Math.floor(at/1000) : -1;
+  const repeated=repeatWindow(runs);
+  const reminder=repeated ? `In all ${runs.length} runs, the longest gap began between ${seconds(repeated.first)} and ${seconds(repeated.last)}. Check this moment on a phone.`
+    : `Watch second ${flag+1}. The longest gap started ${seconds(at)} into run ${pause.run}.`;
   const worst = (m,format) => m.run ? format(m.worst)+' · Run '+m.run : 'Unknown';
   return `${runs.length===1?'<p class="speed-single">One cold start so far. Repeat this check before comparing builds.</p>':''}<div class="speed-cards">
     <section class="panel">
@@ -90,7 +93,7 @@ function results(selected, data) {
       <div class="speed-value"><strong>${fps(rate.median)}</strong> Median ${missing(rate)}</div>
       <p>Long gaps between frames can feel like a freeze.</p>
       ${chart(bins,flag)}
-      ${flag<0?'':`<p class="speed-when">Watch second ${flag+1}. The longest gap started ${seconds(at)} into run ${pause.run}.</p>`}
+      ${flag<0?'':`<p class="speed-when">${reminder}</p>`}
       <div class="speed-worst">Longest frame gap <b>${worst(pause,gap)}${missing(pause)}</b></div>
     </section>
   </div>

@@ -31,7 +31,7 @@ On a typical [60 Hz display](https://web.dev/articles/rendering-performance), a 
 | Rough | Below 30 frames per second or any gap of at least 250 ms |
 | Unknown | Missing or incomplete readings |
 
-A high average can hide one serious freeze. The motion flag uses the median rate across runs and the longest gap in **any** run. The gap includes the wait to the first frame and the quiet tail at the end. **All runs and test conditions** shows the number of gaps above 100.5 ms, the 95th percentile gap and the renderer for each run. The chart uses a separate median for each second. Check the individual runs before investigating an isolated spike.
+A high average can hide one serious freeze. The motion flag uses the median rate across runs and the longest gap in **any** run. The gap includes the wait to the first frame and the quiet tail at the end. **All runs and test conditions** shows the number of gaps above 100.5 ms, the 95th percentile gap and the renderer for each run. The chart uses a separate median for each second. Orange marks the second in which the longest gap began. When every run's longest gap exceeds 100.5 ms and all those start times fall within one second of each other, the dashboard shows the time window to inspect. Check the individual runs before investigating an isolated spike.
 
 ## Decide what to prepare in advance
 
@@ -59,6 +59,9 @@ The two Grand Torque starts have a separate three-run check of when loading ende
 For a real implementation, show the current step and next step using actual progress signals. Use a time estimate only when it is reliable. Avoid fabricated percentages. Keep animation light, respect reduced motion, support choosing to wait and hand control back immediately. Require a new input for real play. These cutoffs are First Tap's design choices. See [Nielsen Norman Group on response times and feedback](https://www.nngroup.com/articles/response-times-3-important-limits/) for the rationale. Only a controlled test could tell us if a hint helps visitors stay.
 
 ## What was tested
+
+The saved batch covers three starts on each of 14 paths. These are ten Ferry builds, two Emberdeep editions and the two live-test openings of one Grand Torque build on the local arcade. The first steering and movement pictures come from separate captures. Taking screenshots during the 15-second hold would itself affect the timing.
+
 
 Each cold start uses a fresh Chromium browser with Pixel 7 touch emulation at 412 × 839 CSS pixels, a 1.35× CPU slowdown, 15 Mb/s throughput and 70 ms latency. Local copies remove the live service and real network variation. The computer's graphics processor still does the rendering. Compare builds from the same batch, then check the suspected issue on the target hardware.
 

@@ -1,7 +1,15 @@
 // Made-up automated readings only. No player or volunteer records.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { waitRating, motionRating, performanceSummary, speedBuilds, speedRows } from '../src/performance.js';
+import { waitRating, motionRating, performanceSummary, speedBuilds, speedRows, repeatWindow } from '../src/performance.js';
+
+test('a recurring pause requires timing evidence from each run of the selected build',()=>{
+  const sample=worstAt=>({worstAt,worst:160});
+  const a=sample(8100),b=sample(9100);
+  assert.deepEqual(repeatWindow([b,a]),{first:8100,last:9100});
+  for (const batch of [[],[a],[a,sample(9101)],[a,{...b,worst:100.5}],[a,{...b,worstAt:null}],
+    [a,b,{}],[sample(14900),sample(14800)]]) assert.equal(repeatWindow(batch),null);
+});
 
 test('each wait switches from good to check to slow at the agreed boundaries', () => {
   for (const [stage,good,check] of [

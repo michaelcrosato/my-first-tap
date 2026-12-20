@@ -1,4 +1,5 @@
 import { compareAsset, loadingPlan } from './src/asset-cost.js';
+import { repeatWindow } from './src/performance.js';
 import { mountWaitDemo } from './wait-demo.js';
 
 const time=ms=>Number.isFinite(ms)? (ms/1000).toFixed(2)+' s':'Unknown';
@@ -19,7 +20,7 @@ function idea({build,arm}) {
   if (build.family==='ferry') {
     const text=ferryIdeas[build.model+' '+build.effort];
     return [text||'Try prebuilding the static town and keeping steering and moving water live.',
-      'The page includes translations for many languages. Test loading the chosen language and a fallback first. Keep other languages available on demand.'];
+      'The page includes translations for many languages. Load the chosen language and a fallback first. Keep the rest available on demand.'];
   }
   if (build.family==='engine') return build.version ? [
     'Try shipping a table of the default attack ranges. Recompute it only for changed characters. Generate later dungeon layouts when needed, after the first town opens.',
@@ -84,6 +85,7 @@ export function mountAdvice(container, selected, preparation) {
   const sizes=preparation.sizes.find(row=>row.id===build.id);
   const {documentMs,waitMs,stages,known,hint,practice}=loadingPlan(selected,preparation);
   const [first,next]=idea(selected);
+  const repeat=build.family==='ferry' && repeatWindow(selected.runs);
   const consider=hint || selected.times.control.median>5000 || ['Check','Rough'].includes(selected.rating);
   const complete=known && !selected.times.control.unknown && Number.isFinite(selected.times.control.median);
   const explanation=!known?'Some timing information is missing.':stages?
@@ -96,6 +98,7 @@ export function mountAdvice(container, selected, preparation) {
   container.innerHTML=`<section class="panel speed-advice">
     <h2>What to try next</h2>
     <p class="asset-context">${explanation}</p>
+    ${repeat?'<p class="asset-context"><b>Check the recurring gap.</b> Trace first-time music preparation and scene work around the highlighted second. A frame gap alone cannot tell us the cause.</p>':''}
     <div class="asset-columns">
       <div><h3>${consider?'Check the work before play':'Keep startup light'}</h3>
         <p>${consider?first:complete?'This opening met the time target. Recheck it before adding more work to the first scene.':'Check the missing measurements before changing the first scene.'}</p>
