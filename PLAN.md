@@ -1,12 +1,13 @@
 # First Tap: the plan
 
-Written 2026-12-20 from [PROMPT.md](PROMPT.md), the owner's brief. The brief says why. This file says what to build and in
-what order. [CLAUDE.md](CLAUDE.md) says how to work here. Where things stand is in the [ledger](#ledger).
+Written 2026-12-20 from [PROMPT.md](PROMPT.md), the owner's brief. The brief says why. This file says what to build
+and in what order. [CLAUDE.md](CLAUDE.md) says how to work here. Where things stand is in the [ledger](#ledger).
 
-**Using it.** Take the steps in the ledger's order. Each says what to build, when it is done and how to show it. The plan
-fixes results, not methods: when something better turns up, use it and change the plan in the same commit, with a line
-under [Decisions](#decisions). When the rest of a step needs the owner, volunteers or time, finish everything else, mark
-it *handed over*, write what it needs and the exact next command under [Waiting](#waiting), and go on.
+**Using it.** Take the steps in the ledger's order. Each says what to build, when it is done and how to show it. The
+plan fixes results, not methods: when something better turns up, use it and change the plan in the same commit, with a
+line under [Decisions](#decisions). Don't make a *Done when* easier to reach. When the rest of a step needs the owner,
+volunteers or time, finish everything else, mark it *handed over*, write what it needs and the exact next command
+under [Waiting](#waiting), and go on.
 
 [What success looks like](#what-success-looks-like) · [What we know already](#what-we-know-already) ·
 [The measures](#the-measures) · [The parts](#the-parts) · [The steps](#the-steps) ·
@@ -22,8 +23,8 @@ its own.
 **The main measure: of the new visitors who saw the landing page, the share who reach 15 seconds of active play.** The
 longer-term one is 60 seconds.
 
-**Behind both: the share of new players who come back**, between 12 hours and 7 days after their first play. Nothing shows
-yet that reaching 15 seconds brings people back. First Tap measures the two apart and finds out.
+**Behind both: the share of new players who come back**, between 12 hours and 7 days after their first play. Nothing
+shows yet that reaching 15 seconds brings people back. First Tap measures the two apart and finds out.
 
 It gives a creator three things:
 
@@ -31,82 +32,114 @@ It gives a creator three things:
 2. **One change worth trying**, with the evidence for it.
 3. **A fair test** of that change on new visitors.
 
-The plan is finished when 52in1 has all three, with its first test running on live visitors, and another creator can get
-there from the README alone.
+The plan is finished when 52in1's first test has been read, and another creator can get to a first report from the
+README alone.
 
 ## What we know already
 
 - **52in1 counts part of the path.** It has each landing page's visits and presses of Play, the time from Play to the
   game's page loading, the first input and control (where the game says so), and how long a game was open. It doesn't
-  know whether a page was seen, what people do instead of pressing Play, or how long they actively played.
+  know whether a page was seen, what people do instead of pressing Play, or how long they actively played. And nothing
+  ties a launch to the landing page it came from.
 - **Its numbers are private.** The first reading is in `private/52in1/baseline.md` on the owner's machine, with leads
-  for the first change and where everything is in 52in1's code. Read it before steps 2, 3 and 6. If it isn't there, step
-  2 makes a new one.
-- **Two sets of automated results exist.** My Game Matrix measures frame rate, pauses and the first visible frame on
-  desktop graphics cards. 52in1 times games on a stand-in for an older iPad. Neither measures time to control.
-- **A request is not a visitor.** Ad platforms' own systems fetch landing pages with ordinary browser names. Only a page
-  that was on someone's screen counts as an arrival.
-- **Game portals already have the signal we need.** CrazyGames asks games to call `gameplayStart` when play starts or
-  resumes and `gameplayStop` at every break, with `loadingStart` and `loadingStop` around loading. Poki's kit has the
-  same idea. First Tap takes these as they are, so a game built for a portal needs no new code.
+  for the first change, what gets in the way in 52in1's code, and the traps in its data. Read it before steps 2 to 7.
+  If it isn't there, step 2 makes a new one.
+- **A request is not a visitor.** Ad platforms' own systems fetch landing pages with ordinary browser names. Only a
+  page that was on someone's screen counts as an arrival.
+- **An automated run has to say it is a phone.** Some games start differently by what the browser calls itself. A
+  phone-sized window with a desktop's name measured the wrong start here, and its time matched real phones by chance.
 - **Models find the obvious button and miss how people differ.** In a 2026 study of 45 tasks with 3,431 people, a
-  model's first choice matched people's in 71% of tasks, yet its spread of clicks differed significantly from theirs in
-  53%. It favoured labels that shared words with the task. So a prediction is a lead to check, never a stand-in for
+  model's first choice matched people's in 71% of tasks, yet its spread of clicks differed significantly from theirs
+  in 53%. It favoured labels that shared words with the task. So a prediction is a lead to check, never a stand-in for
   players, and the task never uses the button's own words.
-- **The question works.** On 2026-12-20 Claude Opus 5.5 and GPT-6.3 Astra each got a phone screenshot in an empty folder
-  and put the tap on the intended button every time, in the picture's own pixels. Their lists of what might stop people
-  were the useful part: both noticed a start button that worked beside a loading bar that said 76%.
+- **The question works, the sealed folder didn't.** On 2026-12-20 Claude Opus 5.5 and GPT-6.3 Astra put the tap on the
+  intended button every time, in the picture's own pixels, and their lists of what might stop people were the useful
+  part. But asked to, both could read a planted answer outside their folder. Step 5 closes that.
 - **Ad advice carries over in part.** Meta says the first three to five seconds decide whether people keep watching,
   asks for a clear call to action that matches its button, and notes that many watch without sound. Google's advice is
-  to win attention early, show the product from the start, keep the message simple and say what to do next. It names no
-  number of seconds. The 5, 15 and 60 second marks are First Tap's own.
+  to win attention early, show the product from the start, keep the message simple and say what to do next. It names
+  no number of seconds. The 5, 15 and 60 second marks are First Tap's own.
 
 ## The measures
+
+### Who is counted
+
+- **Everyone who sees the page** is one total, with no cookie and no id. Everything after that is counted only for
+  those who allow measuring. The difference is *not measured*, and it's a known number.
+- **New** means this browser holds nothing of the site's from before. When that can't be told, the visit is unknown. A
+  reload within 30 minutes is the same visit.
+- **Times** run from when the page was asked for, so a slow start counts, and so do people who leave before anything
+  shows.
 
 ### Stages
 
 | Stage | Reached when | Not enough |
 | --- | --- | --- |
 | Arrived | the landing page is on the visitor's screen | a request, a preload, a tab never looked at |
-| Usable | Play is drawn, on the screen, uncovered, and the page answers | the page's load event |
+| Usable | Play is drawn, on the screen, uncovered, and the page answers. Kept with whether it took a scroll | the page's load event |
 | First action | the first tap, click, key press or scroll, kept as Play, another control, an empty spot, a scroll or none | |
 | Play chosen | Play is pressed | |
-| Loaded | the game says its loading is over, or its first screen answers | the frame's load event |
-| First input | the player's first real input inside the game | an input made by the page itself |
+| Loaded | the game says its loading is over | the game's page loading, which is kept under its own name |
+| First input | the player's first real input inside the game. It can be on a loading screen or a menu | an input made by the page itself |
 | Control | the game says the player can act | a start signal sent during a demo |
 | Active play | the player's first input once they have control; the clock starts | a tap in a menu |
 | 5, 15 and 60 seconds | the clock passes each mark | |
 
-A visitor *found Play* if Play was their first action within five seconds of arriving. A visit with no tap is a result
-too, and is counted as one.
+Each stage stands on its own. Some games give control before any input, so a later stage doesn't prove an earlier one.
+Only active play does, for the first input and control.
+
+A visitor *found Play* if they pressed it within five seconds of arriving, whatever they did first. A visit with no
+tap is a result too, and is counted as one. Whether people saw what the game offers is a question for volunteers.
 
 ### The clock
 
-- It runs while the game is on the screen, the player has control and the player is acting.
-- It stops for loading, menus, introductions, countdowns, pauses and a hidden tab.
-- A gap between inputs adds at most 10 seconds. Holding a key, button or finger down is acting the whole time. So one tap
-  and a forgotten tab can never reach 15 seconds. A slow, thinking game can set a longer gap, and its report says so.
-- Marks are counted as they are passed, never worked out at the end, so a closed tab loses nothing.
-- A game made to end sooner than a mark reports how many finished it and how many chose to play again. It is never
-  stretched to reach a mark.
+- One clock runs for the whole visit, across every game in it. Each game's own marks are kept beside it.
+- It starts at the player's first input once they have control. A finger or key already down counts from the moment
+  control comes.
+- It stops for loading, menus, introductions, countdowns, pauses and whenever the page is out of view.
+- The time between two inputs counts once the second one comes, and at most 10 seconds of it. Nothing counts after the
+  last input. So one tap and a forgotten phone is no time at all.
+- Acting is a tap, a click, a key, a button, a stick pushed past its rest, or a mouse moved while the game holds the
+  pointer. Holding any of them down is acting until it's let go or the page loses it.
+- A mark is counted as it is passed, so a closed tab loses nothing.
+- A game made to end sooner than a mark isn't judged by that mark. It is judged by how many finished it and how many
+  chose to play again. It is never stretched to reach one.
+
+The 10 seconds are First Tap's own rule, not the brief's. The report says how many players it held back from each
+mark, so a bad rule shows.
 
 ### Unknown
 
-Every stage of every visit is *reached*, *not reached* or *unknown*. It is unknown when the game sends no signal for it,
-when the end of the visit never arrived, when the visitor didn't allow measuring, or when the landing page and the game
-couldn't be joined. A later stage reached means the earlier ones were.
+Every stage is *reached*, *not reached* or *unknown*. It is unknown when the game sends no signal for it or when the
+landing page and the game couldn't be joined. A mark that never came is *not reached*.
 
 ### Numbers
 
-- A share comes with its 95% interval, the number of visits behind it and the number unknown.
-- Beside it stands the lowest and highest it could be if every unknown went one way. When more than one visit in five is
-  unknown, the report says the share isn't reliable yet.
-- The report gives the share of visitors who reach each stage, and the share of *players* (those who started active play)
-  who reach 5, 15 and 60 seconds.
-- Waits are given as the median and the time by which three quarters got there.
-- The main share is of new visitors. Return visits are counted apart, and a visit that could be either is unknown.
-- *Came back* means a new player started another play between 12 hours and 7 days after the first. Twelve hours, so that
-  an evening that runs past midnight isn't a return.
+- A share comes with its 95% interval (Wilson's), the number of visits behind it and the number unknown.
+- Beside it stands the lowest and highest it could be if every unknown went one way. When more than one visit in five
+  is unknown, the report says the share isn't reliable yet.
+- The report gives the share of visitors who reach each stage, and the share of *players* (those who started active
+  play) who reach 5, 15 and 60 seconds.
+- A wait is the median and the three-quarter time of those who got there, next to how many never did.
+- *Came back* means a new player started another play between 12 hours and 7 days after the first. Twelve hours, so
+  that an evening that runs past midnight isn't a return. It is counted apart from everything else.
+
+### The verdict
+
+One rule, fixed before a test starts:
+
+- Compare the share who reach 15 seconds in each version, **counted from the first point where the versions differ**.
+  A change to the landing page is counted from the page seen, one after Play from pressing Play. The main share is
+  shown too.
+- Read it once, after the first whole day on which both versions have their planned number.
+- *Keep it* when the 95% interval of the difference is all above zero and the 60-second share isn't clearly down.
+  *Drop it* when it is all below zero, or 60 seconds is clearly down. Otherwise *no clear difference*. Sooner, *too
+  early*.
+- An unknown counts as not reached, in both versions alike.
+- No verdict when the visitors split between the versions in a way chance would give less than once in a thousand
+  tries.
+- Coming back is shown when its week is over, but decides nothing: it needs several times more players than 15 seconds
+  does.
 
 ### Four kinds of evidence, never added together
 
@@ -119,18 +152,19 @@ Each is small, and leans on something that exists.
 
 | Part | What it does | Leans on | Where |
 | --- | --- | --- | --- |
-| Measures | stages, clock, unknowns, shares, test sizes: plain functions with no browser in them | | `src/` |
+| Measures | stages, clock, shares, the verdict, test sizes: plain functions with no browser in them | | `src/` |
 | Report | one page: where people stop, what isn't known, who comes back, what to try | | `src/report.js` |
 | 52in1's numbers | turns what 52in1 counts into First Tap's counts | its landing pages' split test, its timer from Play to control, its record of plays | `adapters/52in1/` |
-| Automated runs | opens the path cold, again and again, on phone and desktop settings | 52in1's load times, My Game Matrix's results | `src/lab.js` |
-| Predictions | asks one model, or several, where a new player would tap | the `claude` command, other models' if installed | `src/predict.js`, `src/question.md` |
-| Volunteer test | asks for consent, shows a screen, records a tap and two answers | | `volunteer/` |
-| Recorder | one script for someone else's landing page and game | portals' signals | `first-tap.js` |
+| Automated runs | opens the path cold, as a phone, and shows what fills each wait | a first script that works, 52in1's load times, My Game Matrix's results | `src/lab.js` |
+| Predictions | asks one model, or several, what a new player would do first | the `claude` command, other models' if installed | `src/predict.js`, `src/question.md` |
+| Volunteer test | asks for consent, shows a screen, takes a tap, then asks three questions | the same pictures and the same question | `volunteer/` |
+| Script for other sites | the same measures for someone else's landing page and game | | `first-tap.js` |
 | Command | `node bin/first-tap.mjs report · size · compare · lab · predict · test · add` | | `bin/` |
 
-One small file describes a site: its landing page, which control is Play, how its game says play has started, and the task
-put to models and volunteers. Visits are kept one per line and turned into counts. Every report and comparison reads
-counts, so a site that keeps only daily totals, as 52in1 does, works the same way. An app can write the same lines itself.
+One small file describes a site: its landing page, which control is Play, how its game says play has started, and the
+task put to models and volunteers. Visits are kept one per line and turned into counts. Every report and comparison
+reads counts, so a site that keeps only daily totals, as 52in1 does, works the same way. An app can write the same
+lines itself.
 
 ## The steps
 
@@ -138,19 +172,21 @@ counts, so a site that keeps only daily totals, as 52in1 does, works the same wa
 
 ### 1. The measures and the report
 
-**Build** the stages, clock, unknowns, counts and statistics, the report, and the `report`, `size` and `compare`
-commands. Put the clock's rules in `test/vectors/clock.json`: timelines of events with the seconds and marks they should
-give. 52in1's own code will have to pass the same file. Make up a small set of visits to show the report, and label it as
-made up.
+**Build** the stages, the clock, the counts, the verdict and the report, and the `report`, `size` and `compare`
+commands. Put the clock's rules in `test/vectors/clock.json`: timelines of events with the seconds and marks they
+should give. 52in1's own code will have to pass the same file. Make up a small set of visits to show the report, and
+label it as made up.
 
 **Done when**
 - the report on the made-up visits shows the main share, every stage with reached, not reached and unknown, the marks
   after play starts, the waits, and automated runs apart from players;
-- the timelines cover loading, a menu, an introduction, a countdown, a pause, a hidden tab, a long gap, a held key,
-  resuming, a game with no signal and a game that ends before 15 seconds;
+- the timelines cover loading, a menu, an introduction, a countdown with a finger already down, a pause, a page out of
+  view, a gap of 8 and of 30 seconds, one tap and nothing more, a held key, a touch the page loses, resuming, two
+  games in one visit, a game with no signal and a game that ends before 15 seconds;
+- `compare` gives every verdict above on made-up counts, an uneven split and a fall at 60 seconds among them;
 - adding two kinds of evidence together fails with a plain message;
-- `size` agrees with this table (visits for each version; a 1 in 20 chance of a false result, 4 in 5 of finding a real
-  one):
+- `size` agrees with this table. Better means a share of itself: 15% becomes 16.5%, 18% and 19.5%. These are visits
+  for each version, for a 1 in 20 chance of a false result and 4 in 5 of finding a real one:
 
 | Share now | 10% better | 20% better | 30% better |
 | --- | --- | --- | --- |
@@ -164,208 +200,233 @@ made up.
 
 ### 2. 52in1's baseline
 
-**Build** the adapter. It reads 52in1's counts through 52in1's own scripts, changes nothing there, and writes to
-`private/52in1/`. Bring in the automated results from 52in1 and My Game Matrix as automated runs.
+**Build** the adapter. It reads 52in1's counts for closed days, changes nothing there, and writes to `private/52in1/`.
+Its landing pages' counts and its launches are two separate lists, with different people in them, so show them side by
+side and never as one path. Add who comes back (`private/52in1/returns.sql`), and 52in1's and My Game Matrix's
+automated results for the same games where there are any.
 
-Add who comes back, from the plays 52in1 already records. `private/52in1/returns.sql` is the query. A play's length can
-arrive days late, so use only lengths that were known before the return.
+Put the ad, the landing page and the game's first screen side by side, and say whether each keeps the promise of the one
+before. The ads are in `../my-ai-marketing`.
 
-**Done when** one command makes the private report for each landing page and the game it opens, its counts equal what
-`scripts/landing.mjs` and `scripts/launch-times.mjs` print for the same days, the share who come back is there with its
-interval, and the stages 52in1 can't see yet say unknown.
+**Done when** one command makes the private report, the same rows given to 52in1's own report functions give the same
+counts, and the stages 52in1 can't see yet say unknown.
 
-**Show it:** the two sets of counts side by side in chat.
+**Show it:** the report's numbers and the three pictures, in chat.
 
 ### 3. 52in1 counts the rest
 
-**Build**, in `../52in1` and by its CLAUDE.md, for its ads' landing pages and the games they open:
-- arrivals as pages seen, the time until Play is usable, and the first action;
-- 5, 15 and 60 seconds of active play, each counted as it is passed, by game and by landing page version;
-- whether it is the browser's first visit, and who comes back, by landing page version;
-- the furthest mark reached, on the record 52in1 already keeps of each play. Totals alone can't show whether people who
-  get further come back;
-- a signal for a pause beside the start signal games already send, in the games the landing pages open.
+**Build**, in `../52in1` and by its CLAUDE.md, for the landing page most visitors arrive on and the game it opens. The
+other landing pages can wait until their ads run again.
+- the page seen, by everyone, as one total;
+- the time until Play is usable, the first action, and Play pressed within five seconds;
+- every stage after Play, and 5, 15 and 60 seconds of active play as they are passed;
+- who comes back;
+- all of it **kept together by landing page, version, and first visit or not**. Separate totals can't say how many
+  *new* visitors reached 15 seconds. So the page, version and test travel with the visitor into the game;
+- the furthest mark, on the record 52in1 already keeps of each play. Totals alone can't show whether people who get
+  further come back;
+- a pause and resume signal in that game, beside the start signal it already sends.
 
-It follows 52in1's own rules for measuring: only where the visitor allows it, daily totals with no ids, kept 90 days. The
-mark on a play's record is the one thing that isn't a total. Its clock passes `test/vectors/clock.json`. Its privacy page
-gets the sentences in [Privacy and consent](#privacy-and-consent) in the same release, which needs the owner's yes.
+The present timer stops listening once play starts, so the clock needs a listener of its own. Leave that timer, and the
+play time 52in1 already records, as they are.
 
-**Done when** it is live, counts from real visits come in, the private report shows the whole path for the busiest landing
-page, the game opens no slower than before, and 52in1's tests pass. Without the owner's yes, it is built, tested and ready
-to push: hand it over.
+It follows 52in1's rules for measuring: only where the visitor allows it, asked again when something is sent late,
+daily totals with no ids, deleted after 90 days. The mark on a play's record is the one thing that isn't a total. Its
+clock passes `test/vectors/clock.json`. Its privacy page gets the sentences in [Privacy and
+consent](#privacy-and-consent) in the same release, which needs the owner's yes. Without it, release the work switched
+off, as 52in1 does with anything waiting for a decision, and hand the step over.
 
-**Show it:** the live counts after the release, and a visit checked by hand in a sandboxed browser.
+**Done when** it is live, counts from real visits come in, the private report shows the whole path, the game opens as
+fast as before (`scripts/load-times.mjs` on it before and after, within its own spread), and 52in1's tests pass.
+
+**Show it:** the live counts after the release, and one visit followed in a sandboxed browser.
 
 ### 4. Automated runs
 
-**Build** `lab`: cold starts on a phone setting and a desktop setting, five of each, timing every stage and taking a
-picture at each. The site's file says what to press. Playwright is the one development dependency. Results name the
-machine, browser and settings. `private/52in1/2026-12-20/walk.mjs` is a first version that did one path by hand.
+**Build** `lab` from `private/52in1/2026-12-20/walk.mjs`, which already does one path. It opens the path cold, as a
+phone that says it is one, slowed to phone speed, a few times over. It times every stage, takes a picture at each and
+at five seconds after arriving, and fails when a stage isn't reached. Set the speed against something real phones
+report with no person in it, such as the time to the game's page loading. Desktop can wait: most visitors are on
+phones.
 
-**Done when** a local copy of 52in1's busiest path and a small made-up game give repeatable times with their spread
-shown, and the report puts them beside the players' waits without mixing them. It never opens 52in1.com or a game a
-creator uploaded.
+**Done when** it says what fills the wait between Play and control on 52in1's busiest path, repeat runs agree, and the
+report keeps it apart from players. It uses a local copy, never 52in1.com or a game a creator uploaded.
 
-**Show it:** the two tables, and the pictures looked at.
+**Show it:** the times with their spread, and the pictures looked at.
 
 ### 5. Predictions
 
-**Build** `predict`. It asks one model by default and several or all of those installed when the creator says so. Each
-gets the same picture, task and questions, from an empty folder that holds only the picture, so it can't find the intended
-action or another model's answer. `--paste` prints the question for any chat and takes the reply back. The questions:
-where would a new player tap first and how likely is it, where else, how likely is no tap in five seconds, what might stop
-or delay them, how certain are you and what are you least sure of.
+**Build** `predict`. It asks one model by default, and several or all of those installed when the creator says so.
+Each gets the same picture, the same task and how long the screen has looked like that, since a still can't show a
+wait. `--paste` prints the question for any chat and takes the reply back.
 
-Taps come back in the picture's pixels. Send it at a size the model won't shrink (for Claude 4.7 and later, at most 2,576
-pixels on the long side and 4,784 blocks of 28 x 28). The command that worked on 2026-12-20, for about four cents at list
-price:
+Ask what a new player does **in the first five seconds**: tap one of these places, wait, or nothing, with the chances
+of all three adding up to 100. Then what might stop or delay them, how certain the answer is, and what it's least sure
+of.
+
+Taps come back in the picture's pixels. Send it at a size the model won't shrink (for Claude 4.7 and later, at most
+2,576 pixels on the long side and 4,784 blocks of 28 x 28). The command that worked on 2026-12-20:
 
 ```sh
-claude -p "$QUESTION" --model claude-opus-5-5 --safe-mode --strict-mcp-config --tools Read --allowedTools Read \
-  --system-prompt "$ROLE" --no-session-persistence --json-schema "$SCHEMA" --output-format json < /dev/null
+claude -p "$QUESTION" --model claude-opus-5-5 --restricted --safe-mode --strict-mcp-config --tools Read \
+  --allowedTools Read --system-prompt "$ROLE" --no-session-persistence --json-schema "$SCHEMA" \
+  --output-format json < /dev/null
 ```
 
-Keep `--strict-mcp-config`: without it, every connected tool's description was sent along, at about fifty times the
-cost. Codex takes the same question with `-i picture.png --output-schema schema.json`.
+`--restricted` is what keeps the model in its folder. `--strict-mcp-config` keeps out every connected tool's
+description, which cost about fifty times as much. Codex takes the same question with `-i picture.png --output-schema
+schema.json`, but its read-only mode still reads files outside the folder. `private/52in1/2026-12-20/question.txt` is
+the question both answered well.
 
-**Done when** the screens on 52in1's busiest path have predictions, a test proves the intended action is in nothing a
-model receives, a task that uses the button's words gets a warning, an answer that can't be read is asked for once more
-and then marked unknown, and the report scores each model against the plain guess *the biggest button*.
+**Done when** the screens on 52in1's busiest path have predictions, a planted answer outside the folder can't be read
+by any model used, a task that uses the button's words gets a warning, and an answer that can't be read or doesn't add
+up is asked for once more and then marked unknown.
 
-**Show it:** the report's predictions beside the pictures.
+**Show it:** the predictions beside the pictures.
 
-### 6. One change, tested on new visitors
+### 6. The volunteer test
 
-**Choose** the stage that loses the most people and that one change could fix, from steps 2 to 5. Write down the
-evidence, what would prove the idea wrong and what could get worse, in `private/52in1/`.
+**Build** `test`: a page that says what is kept and asks for consent, then shows one screen at a time, as the models
+saw it. **The tap comes first**: five seconds to tap, or say they'd wait, or do nothing. Then the screen goes and the
+questions come: what was it, what did you expect to happen, and what nearly stopped you? Asking sooner would change
+the tap. A volunteer sees a screen once, in one version. It is screens only: playing the live game would be measured
+by 52in1 as well.
 
-**Build** it in `../52in1` as a test of its own: versions dealt at random, at the same time, apart from any test the
-landing page already runs. Count from the first point where the two versions differ, and report the main share as well.
-Fix the number of visits with `size` before it starts. A change inside a game needs the owner's word. Without it, take
-the best lead on 52in1's side.
+Run it on the creator's own device, or share it as a plain page. The volunteer sees their answers as a code and sends it
+themselves, so there is no server. `add` brings a code in.
 
-**Read** it with `compare`, once, at that number. It says *keep it*, *drop it*, *no clear difference* or *too early*. It
-also checks 5 and 60 seconds and, a week later, who came back. It refuses to judge when the versions got clearly uneven
-numbers of visitors or differ in how much is unknown.
+Five to eight people on phones, who haven't seen the game, are enough to find problems. Forty put a number on it, give
+or take 15 points.
 
-**Done when** both versions are live and checked by hand on a phone-sized screen, counts arrive for each, and
+**Done when** a scripted volunteer finishes it at phone size in three browsers, nothing is kept before they agree or
+after they stop, the report shows volunteers' taps beside the predictions and how often each model was right, and a
+page for 52in1's busiest path is ready to share with a short invitation. Who to invite is the owner's to decide.
+
+**Show it:** the page looked at on a phone-sized screen, and its link if the owner has said yes to publishing it.
+
+### 7. One change, tested on new visitors
+
+**Choose** the stage that loses the most people and that one change could fix, from the steps before, with volunteers'
+answers if there are any. Don't wait for them. Write down the evidence, what would prove the idea wrong and what could
+get worse, in `private/52in1/`. If the best lead needs the owner's word, ask and hand the step over. Don't test a
+weaker one because it is allowed.
+
+**Build** it in `../52in1` as a test of its own: versions dealt at random, at the same time, at the point where they
+start to differ, so the landing page's own test carries on. Fix the number of visits with `size` before it starts. It
+goes live once step 3's counts are coming in. `compare` decides it, not 52in1's landing page report.
+
+**Done when** both versions are live and checked on a phone-sized screen, counts arrive for each, and
 [Waiting](#waiting) has the date it should be ready and the command that reads it.
 
 **Show it:** the first counts for both versions.
-
-### 7. The volunteer test
-
-**Build** `test`: a page that says what is kept, asks for consent, then shows one screen at a time. What is this? What
-would you do first? It takes the tap, asks what they expected to happen, and lets them play for a minute where there is a
-game to play. A volunteer sees a screen once, in one version. Run it on the creator's own device, or share it as a plain
-page: the volunteer sees their answers as a code and sends it themselves, so there is no server and nothing leaves
-without them. `add` brings a code in.
-
-Five to eight people are enough to find problems. Forty put a number on it, give or take 15 points.
-
-**Done when** a scripted volunteer finishes it at phone size in three browsers, nothing is kept before they agree or after
-they stop, the report shows their taps beside the predictions, and a page for 52in1's busiest path is ready to share with
-a short invitation. Who to invite is the owner's to decide.
-
-**Show it:** the page looked at on a phone-sized screen, and its link if the owner has said yes to publishing it.
 
 ### 8. For other creators
 
 Keep this step small. 52in1 doesn't wait for it.
 
-**Build** `first-tap.js`, the same measures for a site that has none. The creator marks Play and the script does the rest,
-whether the game is on the same page, the next page in the tab or in a frame from another address. It takes signals from
-`firstTap.control()` and `firstTap.pause()`, from CrazyGames' and Poki's calls, and from 52in1's. It listens for input
-itself, because the browser's own first-input report is too new to rely on. It sends one small summary to the address the
-creator gives, as the page goes out of view. With no address it sends nothing. It can wait for the visitor's consent
-before doing anything.
+**Build** `first-tap.js`, the same measures for a site that has none. The same script goes in the landing page and in
+the game. The creator marks Play, and the game calls `firstTap.control()`, `firstTap.pause()` and, if it ends,
+`firstTap.end()`. It sends what's new each time the page goes out of view, to the address the creator gives. With no
+address it sends nothing. It can wait for the visitor's consent before doing anything.
 
-**Write** `docs/start.md`: from nothing to a first report in about fifteen minutes, with the signals, consent, how to read
-the report, and what *active use* means for a website or an app.
+**Write** `docs/start.md`: from nothing to a first report in about fifteen minutes, with the signals, consent, how to
+read the report, and what *active use* means for a website or an app.
 
-**Done when**
-- a scripted visitor on a small example, in Chromium, Firefox and WebKit, gives exactly the expected visit for: playing,
-  no tap, an empty spot, leaving while it loads, stopping at the menu, a pause, a hidden tab and a game with no signal;
-- the script keeps no id, position, key or text, works with storage blocked, and is about 5 KB compressed;
-- a fresh agent, given only the README and the guide, measures a small game and a small site that isn't a game, neither of
-  which it has seen, without help. Fix what trips it and run it again.
+**Done when** a scripted visitor on one small example gives exactly the expected visit for playing, no tap, leaving
+while it loads, stopping at the menu, a pause and a page out of view; the script keeps no id, position, key or text;
+and a fresh agent, given only the README and the guide, gets a first report from a small game it hasn't seen.
 
-**Show it:** the browser tests, the requests a visit makes, and the fresh agent's two reports.
+**Show it:** the tests, the requests a visit makes, and the fresh agent's report.
 
-### Afterwards
+### 9. Read the results
 
-Read the test, keep or drop the change, then do step 6 again with the next lead. Score predictions against volunteers.
+This step needs time and people, so it is handed over at first and picked up when they're in.
 
-Once there are two weeks of marks, see whether people who reach 15 and 60 seconds come back more often than those who
-don't. They may simply be keener, so the stronger proof is a test that raises the 15-second share and the share who come
-back with it. If neither shows, the marks are the wrong target, and that is worth knowing early.
-
-If two tests in a row don't move the 15-second share, look at who arrives and what the ad promised before changing the
-page again.
+- **The test**, with `compare`, on its date. Keep or drop the change, then do step 7 again with the next lead.
+- **The volunteers**: score each model against them.
+- **Whether the marks matter.** After a few weeks, see whether people who reach 15 and 60 seconds come back more than
+  those who don't, and whether a change that raised the share brought more back. Too few to tell is an answer too. Say
+  so.
+- If two tests in a row don't move the 15-second share, look again at who arrives and what the ad promised.
 
 ## What to try
+
+Ideas to test, not findings.
 
 | People stop | Look for | Try |
 | --- | --- | --- |
 | before the page is usable | a slow first screen, Play below the edge of a small phone | words and Play first, film and pictures after |
 | before pressing Play | no idea what the game is, something else that looks like the button, a promise the ad made and the page doesn't keep | say what it is in one line, show real play, one main action, the ad's own words and picture |
-| while it loads | a long wait, no sign of progress | start loading before Play is pressed, the first scene first, show real progress |
+| while it loads | a long wait, no sign of progress | prepare only what the first minute needs, start once the page is usable, show real progress, a build that is ready sooner |
 | before they have control | menus, settings, an introduction, a countdown, a start button that looks unready | start a first visit in play with good defaults, make start the main thing as soon as it works |
-| before 5 seconds | an unclear first move, no response | one clear objective, the control shown where it is used, an answer to the first input at once |
-| **before 15 seconds** | instructions that interrupt, failing at once | **the main action early, instructions later** |
+| before 5 seconds | an unclear first move, no response, not what the page showed | one clear objective, the control shown in words where it is used (many play without sound), an answer to the first input at once |
+| **before 15 seconds** | instructions that interrupt, failing at once | **the main action early, instructions later**, a first try that can't be failed |
 | before 60 seconds | no reason to go on | progress, a new challenge, a quick replay |
+| after one game | nothing leads on | one tap to another game like it, the score they just got, what's new when they return |
 
 ## Privacy and consent
 
 | Part | Keeps | Never keeps | For |
 | --- | --- | --- | --- |
-| Recorder | stages reached, times to a tenth of a second, the kind of first action, screen width group, page version, first visit or not where allowed | ids, addresses, positions, keys, text | as the creator decides; 52in1's daily totals, 90 days |
+| 52in1's totals, and the script for other sites | stages reached, times to a tenth of a second, the kind of first action, screen width group, page and version, first visit or not | ids, addresses, positions, keys, text | 90 days on 52in1; elsewhere as the creator decides |
+| 52in1's record of a play | one more thing: the furthest mark reached, where measuring is allowed | | as long as that record, which belongs to the player's browser or account |
 | Volunteer test | taps on the test's own screens, times, answers, whether they knew the game | names, addresses, device details | until its report is made, 90 days at most |
 | Predictions | the picture, the question, the answer, the model and the date | | with the site's results |
 
 - Only material the creator may share goes to a model or a volunteer.
-- Volunteers are 18 or older and agree first. Closing the page ends it. Their words are for the creator, and are published
-  only if they say so.
+- Volunteers are 18 or older and agree first. Their words are published only if they say so.
 - Creators' numbers and volunteers' answers never enter this repository. It is public.
 
-**What a volunteer reads first:** *You're helping to test a game's first minute. We'll show you a few screens and ask
-what you would do. We keep where you tap on them, how long you take and what you write. We don't ask your name, and we
-keep nothing about you or your device. Close the page to stop at any time. Nothing is sent unless you send it. You need
-to be 18 or older.*
+**What a volunteer reads first:** *You're helping to test a game's first minute. You'll see a few screens, one at a
+time, and tap where you would. Then we ask what you thought it was. We keep your taps, how long you took, your
+answers, and whether you knew the game, for 90 days at most. We don't ask your name and we don't keep anything about
+your phone. Close the page to stop. Nothing leaves your phone until you send it yourself, and we'll see whatever
+account you send it from. We won't publish your words unless you say we can. You need to be 18 or older.*
 
 **For 52in1's privacy page**, after the sentences on timing a launch, once the owner says yes: *On the pages our ads
-open, we also time how soon the page is ready and count whether your first action is Play, something else or nothing. In
-supported games we count whether you play for 5, 15 and 60 seconds, leaving out menus, pauses and time in another tab,
-whether this is your first visit, and whether you come back within a week. These are daily totals of the same kind. We
-also note how far you got on the record of that play, to see whether players who get further come back.*
+open, we count how many people see the page, with no cookie and nothing about you. When measuring is allowed, we also
+time how soon the page is ready and count your first action, whether this is your first visit, whether you play for 5,
+15 and 60 seconds in supported games, leaving out menus, pauses and time when the page is out of view, and whether you
+come back on another day that week. These are daily totals by page and game, kept for 90 days like the ones above. One
+thing is not a total: the record we keep of each play also notes which of those times you reached, so we can see
+whether players who get further come back. It stays as long as that record does.*
 
 ## Decisions
 
 Made, and why:
 
-1. **52in1 first, in small parts.** The owner, 2026-12-20: it is mostly for keeping 52in1's players, and leans on little
-   parts. So the script for other people's sites comes last, and nothing is rebuilt that 52in1 already has.
-2. **Plain JavaScript, no build step, nothing to install to use it.** Playwright is for development only. It is how the
-   owner's other tools work, and a creator can read all of it.
-3. **Arrivals are pages seen.** Requests include ad platforms' own systems.
-4. **A gap adds at most 10 seconds.** Without a limit, a forgotten tab counts as play.
+1. **52in1 first, in small parts.** The owner, 2026-12-20: it is mostly for keeping 52in1's players, and leans on
+   little parts. So the script for other people's sites comes last, and nothing is rebuilt that 52in1 already has.
+2. **Plain JavaScript, no build step, nothing to install to use it.** Playwright is for development only. It is how
+   the owner's other tools work, and a creator can read all of it.
+3. **Arrivals are pages seen, counted for everyone.** Requests include ad platforms' own systems, and without a count
+   of everyone nobody knows how many didn't allow measuring.
+4. **Time counts when the next input proves someone is still there.** Otherwise a forgotten phone counts as play.
 5. **Unknown is shown as a range.** Leaving it out would flatter every number.
-6. **A test's size is fixed before it starts, and its versions run at the same time.** Looking every day and stopping at
-   a good one finds differences that aren't there. Before-and-after comparisons measure the ads.
-7. **Portals' signals work as they are.** Inventing another would ask creators for work they have already done.
-8. **One model by default, in an empty folder, answering in pixels.** The brief asks for one to be enough. A model that
-   can open other files can find the answer.
-9. **Volunteers send their own answers.** No server to run and nothing taken without them. If fewer than half of those
-   who finish send their code, add a small server.
+6. **A test's size and its rule are fixed before it starts, and its versions run at the same time.** Looking every day
+   and stopping at a good one finds differences that aren't there. Before-and-after comparisons measure the ads.
+7. **One model by default, in a folder it can't leave, answering in pixels.** The brief asks for one to be enough. A
+   model that can open other files can find the answer.
+8. **Volunteers before the change, as the brief has it, but the change doesn't wait for them.** Inviting people is the
+   owner's, and could take weeks.
+9. **Volunteers send their own answers.** No server to run and nothing taken without them.
 10. **52in1 keeps its own code** for measuring and shares the definitions and the test timelines, not the script.
+11. **Game portals' own signals wait until a creator asks.** CrazyGames' `gameplayStart` and `gameplayStop` mean
+    nearly the same as control and pause, so adding them later is small.
+
+Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
+checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
+seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
+(that is playing on), judging a change after Play by everyone who saw the page (the versions are the same until Play,
+so it only hides the difference), and dropping the automated runs (they are what shows what fills a wait).
 
 The owner's to make. Work goes on at the default until then:
 
 | Question | Until then |
 | --- | --- |
-| The privacy sentences above, and counting the rest on 52in1 (step 3) | built, not released |
-| May the first test change the game as well as 52in1's pages (step 6) | 52in1's pages only |
-| Publishing the volunteer page from this repository (step 7) | runs locally |
+| The privacy sentences above, and counting the rest on 52in1 (step 3) | released switched off |
+| May the first test change the game, or which build Play opens, as well as 52in1's pages (step 7) | the step is handed over |
+| Publishing the volunteer page from this repository (step 6) | runs locally |
 | Who to invite, and where | nobody is invited |
 | Releasing it as a package others install | not released |
 
@@ -374,12 +435,15 @@ The owner's to make. Work goes on at the default until then:
 - **Visitors who aren't people.** Count pages seen, and keep the server's count beside it. Some automated visitors run
   scripts too, so show visits with no input at all on their own.
 - **Lengths that arrive late.** When a tab closes, a play's length may only arrive on the next visit. People who never
-  return then look as if they left at once, and any link between playing and returning looks stronger than it is. Count
-  marks as they are passed.
+  return then look as if they left at once, and any link between playing and returning looks stronger than it is.
+  Count marks as they are passed, and leave out players only heard of because they came back.
+- **People who come back in another browser.** An ad opens inside Facebook's or Instagram's own browser. The same
+  person in Chrome or Safari later looks new, so the share who come back is a floor.
 - **Games that send no signal.** Their active play is unknown, never zero.
-- **People who don't allow measuring.** They are unknown too. Say how many.
+- **An automated run that isn't what it seems.** Check what the game does differently for a phone before believing its
+  time.
 - **A test that reads well on day two.** Wait for its number.
-- **A model that sounds certain.** Score it against people and against the biggest button.
+- **A model that sounds certain.** Score it against people.
 - **A faster start that people don't enjoy.** That is what the check at 60 seconds is for.
 - **A reason nobody gave.** A missed tap or an early exit says where someone stopped, not why. Ask volunteers.
 
@@ -395,9 +459,10 @@ The owner's to make. Work goes on at the default until then:
 | 3 | 52in1 counts the rest | 1 | todo | |
 | 4 | Automated runs | 1 | todo | |
 | 5 | Predictions | 4 | todo | |
-| 6 | One change, tested on new visitors | 2, 3, 4, 5 | todo | |
-| 7 | The volunteer test | 5 | todo | |
+| 6 | The volunteer test | 5 | todo | |
+| 7 | One change, tested on new visitors | 2, 3, 4, 5 | todo | |
 | 8 | For other creators | 1 | todo | |
+| 9 | Read the results | 6, 7 | todo | |
 
 ## Waiting
 
@@ -407,22 +472,21 @@ Nothing yet. Each line here says what is needed, from whom, and the command or a
 
 Read on 2026-12-20 unless noted.
 
-- [Meta, video advertising](https://business.secure.facebook.com/business/resources/video-advertising): the first three
-  to five seconds, a clear call to action that matches its button, captions for people watching without sound.
+- [Meta, video advertising](https://business.secure.facebook.com/business/resources/video-advertising): the first
+  three to five seconds, a clear call to action that matches its button, captions for people watching without sound.
 - [Google, the ABCDs of effective video ads](https://support.google.com/google-ads/answer/14783551): attention,
   branding, connection, direction.
 - [What Would GPT Click](https://arxiv.org/abs/2605.18302) (May 2026): model and human first clicks compared in 12
   studies. It tested only OpenAI's models, mostly on desktop sites.
-- [CrazyGames' game events](https://docs.crazygames.com/sdk/game/) and [its loading
-  tips](https://docs.crazygames.com/resources/getting-to-the-first-frame/): when to send each signal, and to count
-  loading up to the first moment of real play.
-- [Poki, easy access and onboarding](https://developers.poki.com/guide/easy-access): first-time players skip the title
-  and level screens, tutorials show rather than tell, the rest loads during play. Its page on signals didn't load that
-  day. Check the names before relying on them in step 8.
-- [Nielsen Norman Group, how many participants](https://www.nngroup.com/articles/summary-quant-sample-sizes/) (2021): 40
-  for a success rate within 15 points, at 95% confidence.
+- [Poki, easy access and onboarding](https://developers.poki.com/guide/easy-access) and [CrazyGames' loading
+  tips](https://docs.crazygames.com/resources/getting-to-the-first-frame/): first-time players skip the title and
+  level screens, tutorials show rather than tell, the rest loads during play.
+- [CrazyGames' game events](https://docs.crazygames.com/sdk/game/): when a game portal's start and stop signals are
+  sent.
+- [Nielsen Norman Group, how many participants](https://www.nngroup.com/articles/summary-quant-sample-sizes/) (2021):
+  40 for a success rate within 15 points, at 95% confidence.
 - [Claude, coordinates in pictures](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates.md): ask
   for pixels, and the sizes above which a picture is shrunk.
 - [web.dev, lab and field data](https://web.dev/articles/lab-and-field-data-differences) and [MDN,
-  sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon): why automated runs and real visits
-  differ, and sending as the page goes out of view.
+  sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon): why automated runs and real
+  visits differ, and sending as the page goes out of view.
