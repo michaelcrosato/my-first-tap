@@ -6,7 +6,7 @@ turned down and why.
 
 | Review | Model | What it looked at | Version | Findings: high · medium · low |
 | --- | --- | --- | --- | --- |
-| Full review | Gemini 4 Carbon High | everything; it read the code and could not run it | | still running |
+| [Full review](gemini-full.md) | Gemini 4 Carbon High | everything; it ran the code | `f8802f7` | 7 · 8 · 5 |
 | Full review | GPT-6.3 Astra Ultra | everything; it ran the code | | still running |
 | Full review | Claude Opus 5.5, max effort | everything; it ran the code | | still running |
 | Audit | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | | still running |
@@ -34,6 +34,7 @@ First Tap moved on while they worked, so check each finding on `main` before act
 - `265a3d4` Apply the dashboard feedback audit and keep practice results and build credits current
 - `7e55b44` Add MetaMuse's and Grok's UI reviews for box-2 to check
 - `00f2986` Protect private team notes across tabs and review changed wording before import
+- `32a4d1e` Add MetaMuse's second UI review, of the build gallery and two-person test
 
 ## Pictures
 
