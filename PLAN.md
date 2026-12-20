@@ -498,7 +498,7 @@ seconds after an input (racing and puzzles have longer gaps), counting a second 
 (that is playing on), judging a change after Play by everyone who saw the page (the versions are the same until Play,
 so it only hides the difference), and dropping the automated runs (they are what shows what fills a wait).
 
-The owner's to make. Work goes on at the default until then:
+Remaining decisions for the owner. Work continues with the choices below.
 
 | Question | Until then |
 | --- | --- |
@@ -539,11 +539,16 @@ The owner's to make. Work goes on at the default until then:
 | 5 | The promise, from ad to first play | 4 | done | [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
-| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | 52in1 `a01ed451` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Enrollment check pending. |
+| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | done | 52in1 `a01ed451` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Both groups received real assignments. The first private snapshot is in `private/52in1/first-counts/`. |
 | 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, with save feedback |
 | 10 | Read the results | 7, 8 | handed over | [Return check](docs/follow-up.md), protected comparison and private volunteer scores. Needs people and time. |
 
 ## Waiting
+
+All first-visit, play and enrollment counts stay in the owner's ignored folder. The public dashboard
+uses sample visits. The commands below are for the owner, from the First Tap folder. The live commands
+need the sibling 52in1 checkout and its normal read access. See [the team guide](docs/team.md)
+for the checks that work with this repository alone.
 
 - **First race.** Run `node adapters/52in1/live.mjs` for arrival, delivery and enrollment counts only. First
   estimated read on 2027-01-02 UTC. Use `node adapters/52in1/live.mjs --read private/52in1/test.json`.
