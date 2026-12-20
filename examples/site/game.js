@@ -9,16 +9,21 @@ if (demo) {
   try { embedded = parent !== window && location.origin !== 'null' && parent.location.origin === location.origin; }
   catch { /* An unrelated page cannot receive a practice visit. */ }
   get('yes').classList.remove('quiet');
-  get('choice').querySelector('p').textContent = embedded
-    ? 'Show your first action, stages and times in this page’s report? Nothing leaves your browser.'
-    : 'Count this practice visit? Its stages and times stay in this tab until you clear or reload it.';
+  get('yes').textContent = 'Play with a report';
+  get('no').textContent = 'Play without tracking';
+  get('choice').querySelector('p').textContent = 'With a report, your moves and time are measured only in this tab. Nothing is sent.';
+  message('Can you light all nine tiles? Choose how to play.');
+  grid.hidden = true;
 }
-let allowed = false, lights = [], progress, loading;
+let allowed = false, lights = [], progress, loading, waitingForMove = false;
 
 function publish(visit, notice) {
   if (!allowed || !embedded) return;
   parent.postMessage({ type:'first-tap:demo', visit }, location.origin);
-  if (notice) get('status').textContent = notice;
+  if (notice) {
+    get('status').textContent = notice;
+    waitingForMove = false;
+  }
 }
 const neighbours = (i, j) => Math.abs(i % 3 - j % 3) + Math.abs(Math.floor(i / 3) - Math.floor(j / 3)) <= 1;
 function flip(i) {
@@ -35,10 +40,14 @@ for (let i = 0; i < 9; i++) {
   const button = document.createElement('button');
   button.setAttribute('aria-label', 'Tile ' + (i + 1));
   button.onclick = () => {
+    if (waitingForMove) {
+      waitingForMove = false;
+      get('status').textContent = 'Keep tapping. Time updates with each move.';
+    }
     flip(i);
     if (lights.every(Boolean)) {
       firstTap.end();
-      publish(firstTap.visit(), 'Puzzle finished. Report updated.');
+      publish(firstTap.visit(), 'Puzzle solved.');
       grid.inert = true;
       message('All nine are shining. Nice work!');
       get('pause').hidden = true;
@@ -52,18 +61,24 @@ puzzle();
 
 function choose(count) {
   allowed = count;
+  waitingForMove = count && embedded;
   get('choice').hidden = true;
-  get('play').hidden = false;
+  get('play').hidden = demo;
   get('export').hidden = !count;
   get('reset').hidden = !demo || count;
-  if (demo) get('play').focus({ preventScroll:true });
+  if (demo) {
+    grid.hidden = false;
+    if (embedded) parent.postMessage({type:'first-tap:choice', count}, location.origin);
+  }
   if (count) {
-    firstTap.start({ allowed:() => allowed, instrumented:true, ...(demo && { memoryOnly:true, newVisit:true }) });
+    firstTap.start({ allowed:() => allowed, instrumented:true, ...(demo && { memoryOnly:true, newVisit:true, directStart:true, game:"#grid button" }) });
     if (demo) {
+      firstTap.pageLoaded();
+      firstTap.loaded();
       get('meter').hidden = false;
       get('time').value = 0;
       get('elapsed').textContent = '0 / 15 s';
-      get('status').textContent = embedded ? 'Save now or play to update the report.' : 'Save a copy before you leave.';
+      get('status').textContent = embedded ? 'Your first move starts the clock.' : 'Save a copy before you leave.';
     }
     progress = setInterval(() => {
       const row = firstTap.visit();
@@ -73,12 +88,13 @@ function choose(count) {
         get('elapsed').textContent = seconds + ' / 15 s';
       }
       if (seconds >= 15) {
-        if (embedded) publish(row, '15 seconds of active play reached. Report updated.');
+        if (embedded) publish(row, '15 seconds reached.');
         else get('status').textContent = '15 seconds of active play reached. Save your visit below.';
         clearInterval(progress);
       }
     }, 250);
   }
+  if (demo) begin();
 }
 get('yes').onclick = () => choose(true);
 get('no').onclick = () => { if (!demo) firstTap.stop(); choose(false); };
@@ -94,7 +110,9 @@ get('reset').onclick = get('stop').onclick = () => {
     grid.inert = true;
     puzzle();
     get('choice').hidden = false;
-    message('Trial cleared. Start fresh when you’re ready.');
+    grid.hidden = true;
+    if (embedded) parent.postMessage({type:'first-tap:choice', count:null}, location.origin);
+    message('Ready for another puzzle? Choose how to play.');
     get('yes').focus({ preventScroll:true });
   }
 };
@@ -115,7 +133,7 @@ function begin() {
   get('pause').hidden = false;
   get('pause').textContent = 'Pause';
   grid.inert = false;
-  message('Light all nine tiles. Each tap flips a tile and its neighbours.');
+  message(demo ? 'Light all nine tiles. Tap to flip a tile and its neighbours, except diagonals.' : 'Light all nine tiles. Each tap flips a tile and its neighbours.');
   firstTap.control();
   if (demo) grid.firstElementChild.focus({ preventScroll:true });
 }
@@ -124,7 +142,7 @@ get('again').onclick = () => {
   puzzle();
   firstTap.replay();
   begin();
-  publish(firstTap.visit(), 'New puzzle, same visit. Report updated.');
+  publish(firstTap.visit(), 'Same visit.');
 };
 get('pause').onclick = () => {
   if (grid.inert) return begin();
@@ -136,7 +154,7 @@ get('pause').onclick = () => {
 get('save').onclick = () => {
   const row = firstTap.visit();
   if (!row) return;
-  if (embedded) return publish(row, 'Practice visit saved to the report.');
+  if (embedded) return publish(row, 'Visit saved.');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(row) + '\n'], {type:'application/x-ndjson'}));
   link.download = 'visit.jsonl';

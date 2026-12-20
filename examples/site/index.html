@@ -32,6 +32,11 @@
     #status{color:var(--gold);font-weight:650}
     [hidden]{display:none!important}
     @media(max-height:700px){main{padding-top:14px}#grid{width:min(100%,240px);margin:16px auto}h1{font-size:38px;margin-top:12px}#settings{margin-top:14px;padding-top:12px}}
+    [data-demo] main:has(#yes:disabled) #grid{display:none}
+    [data-demo] main:has(#choice:not([hidden])){padding-top:clamp(28px,13vh,96px)}
+    [data-demo] #no{display:block;margin:12px auto;min-height:44px}
+    [data-demo] #grid[inert]{opacity:.48}
+    [data-demo] #grid button:focus-visible{outline:3px solid white;outline-offset:2px}
     [data-demo] main{padding:18px 14px}
     [data-demo] h1{font-size:36px;margin:6px auto}
     [data-demo] #message{font-size:15px;min-height:3em;margin-bottom:8px}

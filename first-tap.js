@@ -34,9 +34,10 @@ function usable(el) {
 
 function observe({
   allowed = () => true, endpoint, play = '[data-play]', game = '[data-game]',
-  gamePage = false, instrumented = false, newVisit, memoryOnly = false,
+  gamePage = false, instrumented = false, newVisit, memoryOnly = false, directStart = false,
 }) {
   if (!allowed()) return;
+  if (directStart && !memoryOnly) throw Error('Direct starts are for memory-only practice.');
   if (memoryOnly && (endpoint || gamePage)) throw Error('A memory-only trial uses one page and no endpoint.');
   if (endpoint && new URL(endpoint, location.href).origin !== location.origin) throw Error('Use an endpoint on this site.');
   if (newVisit != null && typeof newVisit !== 'boolean') throw Error('Use true, false or null for newVisit.');
@@ -111,7 +112,7 @@ function observe({
     if (!live() || !playing) return;
     const next = new Set();
     try {
-      for (const pad of navigator.getGamepads?.() ?? []) {
+      for (const pad of directStart ? [] : navigator.getGamepads?.() ?? []) {
         if (!pad?.connected) continue;
         pad.buttons.forEach((b,i) => { if (b.pressed) next.add('b' + pad.index + '/' + i); });
         pad.axes.forEach((v,i) => { if (Math.abs(v) > .25) next.add('a' + pad.index + '/' + i); });
@@ -148,7 +149,12 @@ function observe({
         };
       }
       clock = createClock({ seconds:state.seconds, uncapped:state.uncapped, active:state.row.active != null });
-      playing = gamePage && !!state.playAt;
+      // The practice board opens directly. There was no landing-page Play button to measure.
+      if (directStart) {
+        state.playAt = time();
+        Object.assign(state.row, { usable:null, action:null, found:null, play:true });
+      }
+      playing = directStart || (gamePage && !!state.playAt);
       if (playing && document.readyState === 'complete') stage('pageLoaded');
       save();
     }
@@ -208,6 +214,7 @@ function observe({
   });
   on(window, 'keydown', e => {
     if (!e.isTrusted || e.repeat || e.isComposing || e.target.closest?.('[data-ignore]')) return;
+    if (directStart && (!e.target.closest?.(game) || !['Enter',' '].includes(e.key))) return;
     if (e.target.closest?.(play) && ['Enter',' '].includes(e.key)) action('play');
     else action('other');
     if (e.target.closest?.(game) || e.target === document.body) input('down', e.code);

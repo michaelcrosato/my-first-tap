@@ -86,8 +86,7 @@ async function check(engine){
     await page.locator('.gold').click();
     const game=page.frameLocator('.play-frame');
     await game.locator('#yes').click();
-    await game.locator('#play').click();
-    await game.locator('#begin').click();
+    assert.equal(await game.locator('#grid').isVisible(),true);
     await game.locator('#grid button').first().tap();
     await game.locator('#save').click();
     await page.locator('#practice a').click();
@@ -100,6 +99,15 @@ async function check(engine){
     await page.locator('#forget').click();
     await report.locator('h1').filter({hasText:'Orbit Run'}).waitFor();
     assert.equal(await page.locator('#visit').isDisabled(),true);
+    const example=await (await page.request.get(home+'example.jsonl')).body();
+    await page.locator('#file').setInputFiles({name:'sample.jsonl',mimeType:'application/json',buffer:example});
+    await report.locator('h1').filter({hasText:'Imported visits'}).waitFor();
+    await page.locator('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+    await page.locator('#file-error').getByText('Check the file.',{exact:false}).waitFor();
+    await page.goto(home+'#overview');
+    await page.locator('.gold').waitFor();
+    await page.goto(home+'#report');
+    await report.locator('h1').filter({hasText:'Imported visits'}).waitFor();
     for(const key of ['promise','predictions','volunteers','split-test','feedback','guide','overview']){
       await page.locator('#menu').click();
       await page.locator('#rail a[href="#'+key+'"]').last().click();

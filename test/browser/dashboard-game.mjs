@@ -61,16 +61,12 @@ async function exercise(engine, mount) {
       await page.waitForFunction(n => trials.length >= n, count);
       return page.evaluate(() => trials.at(-1));
     };
-    const startPuzzle = async () => {
-      await tap('#play');
-      await page.clock.runFor(400);
-      await tap('#begin');
-    };
     const stored = () => page.evaluate(() => [sessionStorage['first-tap:tab'],localStorage['first-tap:seen']]);
     const prior = await stored();
     await check('consent');
+    assert.equal(await game.locator('#grid').isVisible(),false);
     await tap('#no');
-    await startPuzzle();
+    assert.equal(await game.locator('#grid').evaluate(el=>el.inert),false);
     for (const i of [1,5,9]) await turn(i);
     await tap('#reset');
     assert.deepEqual(await page.evaluate(() => trials), []);
@@ -79,8 +75,12 @@ async function exercise(engine, mount) {
     await page.clock.runFor(200);
     await check('play');
     await tap('#save');
-    assert.equal((await snapshot(1)).play, false);
-    await startPuzzle();
+    const initial=await snapshot(1);
+    assert.equal(initial.play,true);
+    assert.equal(initial.active,false);
+    assert.equal(initial.input,false);
+    for (const key of ['action','usable','found']) assert.equal(initial[key],null);
+    assert.equal(await game.locator('#grid').evaluate(el=>el.inert),false);
     await check('game');
     for (const i of [1,5,9]) await turn(i);
     assert.equal((await snapshot(2)).completed, true);
@@ -109,7 +109,7 @@ async function exercise(engine, mount) {
     await tap('#save');
     const visit = await snapshot(7);
     assert.equal(visit.new, true);
-    assert.equal(visit.play, false);
+    assert.equal(visit.play, true);
     assert.equal(visit.replayed, undefined);
     assert.deepEqual(await stored(), prior);
     assert.deepEqual(failures, []);

@@ -2,23 +2,25 @@
 
 [Open the dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/). Use the menu at the top left on a phone. Everything below works without a login or the 52in1 repository. Keep this dashboard away from first-time volunteers until they finish the study.
 
+See [dashboard feedback and retest steps](dashboard-feedback.md) for the first-time experience.
+
 ## A five-minute run
 
 | Open | Try | Check |
 | --- | --- | --- |
-| [Night Lights](https://michaelcrosato.github.io/my-first-tap/dashboard/#night-lights) | Choose **Use local counts**, then **Play** and **Start puzzle**. Tap the same tile every second or two for 15 seconds. | The clock starts with a move. Pause, resume and try hiding the tab. Waiting in a menu or a hidden tab adds nothing. The clock waits for the next tap and counts at most ten seconds between taps. A held control counts until released. |
-| [Visit report](https://michaelcrosato.github.io/my-first-tap/dashboard/#report) | Switch between **My visit** and **Sample report**. Download your visit and open it with **Open file**. | Your visit stands alone. In the made-up sample, 2 of 9 known visitors reached 15 seconds, with 1 unknown. A file is read in the browser. |
-| [Promise check](https://michaelcrosato.github.io/my-first-tap/dashboard/#promise) | Follow the six pictures from ad to game. Change a verdict, write why and export JSON. | The ad shows a wet cockpit. The original first race is dry. Changing your review leaves the game unchanged. |
-| [Predictions](https://michaelcrosato.github.io/my-first-tap/dashboard/#predictions) | Change picture and model. Hide and restore tap markers. | Locations stay on the same parts of the picture when the screen changes size. Predictions are guesses, separate from people. |
-| [Volunteer test](https://michaelcrosato.github.io/my-first-tap/dashboard/#volunteers) | Open a practice test, consent only if eligible, stop and clear, then try a complete practice run. Wait on one screen and let another time out. | No code before agreeing. The picture disappears before questions. Paste the practice code in the dashboard to compare locally, then clear it. Team codes start with `PRACTICE1.` and leave out typed answers. The study importer rejects them. |
-| [Split test](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) | Set 15% and 20% relative improvement, then try the sample outcomes. | You need 2,402 visits per version in that example. Early and uneven splits give no decision. The examples have no connection to live counts. |
-| [Feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. The newest saved version wins. An old export can restore a deleted note. |
+| [Play the demo](https://michaelcrosato.github.io/my-first-tap/dashboard/#night-lights) | Choose **Play with a report**. The puzzle opens immediately. Tap the same tile every second or two for 15 seconds. | The clock starts with a move. Choose **View my results** after saving or finishing. Pause, resume and try hiding the tab. Waiting in a menu or a hidden tab adds nothing. The clock waits for the next tap and counts at most ten seconds between taps. A held control counts until released. |
+| [Your results](https://michaelcrosato.github.io/my-first-tap/dashboard/#report) | Switch between **My visit** and **Sample report**. Download your visit and open it with **Open file**. | Your visit stands alone. In the made-up sample, 2 of 9 known visitors reached 15 seconds, with 1 unknown. A file is read in the browser. |
+| [Ad vs. game](https://michaelcrosato.github.io/my-first-tap/dashboard/#promise) | Follow the six pictures from ad to game. Change a verdict, write why and export JSON. | The ad shows a wet cockpit. The original first race is dry. Changing your review leaves the game unchanged. |
+| [AI predictions](https://michaelcrosato.github.io/my-first-tap/dashboard/#predictions) | Change picture and model. Hide and restore tap markers. | Locations stay on the same parts of the picture when the screen changes size. Predictions are guesses, separate from people. |
+| [Volunteer practice](https://michaelcrosato.github.io/my-first-tap/dashboard/#volunteers) | Open a practice test, consent only if eligible, stop and clear, then try a complete practice run. Wait on one screen and let another time out. | No code before agreeing. The picture disappears before questions. Paste the practice code in the dashboard to compare locally, then clear it. Team codes start with `PRACTICE1.` and leave out typed answers. The study importer rejects them. |
+| [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) | Set 15% and 20% relative improvement, then try the sample outcomes. | You need 2,402 visits per version in that example. Early and uneven splits give no decision. The examples have no connection to live counts. |
+| [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. The newest saved version wins. An old export can restore a deleted note. |
 
 For a short solved puzzle, tap tiles 1, 5 and 9 in order, counting from the top left. Check finish and replay separately. Use **Clear** before another practice run. A private browser can forget your notes when closed.
 
 ## Check the live starts on a second phone
 
-Use the two preview buttons in [Split test](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test).
+Use the two preview buttons in [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test).
 These open 52in1, which needs a connection. The two links keep the landing page identical and exclude the
 visit from First Tap's experiment. Ordinary site activity can still count. Test the same browser and orientation.
 
@@ -37,7 +39,7 @@ visit from First Tap's experiment. Ordinary site activity can still count. Test 
 
 Use **Give feedback** from the screen you are testing. Include the browser, screen size, exact steps, what happened and what you expected. Avoid names, contact details, private links, visitor numbers, credentials and volunteer codes.
 
-Choose **Export JSON** and share the file privately with your team lead. The lead opens **Feedback → Import JSON** for each file, chooses Open, searches for High priority, marks fixes, and exports a combined file. A teammate on another computer imports it to retest. There is no central database. Notes in localhost, the published dashboard and other browsers are separate.
+Choose **Export JSON** and share the file privately with your team lead. The lead opens **Give feedback → Import JSON** for each file, chooses Open, searches for High priority, marks fixes, and exports a combined file. A teammate on another computer imports it to retest. There is no central database. Notes in localhost, the published dashboard and other browsers are separate.
 
 Only people the owner chooses should get the [volunteer link](https://michaelcrosato.github.io/my-first-tap/). See the [invitation and retention instructions](volunteer.md). Opening a hosted page sends a normal page request to GitHub Pages. Feedback, imported reports and answers stay on the device unless you choose to share them.
 

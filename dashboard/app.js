@@ -19,9 +19,9 @@ const path = {
 };
 const icon = key => '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path[key]+'"/></svg>';
 const nav = {
-  overview:['Overview','overview'], 'night-lights':['Night Lights','game'],report:['Visit report','report'],
-  promise:['Promise check','picture'],predictions:['Predictions','target'],volunteers:['Volunteer test','people'],
-  'split-test':['Split test','split'],feedback:['Feedback','message'],guide:['Testing guide','book'],
+  overview:['Overview','overview'], 'night-lights':['Play the demo','game'],report:['Your results','report'],
+  promise:['Ad vs. game','picture'],predictions:['AI predictions','target'],volunteers:['Volunteer practice','people'],
+  'split-test':['A/B testing','split'],feedback:['Give feedback','message'],guide:['Testing guide','book'],
 };
 const groups = [
   ['', ['overview']], ['Try a visit',['night-lights','report']],
@@ -56,37 +56,45 @@ document.addEventListener('click', e => {
 const link = (to, label, cls='btn') => '<a class="'+cls+'" href="#'+to+'">'+label+icon('arrow')+'</a>';
 const external = (to,label) => '<a class="external" target="_blank" rel="noreferrer" href="'+to+'">'+label+icon('external')+'</a>';
 const board = '<div class="puzzle-art" aria-hidden="true">'+[0,1,1,1,0,1,1,1,0].map(on => on?'<i class="on"></i>':'<i></i>').join('')+'</div>';
-const practice = () => visit ? Math.max(0,visit.seconds ?? 0) : 0;
+const practice = () => Number.isFinite(visit?.seconds) ? visit.seconds : null;
+function journey(step) {
+  const links = [['night-lights','Play'],['report','Understand'],['predictions','Explore']];
+  return '<nav class="journey" aria-label="Demo steps">'+links.map(([to,label],i)=>{
+    const done = i===0 && visit && step!==0;
+    return `<a href="#${to}" ${step===i?'aria-current="step"':''}><span>${done?'✓':i+1}</span>${label}</a>`;
+  }).join('')+'</nav>';
+}
 function milestones() {
   const t = practice();
+  if (t===null) return '<p>'+(visit?.active===false?'No moves recorded yet.':'Active time is unknown.')+'</p>';
   return '<div class="meter-top"><span>Active play</span><strong>'+t.toFixed(1)+'<small> s</small></strong></div>'+
     '<div class="ticks">'+[5,15,60].map(n=>'<span class="'+(t>=n?'hit':'')+'"><i>'+icon('check')+'</i>'+n+'s</span>').join('')+'</div>';
 }
 
 function overview() {
   panel.innerHTML = `
-    <p class="lead">Try a game, check what counted, and share what got in your way.</p>
+    <p class="lead">First Tap shows where new players stop and helps you test ways to keep them playing.</p>
+    ${journey(visit?1:0)}
     <div class="hero-grid">
       <section class="play-card">
         <div class="constellation" aria-hidden="true"></div>${board}
         <div class="hero-copy">
           <span class="overline">${icon('game')} Start here</span>
           <h2>Night Lights</h2>
-          <p>Tap the tiles for 15 seconds. Then check your play report.</p>
-          ${link('night-lights',visit?'Play again':'Start playtest','btn gold')}
+          <p>Light the tiles and see how much active play you reach. Aim for 15 seconds.</p>
+          ${link('night-lights',visit?'Play again':'Start your playtest','btn gold')}
         </div>
       </section>
       <section class="panel progress-card">
-        <h2>Your practice visit</h2>
-        ${milestones()}
-        <p>${visit ? 'This tab only. Kept separate from sample visits.' : 'Play the demo to see your progress here.'}</p>
-        <a href="#report" class="text-link" data-mode="${visit?'visit':'sample'}">${visit?'View visit report':'Open sample report'}${icon('arrow')}</a>
+        ${visit ? `<h2>Your last saved visit</h2>${milestones()}<a href="#report" data-mode="visit" class="text-link">View my results ${icon('arrow')}</a>` :
+        `<h2>What will I learn?</h2><p>Try the puzzle with a report. You’ll see when the clock starts, which pauses it skips and whether you reach 15 seconds.</p>
+        <a href="#report" data-mode="sample" class="text-link">See a sample report ${icon('arrow')}</a>`}
       </section>
     </div>
     <section class="routes">
       <div class="section-title">
-        <div><h2>From ad to first race</h2><p>Grand Torque · Original phone experience</p></div>
-        ${link('promise','Compare screens','text-link')}
+        <div><h2>From ad to first race</h2><p>Grand Torque · Screenshot review</p></div>
+        ${link('promise','Review screenshots','text-link')}
       </div>
       <div class="triptych">
         ${[
@@ -103,28 +111,48 @@ function overview() {
     <p class="quiet">The team demo uses sample visits. No live player counts or volunteer answers are published.</p>`;
 }
 
+let counting = null, saved = false;
 function demo() {
-  panel.innerHTML = `<p class="lead">Choose Use local counts to see your own report.</p><div class="demo-layout">
-  <iframe class="play-frame" title="Night Lights puzzle" src="play/"></iframe>
-  <div class="demo-aside"><section class="panel box"><h2>How to test</h2>
-  <ol class="steps"><li>Choose <b>Use local counts</b>, then <b>Play</b> and <b>Start puzzle</b>.</li>
-  <li>Tap a tile every second or two. Try a pause, or hold a tile. A pause stops the clock.</li>
-  <li>Choose <b>Save</b> to see what counted. Solving the puzzle or reaching 15 seconds also updates your report.</li></ol>
-  </section><section class="panel progress-card" id="practice" aria-live="polite"></section></div></div>`;
+  counting = null;
+  saved = false;
+  panel.innerHTML = `${journey(0)}<div class="demo-layout">
+  <iframe class="play-frame choosing" title="Night Lights puzzle" src="play/"></iframe>
+  <div class="demo-aside"><section class="panel progress-card" id="practice" aria-live="polite"></section>
+  <section class="panel box"><h2>Why 15 seconds?</h2>
+  <p>Opening a game is easy to measure. Playing for 15 seconds tells us someone stayed long enough to try it.</p>
+  <p>With a report, your first move starts the clock. Time updates on each move. Pauses and hidden tabs don’t count.</p></section></div></div>`;
   frame = panel.querySelector('iframe');
   updatePractice();
 }
 function updatePractice(){
-  byId('practice').innerHTML = '<h2>'+(visit?'Practice saved':'Your practice visit')+'</h2>'+milestones()+
-    (visit?'<a href="#report" data-mode="visit" class="btn">View my report'+icon('arrow')+'</a>':'<p>Waiting for your first save.</p>');
+  const box = byId('practice');
+  panel.querySelector('.demo-layout').classList.toggle('has-results', saved && !!visit);
+  if (counting===false) {
+    box.innerHTML='<h2>Playing without tracking</h2><p>No report will be created for this game. Choose Start a new trial to change your mind.</p>';
+  } else if (saved && visit) {
+    box.innerHTML='<h2>Practice saved</h2>'+milestones()+
+      '<a href="#report" data-mode="visit" class="btn">View my results'+icon('arrow')+'</a>';
+  } else {
+    box.innerHTML = counting ? '<h2>Try a move</h2><p>Finish the puzzle or reach 15 seconds to see your results. Choose Save this visit to check earlier.</p>' :
+      '<h2>Choose how to play</h2><p>Choose <b>Play with a report</b> to see your results. Either choice opens the puzzle immediately.</p>';
+  }
 }
 addEventListener('message', e=>{
-  if (e.origin!==location.origin || !frame || e.source!==frame.contentWindow || e.data?.type!=='first-tap:demo') return;
+  if (e.origin!==location.origin || !frame || e.source!==frame.contentWindow) return;
+  if (e.data?.type==='first-tap:choice') {
+    counting=e.data.count;
+    frame.classList.toggle('choosing',counting===null);
+    saved=false;
+    updatePractice();
+    return;
+  }
+  if (e.data?.type!=='first-tap:demo') return;
   const item = e.data.visit;
   if (item !== null) {
     if (!Number.isFinite(item?.seconds ?? 0)) return;
     try { readRows([item]); } catch { return; }
   }
+  saved = !!item;
   visit = item;
   reportMode = item ? 'visit' : 'sample';
   try { if (visit) sessionStorage.setItem(visitKey,JSON.stringify(visit)); else sessionStorage.removeItem(visitKey); } catch {}
@@ -136,30 +164,52 @@ function download(data, name) {
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 
+function summary(mode) {
+  if (mode!=='visit') {
+    return mode==='sample' ? '<h2>Sample report</h2><p>These visits are made up. Look for where the most players stopped. Unknown means the stage couldn’t be measured.</p>'+link('night-lights','Try Night Lights','text-link') :
+      '<h2>Imported report</h2><p>Only the file you opened is shown here. Unknown means the stage couldn’t be measured.</p>';
+  }
+  const t=practice();
+  const headline=t>=15?'You reached 15 seconds of active play.':
+    visit.completed?'You solved the puzzle!':visit.active===false?'You saved before your first move.':
+    t===null?'Active time is unknown.':'You saved before 15 seconds.';
+  const detail=visit.completed && t!==null && t<15 ? 'You finished early. That counts as a completion.' :
+    'The 15-second mark helps us see who keeps playing after opening a game.';
+  return `<h2>${headline}</h2>${milestones()}<p>${detail} Your first move starts the clock. Pauses and hidden tabs don’t count.</p>
+    <p class="quiet">This is one practice visit. ${visit.play===true ? 'The puzzle opens directly, so finding Play isn’t measured.' : ''}</p>
+    <div class="toolbar">${link('predictions','Explore AI predictions')}${link('night-lights','Play again','text-link')}${link('feedback','Give feedback','text-link')}</div>`;
+}
 let css;
 async function reports() {
   reportMode ||= visit?'visit':'sample';
   if (reportMode==='visit' && !visit) reportMode='sample';
-  panel.innerHTML = `<p class="lead">Choose one source. Your practice visit and the made-up example stay separate.</p>
+  panel.innerHTML = `${journey(1)}<section class="panel progress-card" id="summary" aria-live="polite"></section>
   <div class="toolbar"><div class="toggle"><button id="sample">Sample report</button><button id="visit" ${visit?'':'disabled'}>My visit</button></div>
     <button class="outline" id="load">Open file</button><input type="file" accept=".json,.jsonl,.ndjson" id="file" hidden>
     <button class="outline" id="download">Save report</button></div>
-    <p class="quiet" id="status" role="status"></p><iframe title="First Tap report" class="viewer" sandbox="allow-same-origin"></iframe>`;
+    <p id="file-error" role="alert"></p><p class="quiet" id="status" role="status"></p><iframe title="First Tap report" class="viewer" sandbox="allow-same-origin"></iframe>`;
   const viewer=panel.querySelector('iframe');
   const status=byId('status');
   css ??= await fetch('src/report.css').then(r=>r.text());
   if(!viewer.isConnected) return;
-  async function show(mode) {
+  let revision=0;
+  async function show(mode, candidate=custom) {
+    const current=++revision;
+    if (!viewer.isConnected) return;
+    byId('file-error').textContent='';
     let html;
     if (mode==='sample') {
       html=await fetch('example.html').then(r=>r.text());
+      if (!viewer.isConnected || current!==revision) return;
       status.innerHTML='Made-up data · <a href="example.jsonl" download>Download the example visits</a>.';
     } else {
       const own = mode==='visit';
-      html=renderReport(css,own?{title:'Night Lights',subtitle:'Your practice visit only. One trial checks the wiring. It cannot establish a trend.',counts:readRows([visit])}:custom);
+      html=renderReport(css,own?{title:'Night Lights',subtitle:'Your practice visit only. One visit cannot establish a trend.',counts:readRows([visit])}:candidate);
+      if (!own) custom=candidate;
       status.innerHTML=own?'<button class="plain" id="download-row">Download visit</button> · <button class="plain" id="forget">Clear practice visit</button>':'Local file · Read in this tab only.';
     }
     if (!viewer.isConnected) return;
+    byId('summary').innerHTML=summary(mode);
     reportMode=mode;
     for (const id of ['sample','visit']) byId(id).setAttribute('aria-pressed',String(id===mode));
     viewer.srcdoc=html;
@@ -174,16 +224,18 @@ async function reports() {
   byId('load').onclick=()=>byId('file').click();
   byId('file').onchange=async event=>{
     const f=event.target.files[0];
+    const started=revision;
     if(!f) return;
     try {
       if (f.size>8*1024*1024) throw Error();
       const raw=(await f.text()).trim();
+      if (started!==revision || !viewer.isConnected) return;
       if (!raw) throw Error();
       const input=f.name.endsWith('.json') ? JSON.parse(raw) : raw.split(/\r?\n/).filter(line=>line.trim()).map(line=>JSON.parse(line));
-      custom=Array.isArray(input) ? {title:'Imported visits',counts:readRows(input)} : input.kind==='players' ? {counts:input} : input;
-      if (!custom.counts && !custom.tables?.length) throw Error();
-      await show('import');
-    } catch { status.textContent='Check the file. Choose a First Tap counts JSON or visits JSONL up to 8 MB.'; }
+      const candidate=Array.isArray(input) ? {title:'Imported visits',counts:readRows(input)} : input.kind==='players' ? {counts:input} : input;
+      if (!candidate?.counts && !candidate?.tables?.length) throw Error();
+      await show('import',candidate);
+    } catch { if (viewer.isConnected) byId('file-error').textContent='Check the file. Choose a First Tap counts JSON or visits JSONL up to 8 MB.'; }
     event.target.value='';
   };
   return show(reportMode);
@@ -191,12 +243,12 @@ async function reports() {
 
 function review(key) {
   const intro = {
-    promise:'Compare the ad, the landing page and the race. Edit the verdicts and export your review.',
-    predictions:'Compare two models on the same six pictures. Tap the markers to inspect their guesses.',
+    promise:'Review Grand Torque screenshots to see if the first race matches the ad. Edit the verdicts and export your review.',
+    predictions:'Compare two models on the same six Grand Torque screenshots. Tap the markers to inspect their guesses.',
     volunteers:'Try the six screens in a separate tab. Copy the result code back here to score your practice run.',
   };
   const page='review/'+key+'.html';
-  panel.innerHTML = `<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
+  panel.innerHTML = `${key==='predictions'?journey(2):''}<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
     ${external(page,'Open full screen')}</div>
     <iframe class="viewer" src="${page}" title="${nav[key][0]}"></iframe>`;
 }
@@ -205,7 +257,7 @@ function guide(){
   panel.innerHTML=`<p class="lead">You only need a browser. Use the same tab to keep your practice visit.</p>
     <section class="panel box guide"><h2>A five-minute team check</h2>
       <ol class="steps">
-        <li><a href="#night-lights">Play Night Lights</a>. Use local counts, start the puzzle and make moves for at least 15 seconds. Try Pause, then Resume.</li>
+        <li><a href="#night-lights">Play Night Lights</a>. Choose Play with a report and make moves for at least 15 seconds. Try Pause, then Resume.</li>
         <li><a href="#report">Check your visit</a>. Menu time should be outside active play. Switch to the sample to see how unknown results appear.</li>
         <li><a href="#promise">Review Grand Torque</a>. Compare the ad to the first race. Mark any promise you think is broken and write why.</li>
         <li><a href="#predictions">Compare model guesses</a>. Check where their top taps land on the picture.</li>
@@ -226,7 +278,7 @@ async function render() {
   cleanup?.(); cleanup=null; frame=null; previous=route; route=key;
   drawer(false);
   const name = nav[key][0];
-  const title = key==='overview' ? 'Team dashboard' : name;
+  const title = key==='overview' ? 'What keeps players engaged?' : name;
   byId('title').textContent=title;
   byId('crumb').textContent=name;
   byId('give').hidden=key==='feedback';
@@ -241,7 +293,7 @@ async function render() {
   if (key==='report') await reports();
   if (key==='guide') guide();
   if (['promise','predictions','volunteers'].includes(key)) review(key);
-  if (key==='feedback') cleanup=mountFeedback(panel,{context:({report:'Report',promise:'Promise',volunteers:'Volunteers'})[previous] || nav[previous]?.[0] || 'Overview'});
+  if (key==='feedback') cleanup=mountFeedback(panel,{context:({'night-lights':'Night Lights',report:'Report',promise:'Promise',predictions:'Predictions',volunteers:'Volunteers','split-test':'Split test'})[previous] || nav[previous]?.[0] || 'Overview'});
   if (key==='split-test') {
     const {mountSplit}=await import('./split.js');
     if(route===key) cleanup=mountSplit(panel);

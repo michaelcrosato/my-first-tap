@@ -12,8 +12,8 @@ be useful on its own to anyone who makes a game, a website or an app.
 ## Start here with the team
 
 **[Open the team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/)** in a browser.
-No login or coding tools are needed. Select **Start playtest**, then **Use local counts**. Play for
-15 seconds and open **View my report**. [How to test](docs/team.md) covers the rest of the dashboard.
+No login or coding tools are needed. Select **Start your playtest**, then **Play with a report**. Play for
+15 seconds and open **View my results**. [How to test](docs/team.md) covers the rest of the dashboard.
 
 Use **Give feedback** to record an issue, an idea or a comment. Notes stay in your browser.
 Export JSON to give them to a teammate. Import their JSON to combine the notes. Keep those files private.
