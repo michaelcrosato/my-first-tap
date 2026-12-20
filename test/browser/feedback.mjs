@@ -39,9 +39,14 @@ async function exercise(browser, name) {
       assert.equal(download.suggestedFilename(),'first-tap-feedback.json');
       return readFileSync(await download.path());
     };
-    const importFile = async (buffer, result) => {
+    const importFile = async (buffer, result, choice) => {
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'),button('Import JSON').click()]);
       await chooser.setFiles({name:'test.json',mimeType:'application/json',buffer});
+      if (choice) {
+        const dialog = panel.locator('dialog.fb-review');
+        await dialog.locator('select').selectOption(choice);
+        await dialog.getByText('Apply import',{exact:true}).click();
+      }
       await panel.getByRole('status').filter({hasText:result}).waitFor();
     };
     return {page,panel,button,shot,saved,exportFile,importFile,rows:panel.locator('.fb-entry'),
@@ -65,6 +70,7 @@ async function exercise(browser, name) {
   assert.equal(await publicIssue.getAttribute('href'),issueUrl);
   assert.equal(await a.saved(),null);
   await a.save.click();
+  await a.rows.waitFor();
   await a.page.reload();
   await a.rows.waitFor();
   assert.match(await a.rows.innerText(),/brighter tile/);
@@ -79,6 +85,7 @@ async function exercise(browser, name) {
   const status = b.rows.getByRole('combobox',{name:/^Status for note 1 .*Night Lights.*tile/});
   await status.focus();
   await status.selectOption('Verified');
+  await b.button('Verified 1').waitFor();
   assert.ok(await status.evaluate(el => el === document.activeElement));
   assert.equal(await b.text.inputValue(),'Dim corner tile on the final turn.');
   await b.button('Save changes').tap();
@@ -108,16 +115,18 @@ async function exercise(browser, name) {
   assert.equal(await b.rows.count(),1);
   const latest = await b.exportFile();
   assert.equal(JSON.parse(latest).notes.length,2);
-  await a.importFile(latest,'1 added · 1 updated');
+  await a.importFile(latest,'1 added · 1 updated','file');
   await a.importFile(first,'1 unchanged');
   await a.shot();
   await a.panel.getByRole('searchbox').fill('CORNER');
   assert.equal(await a.rows.count(),1);
   assert.match(await a.rows.innerText(),/final turn/);
   await a.rows.locator('select').selectOption('Fixed');
+  await a.button('Fixed 1').waitFor();
   assert.ok(await a.rows.locator('select').evaluate(el => el === document.activeElement));
   await a.button('Fixed 1').click();
   await a.rows.locator('select').selectOption('Open');
+  await a.button('Fixed 0').waitFor();
   assert.ok(await a.button('Fixed 0').evaluate(el => el === document.activeElement));
   await a.button('All 1').click();
   await a.panel.getByLabel('Filter by feature').selectOption('Report');
@@ -139,6 +148,7 @@ async function exercise(browser, name) {
   for (const action of ['dismiss','accept']) {
     a.page.once('dialog',dialog => dialog[action]());
     await entry.getByRole('button',{name:'Delete'}).click();
+    if (action === 'accept') await entry.waitFor({state:'detached'});
     assert.equal(await entry.count(),action === 'dismiss' ? 1 : 0);
   }
   assert.equal(await a.rows.count(),2);

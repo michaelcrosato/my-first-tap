@@ -34,7 +34,7 @@ On **AI predictions**, the model buttons change who is guessing the next tap. Bo
 | [AI predictions](https://michaelcrosato.github.io/my-first-tap/dashboard/#predictions) | Change picture and model. Hide and restore tap markers. | Locations stay on the same parts of the picture when the screen changes size. Predictions are guesses, separate from people. |
 | [Volunteer practice](https://michaelcrosato.github.io/my-first-tap/dashboard/#volunteers) | Open a practice test, consent only if eligible, stop and clear, then try a complete practice run. Wait on one screen and let another time out. | No code before agreeing. The picture disappears before questions. Paste the practice code in the dashboard to compare locally, then clear it. Team codes start with `PRACTICE1.` and leave out typed answers. The study importer rejects them. |
 | [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) | Set 15% and 20% relative improvement, then try the sample outcomes. | You need 2,402 visits per version in that example. Early and uneven splits give no decision. The examples have no connection to live counts. |
-| [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. The newest saved version wins. An old export can restore a deleted note. |
+| [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. Review different wording before replacing a saved note. An old export can restore a deleted note. |
 
 For a short solved puzzle, tap tiles 1, 5 and 9 in order, counting from the top left. Check finish and replay separately. Use **Clear** before another practice run. A private browser can forget your notes when closed.
 
@@ -60,6 +60,8 @@ visit from First Tap's experiment. Ordinary site activity can still count. Test 
 Use **Give feedback** from the screen you are testing. Include the browser, screen size, exact steps, what happened and what you expected. Avoid names, contact details, private links, visitor numbers, credentials and volunteer codes.
 
 Choose **Export JSON** and share the file privately with your team lead. The lead opens **Give feedback → Import JSON** for each file, chooses Open, sets the priority filter to High, marks fixes, and exports a combined file. A teammate on another computer imports it to retest. There is no central database. Notes in localhost, the published dashboard and other browsers are separate.
+
+When two copies of a note differ, check the wording before accepting an update. **Keep this browser’s note** preserves your local copy. **Use the file’s note** accepts the other copy. If only the new status is useful, keep your wording and take that status. **Cancel** leaves the whole file unapplied. Older imports are skipped. A newer status by itself updates automatically.
 
 ## Put feedback where the team can review it
 

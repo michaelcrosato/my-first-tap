@@ -502,6 +502,10 @@ Made, and why:
     Protect the last valid report, refresh a saved practice visit as moves continue, preserve the order of a
     retried build comparison and keep private notes separate from a public GitHub report.
 
+24. **Accumulate feedback privately.** No automatic posting. When two tabs write at once, serialize the
+    writes in browsers that support Web Locks. Before imported wording replaces a saved note, let the
+    reviewer keep their own version, take the other or apply only the status.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -550,7 +554,7 @@ Remaining decisions for the owner. Work continues with the choices below.
 | 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Separate two-person practice](docs/team.md#start-with-two-people), [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
 | 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | done | 52in1 `a01ed451` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Both groups received real assignments. The first private snapshot is in `private/52in1/first-counts/`. |
-| 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, [guided demo and feedback retest](docs/dashboard-feedback.md), [private and public feedback](docs/team.md#put-feedback-where-the-team-can-review-it) |
+| 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, [guided demo and feedback retest](docs/dashboard-feedback.md), [sharing and reconciling feedback](docs/team.md#share-feedback) |
 | 10 | Read the results | 7, 8 | handed over | [Return check](docs/follow-up.md), protected comparison and private volunteer scores. Needs people and time. |
 
 ## Waiting

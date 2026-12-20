@@ -99,3 +99,38 @@
   .feedback form .fb-pair {grid-template-columns:minmax(0,1fr)}
   .feedback .fb-foot time {width:100%}
 }
+
+/* Keep the import actions in view while the two versions scroll together. */
+.feedback .fb-review {
+  --pad:clamp(14px,3vw,24px);
+  color:var(--fb-ink);background:white;border:1px solid var(--fb-rule);border-radius:16px;
+  width:min(840px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);
+  padding:0;margin:auto;box-shadow:0 18px 70px #102f3538;overscroll-behavior:contain;
+}
+.feedback .fb-review::backdrop {background:#0c2929a6}
+.feedback .fb-review[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+.feedback .fb-review header {padding:var(--pad);border-bottom:1px solid var(--fb-rule)}
+.feedback .fb-review header p {margin-top:5px}
+.feedback .fb-review form {min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:0}
+.feedback .fb-conflicts {overflow:auto;overscroll-behavior:contain;padding:0 var(--pad);scroll-padding:12px}
+.feedback .fb-conflicts:focus-visible {outline:3px solid var(--fb-accent);outline-offset:-3px}
+.feedback .fb-conflicts article {padding:var(--pad) 0}
+.feedback .fb-conflicts article+article {border-top:1px solid var(--fb-rule)}
+.feedback .fb-conflicts h3 {font-size:16px}
+.feedback .fb-versions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.feedback .fb-versions section {padding:14px;border:1px solid var(--fb-rule);border-radius:10px;background:#f7faf8}
+.feedback .fb-versions h4 {margin:0;color:var(--fb-accent);font-size:15px}
+.feedback .fb-versions dl {margin:0;padding:0;border:0}
+.feedback .fb-review footer {
+  display:flex;justify-content:flex-end;gap:10px;padding:14px var(--pad);border-top:1px solid var(--fb-rule);
+}
+.feedback .fb-review footer button {flex:0 1 auto;white-space:normal;min-height:44px;padding-inline:18px}
+.feedback .fb-review :is(select,button):focus-visible {outline-color:var(--fb-accent)}
+@media (max-width:640px) {
+  .feedback .fb-versions {grid-template-columns:minmax(0,1fr);gap:8px}
+  .feedback .fb-versions section {padding:12px}
+  .feedback .fb-review footer button {flex-grow:1;padding-inline:10px}
+}
+@media (max-height:480px) {
+  .feedback .fb-review header,.feedback .fb-review footer {padding-block:8px}
+}

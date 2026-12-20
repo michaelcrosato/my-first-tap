@@ -325,6 +325,7 @@ async function render() {
   if (key==='guide') guide();
   if (['promise','predictions','volunteers'].includes(key)) review(key);
   if (key==='builds') {
+    buildNotes='';
     try {
       const {mountBuilds}=await import('./builds.js');
       if(page!==pageNumber) return;

@@ -1,3 +1,5 @@
+import { conflicts, resolveEdits, reviewEdits } from './feedback-import.js';
+
 // Notes stay out of the visit, volunteer and prediction reports. A key links
 // revisions of one note across exports. It identifies no person or device.
 const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Testing guide','Other'];
@@ -24,7 +26,16 @@ export function parseFeedback(text) {
   try { file = JSON.parse(text); } catch { throw Error(message); }
   if (!shape(file,['kind','version','notes']) || file.kind !== 'first-tap-feedback' || file.version !== 1 ||
     !Array.isArray(file.notes) || !file.notes.every(valid)) throw Error(message);
-  return file.notes;
+  // Allow older exports with multiple revisions of one note. Two
+  // different versions at exactly the same time in one file are ambiguous.
+  const versions = new Map();
+  for (const note of file.notes) {
+    const id = note.key + ':' + note.updated;
+    const other = versions.get(id);
+    if (other && keys.some(field => other[field]!==note[field])) throw Error(message);
+    versions.set(id,note);
+  }
+  return mergeFeedback([],file.notes);
 }
 
 export function mergeFeedback(notes, incoming) {
@@ -91,8 +102,8 @@ const template = `
       <div class="fb-list" aria-label="Saved feedback" role="list"></div>
       <button class="fb-more" hidden>Show more notes</button>
       <details class="fb-exchange"><summary>How to exchange feedback</summary>
-        <p>Export all notes, even those hidden by filters. Send the file privately. A teammate can import it, make changes and export it back.</p>
-        <p>Import keeps the newer edit of each note by save time. On a tie, your copy stays. Deleting only removes this browser’s copy. Importing an older file can bring it back.</p>
+        <p>Export all notes, even those hidden by filters. Send the file privately. A teammate can import the file, make changes and export it back.</p>
+        <p>Import skips older copies. Review changed wording before replacing it. You can keep your wording and take only the new status. Deleting only removes this browser’s copy. Importing an older file can bring it back.</p>
       </details>
     </div>
   </div>
@@ -120,7 +131,20 @@ export function mountFeedback(container,{context,steps} = {}) {
   const feature = find('.fb-feature'), priority = find('.fb-level');
   const list = find('.fb-list'), tabs = root.querySelectorAll('[data-status]');
   const defaults = features.find(f => f.toLowerCase() === String(context).toLowerCase().replaceAll('-',' ')) || 'Overview';
-  let notes = [], status = 'All', editing = null, limit = 25;
+  let notes = [], status = 'All', editing = null, limit = 25, autoSteps = false;
+
+  // Two tabs can read the same old array before either has written it.
+  // Keep the entire read/modify/write together, including import and delete.
+  async function exclusive(action) {
+    let failure;
+    const run = () => {
+      if (!root.isConnected) return;
+      try { action(); } catch (err) { failure=err; }
+    };
+    if (navigator.locks?.request) await navigator.locks.request(store,run);
+    else run();
+    if (failure) throw failure;
+  }
 
   function notify(text, error = false, submitted = false) {
     const box = find('.fb-message');
@@ -144,6 +168,7 @@ export function mountFeedback(container,{context,steps} = {}) {
   }
 
   function save(next) {
+    if (!next.every(valid)) throw Error('Check the note fields and dates. Nothing was changed.');
     const data = encode(next);
     if (new Blob([data]).size > maxBytes) throw Error('Feedback exceeds 2 MB. Export a backup before removing older notes.');
     try {
@@ -157,7 +182,8 @@ export function mountFeedback(container,{context,steps} = {}) {
     editing = note ?? null;
     form.reset();
     fields.feature.value = note?.feature ?? defaults;
-    if (!note && steps) fields.steps.value = steps;
+    autoSteps = !note && defaults==='Game builds' && !!steps;
+    if (autoSteps) fields.steps.value = steps;
     if (note) for (const k of ['type','priority','text','steps','expected']) fields[k].value = note[k];
     find('form details').open = fields.type.value === 'Issue' || !!(note?.steps || note?.expected);
     // Both build credits should be readable without scrolling the field.
@@ -169,27 +195,29 @@ export function mountFeedback(container,{context,steps} = {}) {
     fields.text.setCustomValidity('');
   }
 
-  function change(note, patch) {
-    try {
-      const latest = read();
-      if (note && !latest.some(n => n.key === note.key && n.updated === note.updated)) {
-        notes = latest;
-        throw Error('This note changed elsewhere. Check the latest copy before editing again.');
-      }
-      const rest = latest.filter(n => n.key !== note?.key);
-      const updated = Math.max(Date.now(),(note?.updated ?? 0) + 1);
-      const entry = patch && {key:note?.key ?? noteKey(),status:'Open',...note,...patch,updated};
-      save(entry ? [entry,...rest] : rest);
-      if (editing && editing.key === note?.key) {
-        if (!entry) reset();
-        else editing = entry; // A quick status change keeps an unfinished edit.
-      }
-      if (patch?.text) {
-        reset();
-        clearFilters();
-      }
-      notify(entry ? 'Saved in this browser.' : 'Deleted from this browser.',false,!!patch?.text);
-    } catch (error) { notify(error.message,true,!!patch?.text); }
+  async function change(note, patch) {
+    try { await exclusive(()=>writeChange(note,patch)); }
+    catch (error) { notify(error.message,true,!!patch?.text); render(); }
+  }
+  function writeChange(note, patch) {
+    const latest = read();
+    if (note && !latest.some(n => n.key === note.key && n.updated === note.updated)) {
+      notes = latest;
+      throw Error('This note changed elsewhere. Check the latest copy before editing again.');
+    }
+    const rest = latest.filter(n => n.key !== note?.key);
+    const updated = Math.max(Date.now(),(note?.updated ?? 0) + 1);
+    const entry = patch && {key:note?.key ?? noteKey(),status:'Open',...note,...patch,updated};
+    save(entry ? [entry,...rest] : rest);
+    if (editing && editing.key === note?.key && editing.updated === note.updated) {
+      if (!entry) reset();
+      else editing = entry; // A quick status change keeps an unfinished edit.
+    }
+    if (patch?.text) {
+      reset();
+      clearFilters();
+    }
+    notify(entry ? 'Saved in this browser.' : 'Deleted from this browser.',false,!!patch?.text);
     render();
     // Changing a status reorders the list. Keep focus on that note or
     // return to the active filter when the note has left the filtered list.
@@ -269,11 +297,16 @@ export function mountFeedback(container,{context,steps} = {}) {
     selected.scrollIntoView({block:'center'});
   };
   search.oninput = feature.onchange = priority.onchange = render;
-  form.oninput = () => {
+  form.oninput = event => {
+    if (event.target===fields.steps) autoSteps=false;
     fields.text.setCustomValidity('');
     if (form.contains(find('.fb-message'))) notify('');
   };
   form.onchange = event => {
+    if (event.target===fields.feature && autoSteps) {
+      fields.steps.value=fields.feature.value==='Game builds' ? steps : '';
+      fields.steps.style.height=fields.steps.value ? Math.min(190,fields.steps.scrollHeight + 2)+'px' : '';
+    }
     if (event.target.name === 'type' && !fields.steps.value && !fields.expected.value)
       find('form details').open = fields.type.value === 'Issue';
   };
@@ -305,14 +338,25 @@ export function mountFeedback(container,{context,steps} = {}) {
     try {
       if (selected.size > maxBytes) throw Error('Choose a feedback file up to 2 MB.');
       const incoming = parseFeedback(await selected.text());
-      const old = new Set(read()), next = mergeFeedback(old,incoming);
-      const added = next.length - old.size;
-      const updated = next.filter(n => !old.has(n)).length - added;
-      if (added || updated) save(next);
-      else notes = next;
-      clearFilters();
-      render();
-      notify(`${added} added · ${updated} updated · ${incoming.length - added - updated} unchanged`);
+      if (!root.isConnected) return;
+      const changes=conflicts(read(),incoming);
+      const choices=changes.length ? await reviewEdits(root,changes) : new Map();
+      if (!choices) return notify('Import cancelled. Your notes are unchanged.');
+      await exclusive(()=>{
+        const latest=read();
+        if (JSON.stringify(conflicts(latest,incoming))!==JSON.stringify(changes)) {
+          throw Error('A note changed in another tab. Import the file again to review it.');
+        }
+        const old=new Set(latest);
+        const next=mergeFeedback(old,resolveEdits(latest,incoming,choices));
+        const added=next.length-old.size;
+        const updated=next.filter(n=>!old.has(n)).length-added;
+        if (added || updated) save(next);
+        else notes=next;
+        clearFilters();
+        render();
+        notify(`${added} added · ${updated} updated · ${incoming.length - added - updated} unchanged`);
+      });
     } catch (error) { notify(error.message,true); }
   };
 
@@ -325,5 +369,5 @@ export function mountFeedback(container,{context,steps} = {}) {
   window.addEventListener('storage',storage);
   reset();
   refresh();
-  return () => { window.removeEventListener('storage',storage); root.remove(); };
+  return () => { window.removeEventListener('storage',storage); find('dialog.fb-review')?.close(); root.remove(); };
 }

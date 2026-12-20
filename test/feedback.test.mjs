@@ -35,3 +35,21 @@ test('saved guide notes and build notes survive a two-person exchange', () => {
   const combined = mergeFeedback([guide],parseFeedback(file([build,guide])));
   assert.deepEqual(parseFeedback(file(combined)),[guide,build]);
 });
+
+import { conflicts, resolveEdits } from '../dashboard/feedback-import.js';
+
+test('a later status from an earlier copy cannot replace corrected wording without a choice', () => {
+  const mine = {...note,text:'Corrected details',updated:1100}, theirs = {...note,status:'Verified',updated:1200};
+  const result = conflicts([mine],[theirs]);
+  assert.deepEqual(result.map(r => r.changes),[['text','status']]);
+  assert.throws(()=>resolveEdits([mine],[theirs],new Map()));
+  const choose = action => resolveEdits([mine],[theirs],new Map([[mine.key,action]]),1500)[0];
+  assert.deepEqual(choose('status'),{...mine,status:'Verified',updated:1500});
+  assert.deepEqual(choose('file'),theirs);
+  assert.deepEqual(choose('local'),mine);
+  assert.deepEqual(conflicts([mine],[note]),[]);
+  assert.deepEqual(conflicts([mine],[{...mine,status:'Fixed',updated:1200}]),[]);
+  assert.deepEqual(conflicts([mine],[{...mine,status:'Fixed'}]).length,1);
+  assert.deepEqual(parseFeedback(file([mine,theirs])),[theirs]);
+  assert.throws(()=>parseFeedback(file([mine,{...theirs,updated:mine.updated}])));
+});
