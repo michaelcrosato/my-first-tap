@@ -1,0 +1,13 @@
+{
+  "name": "my-first-tap",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shows where new visitors stop on the way to 15 seconds of active play, and tests one change at a time.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/michaelcrosato/my-first-tap.git" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}

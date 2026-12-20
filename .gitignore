@@ -1,0 +1,17 @@
+# Creators' numbers, volunteers' answers, pictures not cleared for sharing, and reports made from them.
+# This repository is public: nothing from here is ever committed (test/repo.test.mjs checks).
+/private/
+
+node_modules/
+/out/
+/test-results/
+.cache/
+.env*
+.DS_Store
+*:Zone.Identifier
+
+# What Claude Code and Codex keep for one machine or one person
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.override.md
