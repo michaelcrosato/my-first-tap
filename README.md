@@ -13,6 +13,7 @@ be useful on its own to anyone who makes a game, a website or an app.
 
 ## What it looks at
 
+- **What brought them.** Does the ad, post or link match the page, and does the game open on what it showed?
 - **Landing page.** How soon can a visitor use it? Is Play their first action within five seconds? What do they do instead?
 - **Launch.** How long from pressing Play to the game being loaded, to the first input, to having control?
 - **Active play.** Who is still playing after 5, 15 and 60 seconds? Loading, menus, introductions, countdowns, pauses and

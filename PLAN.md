@@ -28,7 +28,8 @@ shows yet that reaching 15 seconds brings people back. First Tap measures the tw
 
 It gives a creator three things:
 
-1. **Where new visitors stop**, step by step from arrival to 60 seconds, with what isn't known shown as unknown.
+1. **Where new visitors stop**, step by step from arrival to 60 seconds, with what isn't known shown as unknown, and
+   whether each step keeps the promise of the one before.
 2. **One change worth trying**, with the evidence for it.
 3. **A fair test** of that change on new visitors.
 
@@ -42,8 +43,11 @@ README alone.
   know whether a page was seen, what people do instead of pressing Play, or how long they actively played. And nothing
   ties a launch to the landing page it came from.
 - **Its numbers are private.** The first reading is in `private/52in1/baseline.md` on the owner's machine, with leads
-  for the first change, what gets in the way in 52in1's code, and the traps in its data. Read it before steps 2 to 7.
+  for the first change, what gets in the way in 52in1's code, and the traps in its data. Read it before steps 2 to 8.
   If it isn't there, step 2 makes a new one.
+- **People come for something they were shown.** An ad, a post or a shared link makes a promise before the page does.
+  The page can match it and the game still open on something else, so the check goes all the way to the first moment
+  of play.
 - **A request is not a visitor.** Ad platforms' own systems fetch landing pages with ordinary browser names. Only a
   page that was on someone's screen counts as an arrival.
 - **An automated run has to say it is a phone.** Some games start differently by what the browser calls itself. A
@@ -54,7 +58,7 @@ README alone.
   players, and the task never uses the button's own words.
 - **The question works, the sealed folder didn't.** On 2026-12-20 Claude Opus 5.5 and GPT-6.3 Astra put the tap on the
   intended button every time, in the picture's own pixels, and their lists of what might stop people were the useful
-  part. But asked to, both could read a planted answer outside their folder. Step 5 closes that.
+  part. But asked to, both could read a planted answer outside their folder. Step 6 closes that.
 - **Ad advice carries over in part.** Meta says the first three to five seconds decide whether people keep watching,
   asks for a clear call to action that matches its button, and notes that many watch without sound. Google's advice is
   to win attention early, show the product from the start, keep the message simple and say what to do next. It names
@@ -90,6 +94,24 @@ Only active play does, for the first input and control.
 
 A visitor *found Play* if they pressed it within five seconds of arriving, whatever they did first. A visit with no
 tap is a result too, and is counted as one. Whether people saw what the game offers is a question for volunteers.
+
+### The promise
+
+Something made each person come: a paid ad, a social post, a shared link, a search result, a friend's invite, a game's
+card on the front page. That is their **way in**, and it makes a promise. First Tap follows it to the first moment of
+play and checks each hand-over: **what brought them → the page → the game as it boots → the first thing they play**.
+
+| Matches | Ask at each hand-over |
+| --- | --- |
+| The game | Is it the same game, and the same build? |
+| The moment | Is it what they were shown: the view, the place, the weather, the character? Or must they find it in a menu? |
+| The look | Is it what this phone really draws? Ads are often filmed on better graphics. |
+| The words | Do the headline, the price, the time it takes and the controls still hold? Is it in their language? |
+| The maker | Is it by the AI, or the person, that was named? |
+| The next tap | Does it lead where it says? |
+
+Each hand-over is *kept*, *partly kept* or *broken*, with both pictures and one sentence saying why. It is looked at
+as a phone, since that is what most visitors hold.
 
 ### The clock
 
@@ -156,10 +178,11 @@ Each is small, and leans on something that exists.
 | Report | one page: where people stop, what isn't known, who comes back, what to try | | `src/report.js` |
 | 52in1's numbers | turns what 52in1 counts into First Tap's counts | its landing pages' split test, its timer from Play to control, its record of plays | `adapters/52in1/` |
 | Automated runs | opens the path cold, as a phone, and shows what fills each wait | a first script that works, 52in1's load times, My Game Matrix's results | `src/lab.js` |
+| Promise check | lays what brought people, the page, the game as it boots and the first moment of play side by side | the ads and posts in my-ai-marketing, the automated runs' pictures | `src/promise.js` |
 | Predictions | asks one model, or several, what a new player would do first | the `claude` command, other models' if installed | `src/predict.js`, `src/question.md` |
 | Volunteer test | asks for consent, shows a screen, takes a tap, then asks three questions | the same pictures and the same question | `volunteer/` |
 | Script for other sites | the same measures for someone else's landing page and game | | `first-tap.js` |
-| Command | `node bin/first-tap.mjs report · size · compare · lab · predict · test · add` | | `bin/` |
+| Command | `node bin/first-tap.mjs report · size · compare · lab · promise · predict · test · add` | | `bin/` |
 
 One small file describes a site: its landing page, which control is Play, how its game says play has started, and the
 task put to models and volunteers. Visits are kept one per line and turned into counts. Every report and comparison
@@ -205,13 +228,10 @@ Its landing pages' counts and its launches are two separate lists, with differen
 side and never as one path. Add who comes back (`private/52in1/returns.sql`), and 52in1's and My Game Matrix's
 automated results for the same games where there are any.
 
-Put the ad, the landing page and the game's first screen side by side, and say whether each keeps the promise of the one
-before. The ads are in `../my-ai-marketing`.
-
 **Done when** one command makes the private report, the same rows given to 52in1's own report functions give the same
 counts, and the stages 52in1 can't see yet say unknown.
 
-**Show it:** the report's numbers and the three pictures, in chat.
+**Show it:** the report's numbers, in chat.
 
 ### 3. 52in1 counts the rest
 
@@ -221,8 +241,10 @@ other landing pages can wait until their ads run again.
 - the time until Play is usable, the first action, and Play pressed within five seconds;
 - every stage after Play, and 5, 15 and 60 seconds of active play as they are passed;
 - who comes back;
-- all of it **kept together by landing page, version, and first visit or not**. Separate totals can't say how many
-  *new* visitors reached 15 seconds. So the page, version and test travel with the visitor into the game;
+- all of it **kept together by landing page, version, way in, and first visit or not**. Separate totals can't say how
+  many *new* visitors reached 15 seconds, or which ad's visitors leave at the first screen. The way in is the ad's,
+  post's or link's own name, which 52in1's links already carry. Page, version, way in and test travel with the visitor
+  into the game;
 - the furthest mark, on the record 52in1 already keeps of each play. Totals alone can't show whether people who get
   further come back;
 - a pause and resume signal in that game, beside the start signal it already sends.
@@ -244,8 +266,9 @@ fast as before (`scripts/load-times.mjs` on it before and after, within its own 
 ### 4. Automated runs
 
 **Build** `lab` from `private/52in1/2026-12-20/walk.mjs`, which already does one path. It opens the path cold, as a
-phone that says it is one, slowed to phone speed, a few times over. It times every stage, takes a picture at each and
-at five seconds after arriving, and fails when a stage isn't reached. Set the speed against something real phones
+phone that says it is one, slowed to phone speed, a few times over. It times every stage, takes a picture at each,
+the game as it boots and the first moment of control among them, and at five seconds after arriving. It fails when a
+stage isn't reached. Set the speed against something real phones
 report with no person in it, such as the time to the game's page loading. Desktop can wait: most visitors are on
 phones.
 
@@ -254,15 +277,39 @@ report keeps it apart from players. It uses a local copy, never 52in1.com or a g
 
 **Show it:** the times with their spread, and the pictures looked at.
 
-### 5. Predictions
+### 5. The promise, from ad to first play
+
+**Build** `promise`. For one way in, it lays what brought people, the page, the game as it boots and the first moment
+of play side by side, and asks the questions in [The promise](#the-promise). The ads and posts, with their words,
+pictures and links, are in `../my-ai-marketing`. The rest are step 4's pictures, taken as a phone.
+
+Do it first for the paid ads and social posts that bring the most people now. Then do one of each other way in: a
+shared game link and its preview card, a search result, a friend's invite, a game's card on the front page, and Solo.
+
+You judge first. Step 6's models and step 7's volunteers then start from the ad or post, as a real visitor does, and
+say what they expected and whether they got it.
+
+**Done when**
+- every ad and post that brings people now, and one of each other way in, has a verdict for each hand-over, with its
+  pictures;
+- anything *broken* is either a lead for step 8 or, when the ad or post is what should change, a suggestion to the
+  owner with both pictures;
+- one command does it again, so a new ad, post, page or build can be checked before it goes out.
+
+**Show it:** the verdicts and pictures for the busiest way in, in chat.
+
+### 6. Predictions
 
 **Build** `predict`. It asks one model by default, and several or all of those installed when the creator says so.
 Each gets the same picture, the same task and how long the screen has looked like that, since a still can't show a
 wait. `--paste` prints the question for any chat and takes the reply back.
 
-Ask what a new player does **in the first five seconds**: tap one of these places, wait, or nothing, with the chances
-of all three adding up to 100. Then what might stop or delay them, how certain the answer is, and what it's least sure
-of.
+Start from what brought the person: show the ad or post first and ask what they'd expect to see and do after tapping
+it. Then, for each screen, ask whether this is it.
+
+For each screen, ask what a new player does **in the first five seconds**: tap one of these places, wait, or nothing,
+with the chances of all three adding up to 100. Then what might stop or delay them, how certain the answer is, and
+what it's least sure of.
 
 Taps come back in the picture's pixels. Send it at a size the model won't shrink (for Claude 4.7 and later, at most
 2,576 pixels on the long side and 4,784 blocks of 28 x 28). The command that worked on 2026-12-20:
@@ -284,16 +331,17 @@ up is asked for once more and then marked unknown.
 
 **Show it:** the predictions beside the pictures.
 
-### 6. The volunteer test
+### 7. The volunteer test
 
 **Build** `test`: a page that says what is kept and asks for consent, then shows one screen at a time, as the models
 saw it. **The tap comes first**: five seconds to tap, or say they'd wait, or do nothing. Then the screen goes and the
 questions come: what was it, what did you expect to happen, and what nearly stopped you? Asking sooner would change
-the tap. A volunteer sees a screen once, in one version. It is screens only: playing the live game would be measured
-by 52in1 as well.
+the tap. They see the ad or post first, as a real visitor does, and at the end say whether the game was what it
+showed. A volunteer sees a screen once, in one version. It is screens only: playing the live game would be measured by
+52in1 as well.
 
-Run it on the creator's own device, or share it as a plain page. The volunteer sees their answers as a code and sends it
-themselves, so there is no server. `add` brings a code in.
+Run it on the creator's own device, or share it as a plain page. The volunteer sees their answers as a code and sends
+it themselves, so there is no server. `add` brings a code in.
 
 Five to eight people on phones, who haven't seen the game, are enough to find problems. Forty put a number on it, give
 or take 15 points.
@@ -304,12 +352,12 @@ page for 52in1's busiest path is ready to share with a short invitation. Who to 
 
 **Show it:** the page looked at on a phone-sized screen, and its link if the owner has said yes to publishing it.
 
-### 7. One change, tested on new visitors
+### 8. One change, tested on new visitors
 
 **Choose** the stage that loses the most people and that one change could fix, from the steps before, with volunteers'
 answers if there are any. Don't wait for them. Write down the evidence, what would prove the idea wrong and what could
 get worse, in `private/52in1/`. If the best lead needs the owner's word, ask and hand the step over. Don't test a
-weaker one because it is allowed.
+weaker one because it is allowed. The change has to keep the promise that brought people, or mend a broken one.
 
 **Build** it in `../52in1` as a test of its own: versions dealt at random, at the same time, at the point where they
 start to differ, so the landing page's own test carries on. Fix the number of visits with `size` before it starts. It
@@ -320,7 +368,7 @@ goes live once step 3's counts are coming in. `compare` decides it, not 52in1's 
 
 **Show it:** the first counts for both versions.
 
-### 8. For other creators
+### 9. For other creators
 
 Keep this step small. 52in1 doesn't wait for it.
 
@@ -338,16 +386,18 @@ and a fresh agent, given only the README and the guide, gets a first report from
 
 **Show it:** the tests, the requests a visit makes, and the fresh agent's report.
 
-### 9. Read the results
+### 10. Read the results
 
 This step needs time and people, so it is handed over at first and picked up when they're in.
 
-- **The test**, with `compare`, on its date. Keep or drop the change, then do step 7 again with the next lead.
+- **The test**, with `compare`, on its date. Keep or drop the change, then do step 8 again with the next lead.
 - **The volunteers**: score each model against them.
 - **Whether the marks matter.** After a few weeks, see whether people who reach 15 and 60 seconds come back more than
   those who don't, and whether a change that raised the share brought more back. Too few to tell is an answer too. Say
   so.
-- If two tests in a row don't move the 15-second share, look again at who arrives and what the ad promised.
+- **Each way in**: which ad's, post's or link's visitors stop where. One that stops early at the first screen is a
+  promise to check again.
+- If two tests in a row don't move the 15-second share, look again at who arrives and what they were shown.
 
 ## What to try
 
@@ -359,7 +409,7 @@ Ideas to test, not findings.
 | before pressing Play | no idea what the game is, something else that looks like the button, a promise the ad made and the page doesn't keep | say what it is in one line, show real play, one main action, the ad's own words and picture |
 | while it loads | a long wait, no sign of progress | prepare only what the first minute needs, start once the page is usable, show real progress, a build that is ready sooner |
 | before they have control | menus, settings, an introduction, a countdown, a start button that looks unready | start a first visit in play with good defaults, make start the main thing as soon as it works |
-| before 5 seconds | an unclear first move, no response, not what the page showed | one clear objective, the control shown in words where it is used (many play without sound), an answer to the first input at once |
+| before 5 seconds | an unclear first move, no response, not what the page showed | **start them in what they were shown**, one clear objective, the control shown in words where it is used (many play without sound), an answer to the first input at once |
 | **before 15 seconds** | instructions that interrupt, failing at once | **the main action early, instructions later**, a first try that can't be failed |
 | before 60 seconds | no reason to go on | progress, a new challenge, a quick replay |
 | after one game | nothing leads on | one tap to another game like it, the score they just got, what's new when they return |
@@ -368,7 +418,7 @@ Ideas to test, not findings.
 
 | Part | Keeps | Never keeps | For |
 | --- | --- | --- | --- |
-| 52in1's totals, and the script for other sites | stages reached, times to a tenth of a second, the kind of first action, screen width group, page and version, first visit or not | ids, addresses, positions, keys, text | 90 days on 52in1; elsewhere as the creator decides |
+| 52in1's totals, and the script for other sites | stages reached, times to a tenth of a second, the kind of first action, screen width group, page, version and way in, first visit or not | ids, addresses, positions, keys, text | 90 days on 52in1; elsewhere as the creator decides |
 | 52in1's record of a play | one more thing: the furthest mark reached, where measuring is allowed | | as long as that record, which belongs to the player's browser or account |
 | Volunteer test | taps on the test's own screens, times, answers, whether they knew the game | names, addresses, device details | until its report is made, 90 days at most |
 | Predictions | the picture, the question, the answer, the model and the date | | with the site's results |
@@ -377,19 +427,20 @@ Ideas to test, not findings.
 - Volunteers are 18 or older and agree first. Their words are published only if they say so.
 - Creators' numbers and volunteers' answers never enter this repository. It is public.
 
-**What a volunteer reads first:** *You're helping to test a game's first minute. You'll see a few screens, one at a
-time, and tap where you would. Then we ask what you thought it was. We keep your taps, how long you took, your
-answers, and whether you knew the game, for 90 days at most. We don't ask your name and we don't keep anything about
-your phone. Close the page to stop. Nothing leaves your phone until you send it yourself, and we'll see whatever
-account you send it from. We won't publish your words unless you say we can. You need to be 18 or older.*
+**What a volunteer reads first:** *You're helping to test a game's first minute. You'll see an ad or a post, then a
+few screens, one at a time, and tap where you would. Then we ask what you thought it was and whether it was what the
+ad showed. We keep your taps, how long you took, your answers, and whether you knew the game, for 90 days at most. We
+don't ask your name and we don't keep anything about your phone. Close the page to stop. Nothing leaves your phone
+until you send it yourself, and we'll see whatever account you send it from. We won't publish your words unless you
+say we can. You need to be 18 or older.*
 
 **For 52in1's privacy page**, after the sentences on timing a launch, once the owner says yes: *On the pages our ads
 open, we count how many people see the page, with no cookie and nothing about you. When measuring is allowed, we also
 time how soon the page is ready and count your first action, whether this is your first visit, whether you play for 5,
 15 and 60 seconds in supported games, leaving out menus, pauses and time when the page is out of view, and whether you
-come back on another day that week. These are daily totals by page and game, kept for 90 days like the ones above. One
-thing is not a total: the record we keep of each play also notes which of those times you reached, so we can see
-whether players who get further come back. It stays as long as that record does.*
+come back on another day that week. These are daily totals by page, game and the ad or link that brought you, kept for
+90 days like the ones above. One thing is not a total: the record we keep of each play also notes which of those times
+you reached, so we can see whether players who get further come back. It stays as long as that record does.*
 
 ## Decisions
 
@@ -413,6 +464,8 @@ Made, and why:
 10. **52in1 keeps its own code** for measuring and shares the definitions and the test timelines, not the script.
 11. **Game portals' own signals wait until a creator asks.** CrazyGames' `gameplayStart` and `gameplayStop` mean
     nearly the same as control and pause, so adding them later is small.
+12. **The promise is checked from what brought people to the first moment of play.** The owner, 2026-12-20: an ad or
+    post has to match the page and the game as it boots, and so does every other way people come in.
 
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
@@ -425,8 +478,9 @@ The owner's to make. Work goes on at the default until then:
 | Question | Until then |
 | --- | --- |
 | The privacy sentences above, and counting the rest on 52in1 (step 3) | released switched off |
-| May the first test change the game, or which build Play opens, as well as 52in1's pages (step 7) | the step is handed over |
-| Publishing the volunteer page from this repository (step 6) | runs locally |
+| May the first test change the game, or which build Play opens, as well as 52in1's pages (step 8) | the step is handed over |
+| Changing an ad or post that shows something the game doesn't open on (step 5) | suggested, with both pictures |
+| Publishing the volunteer page from this repository (step 7) | runs locally |
 | Who to invite, and where | nobody is invited |
 | Releasing it as a package others install | not released |
 
@@ -442,6 +496,8 @@ The owner's to make. Work goes on at the default until then:
 - **Games that send no signal.** Their active play is unknown, never zero.
 - **An automated run that isn't what it seems.** Check what the game does differently for a phone before believing its
   time.
+- **An ad that shows more than a phone gets.** Compare it with the phone's own picture, not with the film it was cut
+  from.
 - **A test that reads well on day two.** Wait for its number.
 - **A model that sounds certain.** Score it against people.
 - **A faster start that people don't enjoy.** That is what the check at 60 seconds is for.
@@ -458,11 +514,12 @@ The owner's to make. Work goes on at the default until then:
 | 2 | 52in1's baseline, and who comes back | 1 | todo | |
 | 3 | 52in1 counts the rest | 1 | todo | |
 | 4 | Automated runs | 1 | todo | |
-| 5 | Predictions | 4 | todo | |
-| 6 | The volunteer test | 5 | todo | |
-| 7 | One change, tested on new visitors | 2, 3, 4, 5 | todo | |
-| 8 | For other creators | 1 | todo | |
-| 9 | Read the results | 6, 7 | todo | |
+| 5 | The promise, from ad to first play | 4 | todo | |
+| 6 | Predictions | 4, 5 | todo | |
+| 7 | The volunteer test | 5, 6 | todo | |
+| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | todo | |
+| 9 | For other creators | 1 | todo | |
+| 10 | Read the results | 7, 8 | todo | |
 
 ## Waiting
 
