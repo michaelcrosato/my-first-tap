@@ -28,6 +28,22 @@ On **Game builds**, choose A and B. The dropdowns show each version's builder or
 
 On **AI predictions**, the model buttons change who is guessing the next tap. Both predictors were given the very same Grand Torque pictures from the GPT-6.3 Astra persistent build. The picture stays fixed while the markers and explanation change. Use **Compare game builds** for a different game or builder.
 
+## Follow a mock ad
+
+Try [Ferry Go Rising](https://michaelcrosato.github.io/my-first-tap/dashboard/#campaigns?game=ferry) or [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#campaigns?game=engine).
+These examples are mock campaigns. They spend nothing and send no ad data.
+
+1. Choose a build and tap **Play now** in its ad. On the landing page, see how quickly you can find Play.
+2. Tap Play. Inspect the real menu screenshot, then choose **Show first move**. All four steps work with this repository alone. Only **Open game on 52in1** needs the public arcade.
+3. Change the build while staying on the same step. In my-3D2dge compare **New Game** with the standalone Emberdeep edition. Look for the different control sizes and black borders.
+4. Choose **Matches**, **Partly** or **Different**, then **Write a feedback note**. Save it to keep the build, step and choice. The choice alone lasts until you leave the preview.
+
+## Check performance
+
+[Open Speed checks](https://michaelcrosato.github.io/my-first-tap/dashboard/#speed), or choose **Check speed** in a campaign. Check the time before Play works, then the time from Play to control. The 15 bars start at the first move. Compare average speed with the longest gap. Select a row in **Compare builds** to see its exact picture and readings. Look under **All runs and test conditions** before drawing conclusions.
+
+No accounts, game files or extra software are needed to inspect the recorded runs. To time the mock pages on your computer, use `npm run bench:pages` after the browser install below. See [the test targets and setup](speed.md). The most useful follow-up is to see if a flagged delay or stall is also visible on a real phone. Mention your device type, the build and the action in **Give feedback**.
+
 ## A five-minute run
 
 | Open | Try | Check |

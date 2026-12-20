@@ -222,3 +222,5 @@ a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
   .forecast-labels{font-size:13px;gap:5px}
   .forecast-box{padding:16px}
 }
+
+.quick-checks{margin:var(--gap) 0}

@@ -1,0 +1,50 @@
+{
+  "ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136": {
+    "entry": "8fa03632dc2023d9949f4e3d8f3023776e3546f3c26b7600db41c1499673f506",
+    "control": "05616e70615fdbb05a15714f9d14a0dfbb06d7678b334f4f05114ace5d89e97b"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544": {
+    "entry": "fb579ec9835d92399b520c1c26cea0c527cae4d21dc9cc4c3c8663dcd56a704c",
+    "control": "80cd96c2166c67a6030fb90b6c4094b199eae109335c7c7f5e8e7c3561d90e9c"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659": {
+    "entry": "8babfd08b0647b164c716d431791057bb57b89f6ac9866893839ffd50b2cb805",
+    "control": "fd3f144a6bb22a82c7c927e74377a43c368a216ac949366300ea4b3489c4ef69"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541": {
+    "entry": "aea25c310db2b91d5005cc74510bf46de6fe42decabebbf76e83564213c8799c",
+    "control": "78a1f4c80d199923a4fd1e95f250e25e796984b2f4832228c488fb481ed58890"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927": {
+    "entry": "515ec9bbeca89562343f98a301120824c1d28b479b0e94118cbe477344b157f4",
+    "control": "114f07bc2c561f2010d8d347acccb7468192b7ca57d975a80232882c7dcc8edc"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550": {
+    "entry": "1e4896409edbde4b6c740d0b1b246eaa3ed9e3d93460edb4e8bb3d687ce02456",
+    "control": "c3d469be5c7d6bc5dcf9abb3d692cf734e5d48a0ea498b4181a4d37fda67af20"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547": {
+    "entry": "df8e328c2a0a0c9dc2e8170aecbadd9fd8d8eeb52933106c2266db121c68adb7",
+    "control": "7af6532fa38656275faccb5e55705ee8e7f1acc61a3551e85c5e859ac4d76186"
+  },
+  "ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702": {
+    "entry": "6bf956494ae5049a951de66d832f0f8d21e6dde28cdbee619dc815599223f1d9",
+    "control": "b7e3a5f26e2a48609d33cd0a3506a2a3724d7a03bc5ad4a266ce7552866963ac"
+  },
+  "ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635": {
+    "entry": "ef53c59060b90379feecebb894473d08ef9ccd4eee01dfa8b588b18f95343818",
+    "control": "b6a3a12815475c0e1e13114bf6cdec9421b3fafb8ab4ce6511c0a84d5e78ab0d"
+  },
+  "ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632": {
+    "entry": "6f6ea1f64d284af8b7354cd6f46fc9bb169b0fe84c22c93dac0212e31a7a0d7b",
+    "control": "b3792d1f13d63c3627dd23daf11c464b2d73a389afd6319bfe67117819527f52"
+  },
+  "my-3d2dge": {
+    "entry": "656a21baf8f1576e8fe7f9df47755032e3c4784af153ffca42dfba84ed616999",
+    "control": "a00e5c889669324bf22cf1f73c3c9076db29f6c74c0c7ab901fbfffc3825c619"
+  },
+  "drive-emberdeep-foundry": {
+    "entry": "789197a744c6c16c6dd62f770a8c3c133e22e19a041781a921512ee39ba01ff6",
+    "control": "336cbbce35cf5d4feaa0a48c6d7675b9193fcc5ef769a1b0c9e616c7f770412c"
+  }
+}

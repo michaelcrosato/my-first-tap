@@ -74,6 +74,7 @@ export async function mountBuilds(panel, feedback, current) {
         <div class="build-heading"><h2></h2><span class="build-scene" data-side="${letter}"></span></div>
         <button class="build-photo" type="button" data-zoom="${i}"></button>
         <div class="build-credit"><p></p><a target="_blank" rel="noreferrer">Open on 52in1 ↗</a></div>
+        <div class="build-extras"><a data-ad>Mock ad →</a><a data-speed>Speed →</a></div>
       </article>`).join('')}</div>
     <div class="build-notes"><p data-note></p>
       <div class="build-links"><button class="outline" data-share>Copy comparison link</button>
@@ -154,6 +155,11 @@ export async function mountBuilds(panel, feedback, current) {
       card.querySelector('.build-scene').textContent=f.label;
       const link=card.querySelector('a');
       link.href=b.link;
+      const ad=card.querySelector('[data-ad]'), speed=card.querySelector('[data-speed]');
+      ad.hidden=family==='race';
+      ad.href='#campaigns?build='+b.id;
+      speed.hidden=family==='race' && b.id!==choices[0].id;
+      speed.href='#speed?build='+b.id;
       link.setAttribute('aria-label','Open '+title(b)+' by '+credit(b)+' on 52in1');
     });
     get('[data-note]').textContent=family==='engine'?

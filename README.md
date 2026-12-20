@@ -15,6 +15,8 @@ be useful on its own to anyone who makes a game, a website or an app.
 No login or coding tools are needed.
 
 - **Two people and one phone?** [Start the ferry test](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry&pair=1). Take a five-second turn each before comparing your choices.
+- [Try the Ferry Go Rising mock ad](https://michaelcrosato.github.io/my-first-tap/dashboard/#campaigns?game=ferry) or [the my-3D2dge mock ad](https://michaelcrosato.github.io/my-first-tap/dashboard/#campaigns?game=engine). Follow it to a landing page, menu and first move. Switch builds at any step.
+- [Check speed](https://michaelcrosato.github.io/my-first-tap/dashboard/#speed). See where loading takes too long or drawing stalls during 15 seconds of play. These are automated phone checks. [See how to repeat them](docs/speed.md).
 - [Compare game builds](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds). Switch between the Opus 5.5 xhigh ferry and other builds, or explore [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=engine). Each build has its own screenshots and link.
 - **To measure play time**, select **Start your playtest**, then **Play with a report**. Play Night Lights for 15 seconds and open **View my results**.
 

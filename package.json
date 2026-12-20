@@ -16,6 +16,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "start": "node dashboard/serve.mjs",
     "build:pages": "node dashboard/build.js",
+    "bench:pages": "node tools/bench/pages.mjs",
     "test:team": "node test/browser/checks.mjs"
   },
   "devDependencies": {

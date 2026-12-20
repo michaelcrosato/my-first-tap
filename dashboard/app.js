@@ -6,6 +6,8 @@ import { renderReport } from './src/render.js';
 
 const byId = id => document.getElementById(id);
 const path = {
+  speed:'M3 18a10 10 0 1 1 18 0M12 14l5-6M5 18h14M12 13a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+  ad:'M3 8h5l11-5v16L8 14H3zM8 8v6M5 14l2 7h4l-2-6M22 9v4',
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   layers:'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
   game:'M8 6h8q4 0 5 5l1 6q-1 5-5 1l-2-2H9l-2 2q-4 4-5-1l1-6q1-5 5-5M6 11h4M8 9v4M15 12h.1M18 10h.1',
@@ -24,16 +26,17 @@ const icon = key => '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><
 const nav = {
   overview:['Overview','overview'], builds:['Game builds','layers'], 'night-lights':['Play the demo','game'],report:['Your results','report'],
   promise:['Ad vs. game','picture'],predictions:['AI predictions','target'],volunteers:['Volunteer practice','people'],
+  campaigns:['Mock campaigns','ad'],speed:['Speed checks','speed'],
   'split-test':['A/B testing','split'],feedback:['Give feedback','message'],guide:['Testing guide','book'],
 };
 const groups = [
-  ['', ['overview']], ['Try a visit',['night-lights','report','builds']],
+  ['', ['overview']], ['Try a visit',['night-lights','report','builds','campaigns','speed']],
   ['Grand Torque',['promise','predictions','volunteers','split-test']], ['Team',['feedback']],
 ];
 const panel = byId('panel');
 const menu = byId('menu');
 const visitKey = 'first-tap:practice';
-let buildNotes = '', pageNumber=0;
+let buildNotes = '', exampleNotes = '', pageNumber=0;
 let visit = null, cleanup, route, previous, custom, reportMode, frame;
 try { visit = JSON.parse(sessionStorage.getItem(visitKey)); if (visit) readRows([visit]); } catch { visit = null; }
 
@@ -103,6 +106,10 @@ function overview() {
       </a>
       ${link('builds?game=ferry&pair=1','Two-person test','outline')}
     </section>
+    <div class="next-row quick-checks">
+      <a class="panel next" href="#campaigns">${icon('ad')}<div><h3>Try a mock ad</h3><p>Follow Ferry Go Rising or my-3D2dge from ad to first move.</p></div>${icon('arrow')}</a>
+      <a class="panel next" href="#speed">${icon('speed')}<div><h3>Check game speed</h3><p>See loading times and stalls in the first 15 seconds.</p></div>${icon('arrow')}</a>
+    </div>
     <section class="routes">
       <div class="section-title">
         <div><h2>From ad to first race</h2><p>Grand Torque · Screenshot review</p></div>
@@ -368,7 +375,7 @@ function review(key) {
   };
   const page='review/'+key+'.html';
   panel.innerHTML = `<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
-    ${key==='promise'?link('builds?game=race','Compare game builds','btn'):''}
+    ${key==='promise'?link('builds?game=race','Compare game builds','btn')+link('campaigns','Try mock ads','text-link')+link('speed','Check speed','text-link'):''}
     ${external(page,'Open full screen')}</div>
     <iframe class="viewer" src="${page}" title="${nav[key][0]}"></iframe>`;
 }
@@ -379,6 +386,8 @@ function guide(){
       <p>Two people are enough for a practice run. Take turns testing and observing. Compare what you expected, then log a note. Keep those observations separate from the volunteer study.</p>
       <ol class="steps">
         <li><a href="#builds">Compare game builds</a>. Choose two builds, or <a href="#builds?game=ferry&pair=1">start the ferry test without previewing it</a>. Each person gets one picture for five seconds. Pass the phone between turns, then discuss the two choices.</li>
+        <li><a href="#campaigns">Try a mock campaign</a>. Tap through the ad, landing page, menu and first move. Switch the build at the same step to compare pictures.</li>
+        <li><a href="#speed">Check speed</a>. Compare the time to control with the game's first 15 seconds. Open the runs to find a stall. These are automated phone checks.</li>
         <li><a href="#night-lights">Play Night Lights</a>. Choose Play with a report and make moves for at least 15 seconds. Try Pause, then Resume.</li>
         <li><a href="#report">Check your visit</a>. Pause and check that the clock stays still. The puzzle starts directly, so finding Play is unmeasured. Compare with the sample report.</li>
         <li><a href="#promise">Review Grand Torque</a>. Compare the ad to the first race. Mark any promise you think is broken and write why.</li>
@@ -397,7 +406,7 @@ function guide(){
 async function render() {
   const slug=location.hash.slice(1).split('?')[0];
   const key=Object.hasOwn(nav,slug) ? slug : 'overview';
-  if (key===route && key!=='builds') return;
+  if (key===route && !['builds','campaigns','speed'].includes(key)) return;
   if (route==='promise' && panel.querySelector('iframe')?.contentDocument?.body?.hasAttribute('data-unsaved')) {
     if (!confirm('Leave this review and discard edits? Choose Cancel to export your notes first.')) {
       history.replaceState(history.state,'','#promise');
@@ -423,6 +432,16 @@ async function render() {
   if (key==='report') await reports();
   if (key==='guide') guide();
   if (['promise','predictions','volunteers'].includes(key)) review(key);
+  if (key==='campaigns' || key==='speed') {
+    exampleNotes='';
+    try {
+      const mount=key==='campaigns' ? (await import('./campaigns.js')).mountCampaigns : (await import('./speed.js')).mountSpeed;
+      if (page!==pageNumber) return;
+      await mount(panel,new URLSearchParams(location.hash.split('?')[1]),text=>{exampleNotes=text;},()=>page===pageNumber);
+    } catch {
+      if (page===pageNumber) panel.innerHTML='<p class="lead">This example could not load. Check the connection and reload.</p>';
+    }
+  }
   if (key==='builds') {
     buildNotes='';
     try {
@@ -435,7 +454,7 @@ async function render() {
       if(page===pageNumber) panel.innerHTML='<p class="lead">The build gallery could not load. Check the connection and reload the page.</p>';
     }
   }
-  if (key==='feedback') cleanup=mountFeedback(panel,{steps:previous==='builds' ? buildNotes : '',context:({'night-lights':'Night Lights',report:'Report',promise:'Promise',predictions:'Predictions',volunteers:'Volunteers','split-test':'Split test'})[previous] || nav[previous]?.[0] || 'Overview'});
+  if (key==='feedback') cleanup=mountFeedback(panel,{steps:previous==='builds' ? buildNotes : ['speed','campaigns'].includes(previous) ? exampleNotes : '',context:({'night-lights':'Night Lights',report:'Report',promise:'Promise',predictions:'Predictions',volunteers:'Volunteers','split-test':'Split test'})[previous] || nav[previous]?.[0] || 'Overview'});
   if (key==='split-test') {
     const {mountSplit}=await import('./split.js');
     if(route===key) cleanup=mountSplit(panel);

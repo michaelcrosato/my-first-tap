@@ -1,0 +1,64 @@
+*{box-sizing:border-box}
+:root{font:16px/1.45 system-ui,sans-serif;color-scheme:light}
+body{--paper:#fff9eb;--ink:#092e38;--soft:#3b5f61;--accent:#ffcd51;--rule:#d9ddcc;--ground:#dcefe9;--button:#0a4751;--label:#ffe391;--display:system-ui,sans-serif;margin:0;color:var(--ink);background:var(--paper)}
+body.ember{--paper:#141320;--ink:#fff1ce;--soft:#c9bed8;--accent:#ffb84d;--rule:#423951;--ground:#201d2e;--button:#342945;--label:#fcb867;--display:Georgia,serif;color-scheme:dark}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #168aff;outline-offset:3px}
+a:hover strong,.back:hover{text-decoration:underline}
+small{font-size:12px;line-height:1.3}
+p,h1{margin:0}
+.draft{color:#39524f;background:#e7efec;padding:7px 12px;text-align:center;font-size:11px;letter-spacing:1.1px;font-weight:750;text-transform:uppercase}
+.mark,.ad-button,.pill,.cta{display:flex;align-items:center}
+.mark{justify-content:space-between;gap:12px}
+.mark>span{font-weight:1000;letter-spacing:-1.5px;font-size:23px;line-height:1}
+.mark>span span{font-size:.74em;letter-spacing:-1.2px}
+.mark small{text-align:right;max-width:75%;font-weight:600;color:var(--soft)}
+.ad{background:var(--ground)}
+.post{max-width:490px;margin:clamp(12px,4vw,34px) auto;background:var(--paper);overflow:hidden;border-radius:17px;box-shadow:0 12px 32px #091f2b12}
+header{padding:19px 20px}
+.post p{padding:0 20px 17px;font-size:15px}
+.creative,.cover{display:block;position:relative;overflow:hidden;background:#0b2731}
+.creative{aspect-ratio:1/1.02;color:#fff}
+.art,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{background:linear-gradient(0deg,#06182efc 0%,#06182e9e 26%,transparent 63%)}
+.ember .shade{background:linear-gradient(0deg,#170d29fc 0%,#1c0926bc 26%,transparent 60%)}
+.slogan{position:absolute;inset:auto 7% 7%}
+.slogan b,.cover span,.instruction b{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:850}
+.slogan b,.cover span{border-radius:4px;background:var(--label);color:#19222d;display:inline-block;padding:5px 10px}
+h1{font:920 clamp(34px,10.8vw,55px)/1 var(--display);letter-spacing:-.045em;text-wrap:balance}
+.ember h1{font-weight:bold;letter-spacing:-.035em}
+.slogan h1{margin-top:11px}
+.ad-button{padding:18px 19px;gap:10px;justify-content:space-between}
+.ad-button small{display:block;color:var(--soft)}
+.ad-button strong{font-size:18px;line-height:1.2;letter-spacing:-.6px;display:block;margin-top:3px}
+.pill,.cta{gap:7px;justify-content:center;font-weight:820;min-height:48px;padding:11px 15px;border-radius:10px}
+.pill{background:var(--accent);color:#162938;font-size:15px;white-space:nowrap}
+.cta{background:var(--accent);color:#241a12;min-height:56px;font-size:18px;line-height:1.2;text-align:center;box-shadow:0 4px 0 #c78527}
+.cta:hover,.ad-button:hover .pill{filter:brightness(1.07)}
+.by,.small{color:var(--soft);font-size:12px;text-align:center}
+.post .by{padding:0 16px 18px}
+.site{width:min(100%,1050px);margin:auto}
+.cover{height:clamp(174px,36svh,396px)}
+.cover span{position:absolute;left:19px;bottom:16px;box-shadow:0 4px 13px #01041235}
+.ember .cover .art{object-position:50% 47%}
+.sell{padding:24px 22px 18px}
+.sell>h1+p{color:var(--soft);margin:10px 0 20px;font-size:17px}
+.sell .small{margin:15px 0}
+.instruction{padding:15px 0;border-top:1px solid var(--rule);margin-top:18px}
+.instruction p{margin-top:5px;font-size:15px}
+.instruction b{color:var(--soft)}
+.sell .by{text-align:left}
+.still main{display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;max-width:460px;margin:auto;padding:12px 14px}
+.still-image{max-width:100%;display:block}
+.still-image img{display:block;max-height:calc(100svh - 228px);width:auto;min-height:246px;max-width:100%;height:auto;object-fit:contain;border-radius:7px}
+.still .cta{width:100%;min-height:47px;font-size:16px}
+.still p{font-size:14px;max-width:325px}
+.back{display:flex;align-items:center;min-height:42px;font-size:14px;text-decoration:underline}
+@media(max-width:510px){.post{margin:12px}.ad-button{padding:15px}.pill{font-size:14px;padding:9px 10px}.post p{padding-inline:16px}.creative{max-height:54svh}.slogan h1{font-size:clamp(31px,9.4vw,44px)}}
+@media(min-width:760px){.site{display:grid;grid-template-columns:1.05fr 1fr;gap:0 3vw;padding:0 3vw 32px}.site header{grid-column:1/-1;padding:28px 0}.cover{border-radius:18px;height:clamp(425px,64svh,630px)}.sell{align-self:center;padding-inline:4px}}
+@media(max-height:600px){.cover{height:30svh;min-height:122px}.site header{padding:12px 16px}.sell{padding:13px 16px}.sell>h1+p{font-size:15px;margin:6px 0 12px}.sell h1{font-size:32px}.cta{min-height:48px}}
+/* Crop the simulated ad and its hero inside the game HUD. Rehearsal
+   screenshots of the actual controls always retain the whole screen. */
+.ferry .creative .art,.ferry .cover .art{top:-14%;height:128%}
+@media(max-width:350px){.post header{padding:13px 15px}.post p{font-size:14px;padding-bottom:12px}.ad-button{padding:13px 12px;gap:7px}.ad-button small{font-size:11px}.pill{padding:8px}.post .by{padding-bottom:13px}}
+.still-links{display:flex;align-items:center;gap:8px 15px;justify-content:center;flex-wrap:wrap}.still-links a{font-size:13px}

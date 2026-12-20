@@ -1,0 +1,491 @@
+{
+  "kind": "automated",
+  "date": "2026-12-20",
+  "profile": {
+    "device": "Pixel 7",
+    "width": 412,
+    "height": 839,
+    "cpu": 1.35,
+    "mbps": 15,
+    "latency": 70,
+    "browser": "Chromium 160.0.8195.19"
+  },
+  "cases": [
+    {
+      "id": "ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 280,
+          "usable": 264.69999998807907,
+          "loaded": 6341.800048828125,
+          "control": 8249.699951171875,
+          "renderer": "WebGPU",
+          "frames": [
+            54,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            57,
+            52,
+            60
+          ],
+          "worst": 221.19999998807907,
+          "p95": 17.5,
+          "stalls": 1,
+          "worstAt": 12948
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 272,
+          "usable": 247.69999998807907,
+          "loaded": 4031.900146484375,
+          "control": 5272.400146484375,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            50,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "worst": 201.19999998807907,
+          "p95": 20,
+          "stalls": 1,
+          "worstAt": 8681
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 276,
+          "usable": 258,
+          "loaded": 4810.499755859375,
+          "control": 5978.599853515625,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            49,
+            60,
+            60,
+            60,
+            60,
+            53
+          ],
+          "worst": 213.70000004768372,
+          "p95": 17.600000023841858,
+          "stalls": 2,
+          "worstAt": 9442
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 280,
+          "usable": 268.80000001192093,
+          "loaded": 4306.89990234375,
+          "control": 5156.89990234375,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            49,
+            62,
+            60,
+            60,
+            60,
+            60,
+            56
+          ],
+          "worst": 190.5,
+          "p95": 19.399999976158142,
+          "stalls": 1,
+          "worstAt": 8810.099999964237
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 268,
+          "usable": 253.19999998807907,
+          "loaded": 4094.199951171875,
+          "control": 5284.800048828125,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            50,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "worst": 203.5,
+          "p95": 21.5,
+          "stalls": 1,
+          "worstAt": 9074.399999976158
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 272,
+          "usable": 252.69999998807907,
+          "loaded": 4149.10009765625,
+          "control": 5090,
+          "renderer": "WebGPU",
+          "frames": [
+            59,
+            60,
+            60,
+            60,
+            60,
+            59,
+            59,
+            60,
+            60,
+            49,
+            58,
+            59,
+            58,
+            57,
+            58
+          ],
+          "worst": 207.30000001192093,
+          "p95": 23.80000001192093,
+          "stalls": 1,
+          "worstAt": 9302.099999964237
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 288,
+          "usable": 276.5999999642372,
+          "loaded": 3861.7001953125,
+          "control": 4443.900146484375,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            50,
+            60,
+            60,
+            60,
+            60
+          ],
+          "worst": 204.70000004768372,
+          "p95": 17.80000001192093,
+          "stalls": 1,
+          "worstAt": 10097.299999952316
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 264,
+          "usable": 241.5,
+          "loaded": 3926,
+          "control": 4387.89990234375,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            54,
+            60,
+            60,
+            60,
+            60,
+            60,
+            56,
+            60
+          ],
+          "worst": 135,
+          "p95": 17.100000023841858,
+          "stalls": 1,
+          "worstAt": 7848.600000023842
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 296,
+          "usable": 282.7999999523163,
+          "loaded": 3843.800048828125,
+          "control": 7047.800048828125,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            53,
+            60,
+            60,
+            60,
+            60,
+            57,
+            59,
+            60
+          ],
+          "worst": 146.5999999642372,
+          "p95": 17.80000001192093,
+          "stalls": 1,
+          "worstAt": 7448.900000035763
+        }
+      ]
+    },
+    {
+      "id": "ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 264,
+          "usable": 253.89999997615814,
+          "loaded": 5714.2001953125,
+          "control": 8578.10009765625,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            59,
+            60,
+            61,
+            60,
+            50,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            53,
+            60
+          ],
+          "worst": 191.5,
+          "p95": 18.899999976158142,
+          "stalls": 2,
+          "worstAt": 6665.5
+        }
+      ]
+    },
+    {
+      "id": "my-3d2dge",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 288,
+          "usable": 254.5999999642372,
+          "loaded": 6350.900146484375,
+          "control": 9603.000244140625,
+          "renderer": "Canvas 2D",
+          "frames": [
+            40,
+            44,
+            45,
+            43,
+            42,
+            42,
+            42,
+            43,
+            46,
+            47,
+            47,
+            48,
+            47,
+            46,
+            46
+          ],
+          "worst": 60.40000003576279,
+          "p95": 25,
+          "stalls": 0,
+          "worstAt": 457.0999999642372
+        }
+      ]
+    },
+    {
+      "id": "drive-emberdeep-foundry",
+      "arm": null,
+      "runs": [
+        {
+          "lcp": 300,
+          "usable": 288.9000000357628,
+          "loaded": 4035.400146484375,
+          "control": 5902.2001953125,
+          "renderer": "Canvas 2D",
+          "frames": [
+            59,
+            61,
+            60,
+            60,
+            59,
+            61,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "worst": 23.900000035762787,
+          "p95": 17.30000001192093,
+          "stalls": 0,
+          "worstAt": 8948.699999988079
+        }
+      ]
+    },
+    {
+      "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233",
+      "arm": "a",
+      "runs": [
+        {
+          "lcp": 320,
+          "usable": 303,
+          "loaded": 5442.699951171875,
+          "control": 16779.60009765625,
+          "renderer": "WebGPU",
+          "frames": [
+            60,
+            60,
+            60,
+            60,
+            59,
+            61,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            58,
+            60
+          ],
+          "worst": 56.80000001192093,
+          "p95": 18.30000001192093,
+          "stalls": 0,
+          "worstAt": 13081.699999988079
+        }
+      ]
+    },
+    {
+      "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233",
+      "arm": "b",
+      "runs": [
+        {
+          "lcp": 300,
+          "usable": 278.39999997615814,
+          "loaded": 5401.89990234375,
+          "control": 16615,
+          "renderer": "WebGPU",
+          "frames": [
+            59,
+            58,
+            61,
+            60,
+            60,
+            60,
+            59,
+            60,
+            59,
+            61,
+            60,
+            57,
+            61,
+            60,
+            60
+          ],
+          "worst": 60.30000001192093,
+          "p95": 18.69999998807907,
+          "stalls": 0,
+          "worstAt": 11582.5
+        }
+      ]
+    }
+  ]
+}

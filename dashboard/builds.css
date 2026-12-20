@@ -115,3 +115,8 @@
   .build-card label b{width:26px;height:32px}
   .build-card select{padding-inline:1px;font-weight:600;letter-spacing:-.3px}
 }
+
+.build-extras{display:flex;gap:6px 15px;align-items:center;flex-wrap:wrap}
+.build-extras a{font-size:14px;font-weight:650;display:inline-flex;align-items:center;min-height:40px;text-decoration:none}
+.build-extras a:hover{text-decoration:underline}
+@media(max-width:590px){.build-extras{gap:0 10px}.build-extras a{font-size:13px;min-height:36px}}

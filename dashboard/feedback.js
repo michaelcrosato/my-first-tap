@@ -2,7 +2,7 @@ import { conflicts, resolveEdits, reviewEdits } from './feedback-import.js';
 
 // Notes stay out of the visit, volunteer and prediction reports. A key links
 // revisions of one note across exports. It identifies no person or device.
-const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Testing guide','Other'];
+const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Mock campaigns','Speed checks','Testing guide','Other'];
 const types = ['Issue','Idea','Comment'];
 const priorities = ['Normal','High','Low'];
 const statuses = ['Open','Verified','Fixed'];
@@ -191,7 +191,7 @@ export function mountFeedback(container,{context,steps} = {}) {
     editing = note ?? null;
     form.reset();
     fields.feature.value = note?.feature ?? defaults;
-    autoSteps = !note && defaults==='Game builds' && !!steps;
+    autoSteps = !note && ['Game builds','Mock campaigns','Speed checks'].includes(defaults) && !!steps;
     if (autoSteps) fields.steps.value = steps;
     if (note) for (const k of ['type','priority','text','steps','expected']) fields[k].value = note[k];
     find('form details').open = fields.type.value === 'Issue' || !!(note?.steps || note?.expected);
@@ -311,7 +311,7 @@ export function mountFeedback(container,{context,steps} = {}) {
   };
   form.onchange = event => {
     if (event.target===fields.feature && autoSteps) {
-      fields.steps.value=fields.feature.value==='Game builds' ? steps : '';
+      fields.steps.value=fields.feature.value===defaults ? steps : '';
       fields.steps.style.height=fields.steps.value ? Math.min(190,fields.steps.scrollHeight + 2)+'px' : '';
     }
     if (event.target.name === 'type' && !fields.steps.value && !fields.expected.value)

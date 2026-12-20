@@ -2,9 +2,11 @@
 // enumerate the project or serve a path supplied by a browser.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { buildStudyPages, practicePage, predictionSummary } from './study.js';
 import { buildFiles } from './catalog.js';
+import { campaign, pathFor } from './campaign-pages.js';
 import { gamePages } from './game.js';
 import { report } from '../src/report.js';
 import { readRows } from '../src/deltas.js';
@@ -32,10 +34,26 @@ export function pages() {
   for (const name of ['start-a.png','start-b.png']) {
     files.set('images/'+name,readFileSync(new URL('./images/'+name, import.meta.url)));
   }
-  for (const name of ['app.js','style.css','feedback.js','feedback-import.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css']) {
+  const screenHashes = JSON.parse(read('dashboard/data/screens.json'));
+  const digests = new Set();
+  files.set('campaign.css',read('dashboard/campaign.css'));
+  files.set('speed.json',read('dashboard/data/speed.json'));
+  for (const build of JSON.parse(files.get('catalog.json'))) {
+    if (build.family === 'race') continue;
+    for (const stage of ['entry','control']) {
+      const file = 'images/screens/'+build.id+'/'+stage+'.png';
+      const picture = readFileSync(new URL(file,import.meta.url));
+      const digest = createHash('sha256').update(picture).digest('hex');
+      if (screenHashes[build.id]?.[stage] !== digest || digests.has(digest)) throw Error('Check the phone screenshot for '+file);
+      digests.add(digest);
+      files.set(file,picture);
+    }
+    for (const [name,html] of Object.entries(campaign(build))) files.set(pathFor(build.id)+name,html);
+  }
+  for (const name of ['app.js','style.css','feedback.js','feedback-import.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css','campaigns.js','campaigns.css','speed.js','speed.css']) {
     files.set(name, read('dashboard/'+name));
   }
-  for (const name of ['clock.js','counts.js','deltas.js','stats.js','compare.js','report-input.js','render.js','report.css']) {
+  for (const name of ['clock.js','counts.js','deltas.js','stats.js','performance.js','compare.js','report-input.js','render.js','report.css']) {
     files.set('src/'+name,read('src/'+name));
   }
   for (const [key,html] of Object.entries(buildStudyPages())) files.set(key.slice(1)+'.html',html);

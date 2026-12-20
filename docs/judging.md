@@ -52,6 +52,9 @@ Show **Too early** under the made-up examples. Finish on [Give feedback](https:/
 
 ## Questions judges may ask
 
+- **How do you tell a slow start from a slow game?** Open [Speed checks](https://michaelcrosato.github.io/my-first-tap/dashboard/#speed).
+  Time the page, the Play button and the wait for control separately. Then watch the first 15 seconds of actual movement. A fast average can still hide a freeze. These lab checks suggest what to investigate. Only a live test can tell us whether a change helps players.
+- **What if a game has no ad?** Open [Mock campaigns](https://michaelcrosato.github.io/my-first-tap/dashboard/#campaigns). Try a ferry ad and change builders while staying on the same step. Every menu and first move belongs to its selected build.
 - **How do you know why someone left?** The funnel tells us where. Predictions suggest explanations.
   Volunteers describe expectations. Random assignment tests whether a specific change helps.
 - **Why 15 seconds?** It is a practical early checkpoint. Returning between 12 hours and seven days

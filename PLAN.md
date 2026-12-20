@@ -525,6 +525,11 @@ Made, and why:
     simulator, which opens on a made-up early read. See the [second full review](docs/code-review.md)
     for the remaining creator, clock, permissions and screen decisions.
 
+28. **Rehearse the promise on games without ads.** Use a clearly labelled mock campaign for each ferry and
+    engine edition. Keep the actual menu and first playable screenshot with that build. Time the landing,
+    first control and game canvas during verified input separately. The [speed flags](docs/speed.md) are
+    lab checks. They can identify a stalled screen, but cannot tell us that a player quit or why.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -568,8 +573,8 @@ Remaining decisions for the owner. Work continues with the choices below.
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors, [report validation](docs/dashboard-feedback.md#retest-on-20-december-2026) and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
 | 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` and visibility fixes `d2e8162b` and `6af4ec84`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
-| 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab` with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
-| 5 | The promise, from ad to first play | 4 | done | [Build gallery](docs/team.md#switch-games-and-builders), [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
+| 4 | Automated runs | 1 | done | [Speed flags and first 15 seconds](docs/speed.md), [Cold runs](docs/lab.md), `lab` with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
+| 5 | The promise, from ad to first play | 4 | done | [Mock campaigns](docs/team.md#follow-a-mock-ad), [Build gallery](docs/team.md#switch-games-and-builders), [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Screen retests](docs/ui-review.md), [blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Separate two-person practice](docs/team.md#start-with-two-people), [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
 | 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | done | 52in1 `a01ed451`, reopening check `c52473c8` · both starts live, [preview instructions](docs/team.md#check-the-live-starts-on-a-second-phone). Both groups received real assignments. The first private snapshot is in `private/52in1/first-counts/`. |
