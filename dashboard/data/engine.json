@@ -1,0 +1,68 @@
+[
+  {
+    "id": "my-3d2dge",
+    "family": "engine",
+    "title": "my-3D2dge",
+    "model": "Claude Opus 5.5",
+    "effort": "xhigh",
+    "version": "0.182.0",
+    "buildPath": "games/my-3d2dge-v0.182.0.html",
+    "link": "https://52in1.com/g/my-3d2dge-tt9f",
+    "frames": [
+      {
+        "file": "images/builds/my-3d2dge/0.jpg",
+        "label": "Top-down yard",
+        "alt": "The Wanderer stands by the chest exercise in the riverside playground.",
+        "sha256": "e0d7fca17a94392d2c8949416963af8b4fe7a23f087c586b0f13f6dd4f855601",
+        "source": "games/my-3d2dge-v0.182.0.html"
+      },
+      {
+        "file": "images/builds/my-3d2dge/1.jpg",
+        "label": "Side course",
+        "alt": "The Wanderer jumps beside the Jumps sign in the side-view playground.",
+        "sha256": "ddd8f47b28bedd191a955392f205ca6393d5b2042012d38b30424f8be3fee26d",
+        "source": "games/my-3d2dge-v0.182.0.html"
+      },
+      {
+        "file": "images/builds/my-3d2dge/2.jpg",
+        "label": "Engine home",
+        "alt": "The Emberdeep title screen in my-3D2dge v0.182.0 offers Play Together, Gallery and To Check.",
+        "sha256": "e6597eb23a9f38ef33b48094a6804bc75d7b946af554d26c51868bdd85e54f90",
+        "source": "games/my-3d2dge-v0.182.0.html"
+      }
+    ]
+  },
+  {
+    "id": "drive-emberdeep-foundry",
+    "family": "engine",
+    "title": "Emberdeep",
+    "model": "Claude Opus 5.5",
+    "effort": null,
+    "version": null,
+    "buildPath": "games/drive-emberdeep-foundry/index.html",
+    "link": "https://52in1.com/g/emberdeep-3j57",
+    "frames": [
+      {
+        "file": "images/builds/drive-emberdeep-foundry/0.jpg",
+        "label": "Emberhold",
+        "alt": "The standalone game opens in Emberhold beside a glowing blue town fountain.",
+        "sha256": "4a185da001dbf3084366c57005a508636acd757325972599df1b1cf62fdef7bb",
+        "source": "games/drive-emberdeep-foundry/index.html"
+      },
+      {
+        "file": "images/builds/drive-emberdeep-foundry/1.jpg",
+        "label": "Proving Grounds",
+        "alt": "The first wave begins in the standalone arena beneath the Foundry shortcut.",
+        "sha256": "5c1175df0591ef9ae96475aa7d9f07ebdd309326531764137a3d6752df83a534",
+        "source": "games/drive-emberdeep-foundry/index.html"
+      },
+      {
+        "file": "images/builds/drive-emberdeep-foundry/2.jpg",
+        "label": "Character choice",
+        "alt": "The Foundry edition offers Wanderer and Codex with separate saves.",
+        "sha256": "cb6e79d79a497bcf7a7bfdcfc25f7dca22dfbfe328d64b52a2e14ca4bc991867",
+        "source": "games/drive-emberdeep-foundry/index.html"
+      }
+    ]
+  }
+]

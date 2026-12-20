@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildStudyPages, practicePage } from './study.js';
+import { buildFiles } from './catalog.js';
 import { gamePages } from './game.js';
 import { report } from '../src/report.js';
 import { readRows } from '../src/deltas.js';
@@ -16,6 +17,7 @@ export function pages() {
   const example = report({...JSON.parse(read('examples/made-up/details.json')),
     counts:readRows(sample.trim().split('\n').map(s => JSON.parse(s)))});
   const files = new Map([
+    ...buildFiles(),
     ['index.html',read('dashboard/index.html')], ['volunteer/index.html',practicePage(consent)],
     ['example.html',example], ['example.jsonl',sample],
     ['first-tap.js',read('first-tap.js')],
@@ -23,7 +25,7 @@ export function pages() {
   for (const [i,name] of [[0,'ad.jpg'],[1,'landing.png'],[3,'garage.png'],[5,'race.png']]) {
     files.set('images/'+name,Buffer.from(screens[i].src.split(',')[1],'base64'));
   }
-  for (const name of ['app.js','style.css','feedback.js','feedback.css','split.js','split.css']) {
+  for (const name of ['app.js','style.css','feedback.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css']) {
     files.set(name, read('dashboard/'+name));
   }
   for (const name of ['clock.js','counts.js','deltas.js','stats.js','compare.js','render.js','report.css']) {

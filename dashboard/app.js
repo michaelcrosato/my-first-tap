@@ -5,6 +5,7 @@ import { renderReport } from './src/render.js';
 const byId = id => document.getElementById(id);
 const path = {
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  layers:'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
   game:'M8 6h8q4 0 5 5l1 6q-1 5-5 1l-2-2H9l-2 2q-4 4-5-1l1-6q1-5 5-5M6 11h4M8 9v4M15 12h.1M18 10h.1',
   report:'M3 3v18h18M8 16v-5M13 16V6M18 16V9',
   picture:'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4M15 8a1 1 0 1 0 .01 0',
@@ -19,17 +20,18 @@ const path = {
 };
 const icon = key => '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path[key]+'"/></svg>';
 const nav = {
-  overview:['Overview','overview'], 'night-lights':['Play the demo','game'],report:['Your results','report'],
+  overview:['Overview','overview'], builds:['Game builds','layers'], 'night-lights':['Play the demo','game'],report:['Your results','report'],
   promise:['Ad vs. game','picture'],predictions:['AI predictions','target'],volunteers:['Volunteer practice','people'],
   'split-test':['A/B testing','split'],feedback:['Give feedback','message'],guide:['Testing guide','book'],
 };
 const groups = [
-  ['', ['overview']], ['Try a visit',['night-lights','report']],
+  ['', ['overview']], ['Try a visit',['night-lights','report','builds']],
   ['Grand Torque',['promise','predictions','volunteers','split-test']], ['Team',['feedback']],
 ];
 const panel = byId('panel');
 const menu = byId('menu');
 const visitKey = 'first-tap:practice';
+let buildNotes = '', pageNumber=0;
 let visit = null, cleanup, route, previous, custom, reportMode, frame;
 try { visit = JSON.parse(sessionStorage.getItem(visitKey)); if (visit) readRows([visit]); } catch { visit = null; }
 
@@ -45,7 +47,7 @@ function drawer(open) {
 }
 menu.onclick = () => drawer(true);
 byId('shade').onclick = () => drawer(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { drawer(false); menu.focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('drawer')) { drawer(false); menu.focus(); } });
 document.addEventListener('click', e => {
   const a = e.target.closest('a');
   if (!a) return;
@@ -91,6 +93,14 @@ function overview() {
         <a href="#report" data-mode="sample" class="text-link">See a sample report ${icon('arrow')}</a>`}
       </section>
     </div>
+    <section class="panel compare-row">
+      <a class="compare-link" href="#builds">
+        <span class="compare-icon">${icon('layers')}</span>
+        <div><h3>Compare game builds</h3><p>Ferry Go Rising, Grand Torque and my-3D2dge</p></div>
+        ${icon('arrow')}
+      </a>
+      ${link('builds?game=ferry&pair=1','Start a two-person test','outline')}
+    </section>
     <section class="routes">
       <div class="section-title">
         <div><h2>From ad to first race</h2><p>Grand Torque · Screenshot review</p></div>
@@ -244,11 +254,12 @@ async function reports() {
 function review(key) {
   const intro = {
     promise:'Review Grand Torque screenshots to see if the first race matches the ad. Edit the verdicts and export your review.',
-    predictions:'Compare two models on the same six Grand Torque screenshots. Tap the markers to inspect their guesses.',
+    predictions:'Both models predict taps on the same Grand Torque build by GPT-6.3 Astra (persistent). Switch the predictor to compare guesses.',
     volunteers:'Try the six screens in a separate tab. Copy the result code back here to score your practice run.',
   };
   const page='review/'+key+'.html';
   panel.innerHTML = `${key==='predictions'?journey(2):''}<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
+    ${key==='predictions'||key==='promise'?link(key==='predictions'?'builds?game=race':'builds','Compare game builds','btn'):''}
     ${external(page,'Open full screen')}</div>
     <iframe class="viewer" src="${page}" title="${nav[key][0]}"></iframe>`;
 }
@@ -256,7 +267,9 @@ function review(key) {
 function guide(){
   panel.innerHTML=`<p class="lead">You only need a browser. Use the same tab to keep your practice visit.</p>
     <section class="panel box guide"><h2>A five-minute team check</h2>
+      <p>Two people are enough for a practice run. Take turns testing and observing. Compare what you expected, then log a note. Keep those observations separate from the volunteer study.</p>
       <ol class="steps">
+        <li><a href="#builds">Compare game builds</a>. Choose two builds, or <a href="#builds?game=ferry&pair=1">start the ferry test without previewing it</a>. Each person gets one picture for five seconds. Pass the phone between turns, then discuss the two choices.</li>
         <li><a href="#night-lights">Play Night Lights</a>. Choose Play with a report and make moves for at least 15 seconds. Try Pause, then Resume.</li>
         <li><a href="#report">Check your visit</a>. Menu time should be outside active play. Switch to the sample to see how unknown results appear.</li>
         <li><a href="#promise">Review Grand Torque</a>. Compare the ad to the first race. Mark any promise you think is broken and write why.</li>
@@ -272,9 +285,10 @@ function guide(){
     </section>`;
 }
 async function render() {
-  const slug=location.hash.slice(1);
+  const slug=location.hash.slice(1).split('?')[0];
   const key=Object.hasOwn(nav,slug) ? slug : 'overview';
-  if (key===route) return;
+  if (key===route && key!=='builds') return;
+  const page = ++pageNumber;
   cleanup?.(); cleanup=null; frame=null; previous=route; route=key;
   drawer(false);
   const name = nav[key][0];
@@ -293,7 +307,18 @@ async function render() {
   if (key==='report') await reports();
   if (key==='guide') guide();
   if (['promise','predictions','volunteers'].includes(key)) review(key);
-  if (key==='feedback') cleanup=mountFeedback(panel,{context:({'night-lights':'Night Lights',report:'Report',promise:'Promise',predictions:'Predictions',volunteers:'Volunteers','split-test':'Split test'})[previous] || nav[previous]?.[0] || 'Overview'});
+  if (key==='builds') {
+    try {
+      const {mountBuilds}=await import('./builds.js');
+      if(page!==pageNumber) return;
+      const close = await mountBuilds(panel, text=>{buildNotes=text;}, ()=>page===pageNumber);
+      if(page!==pageNumber) return;
+      cleanup=close;
+    } catch {
+      if(page===pageNumber) panel.innerHTML='<p class="lead">The build gallery could not load. Check the connection and reload the page.</p>';
+    }
+  }
+  if (key==='feedback') cleanup=mountFeedback(panel,{steps:previous==='builds' ? buildNotes : '',context:({'night-lights':'Night Lights',report:'Report',promise:'Promise',predictions:'Predictions',volunteers:'Volunteers','split-test':'Split test'})[previous] || nav[previous]?.[0] || 'Overview'});
   if (key==='split-test') {
     const {mountSplit}=await import('./split.js');
     if(route===key) cleanup=mountSplit(panel);

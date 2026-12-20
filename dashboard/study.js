@@ -161,6 +161,7 @@ export function buildStudyPages() {
     const page = predictionGallery(study,predictions,dir)
       .replace('Private predictions','Model predictions')
       .replaceAll(' · Isolation Unknown','')
+      .replace('<h1>', '<p><b>Game built by GPT-6.3 Astra · persistent</b></p><h1>')
       .replace('<aside>','<aside><b>Predictions only.</b> No player or volunteer results are shown. ');
     return {
       '/review/promise':promisePage(study,dir),

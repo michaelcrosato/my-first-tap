@@ -1,0 +1,266 @@
+[
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233",
+    "family": "race",
+    "title": "Grand Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "persistent",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-persistent-20261212-062233.html",
+    "link": "https://52in1.com/g/grand-torque-by-gpt-6-3-astra-persistent-l7dq",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/0.jpg",
+        "label": "Garage",
+        "alt": "A red coupe in a sunset garage beside a ferry, lighthouse and wall clock. Drive is selected.",
+        "sha256": "0daf72b70d9e9efcfde7b7ca9bc73cb6212b9ffc280a6ea45b7327788847b212",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/1.jpg",
+        "label": "Chase view",
+        "alt": "The red Sera 26 runs alongside a white rival at a coastal bend.",
+        "sha256": "7f91663b019fe0507015387167d94ced7e16510be3d37d2e18a9f697bf317bfd",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "Rain beads on the Brina 4 windscreen. A wiper sweeps above the blue hood and the rearview mirror shows headlights.",
+        "sha256": "954df58bc53dc0be9b52fbc0a7edeabe050253d3c38acf727a0a41a01e4b9f02",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-persistent-20261212-062233/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731",
+    "family": "race",
+    "title": "Grand Tour de Torque",
+    "model": "Claude Opus 5.5",
+    "effort": "xhigh",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-claude-opus-5-5-xhigh-20261216-174731.html",
+    "link": "https://52in1.com/g/grand-tour-de-torque-by-opus-5-5-xhigh-q6bg",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/0.jpg",
+        "label": "Garage",
+        "alt": "A red car faces the viewer across the reflective floor. The pale Drive tab sits beneath the Opus 5.5 xhigh credit.",
+        "sha256": "9cb268dcbdeae064fa979ea3bed4366de4c5c685790690ad4e568efa6564c1d7",
+        "source": "covers/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/1.jpg",
+        "label": "Chase view",
+        "alt": "A red coupe squeezes between a gold convertible and a white racer on a hillside road.",
+        "sha256": "bce5f3f1afbb9784debd3902fe097998eb5e2285a82823bef4d2a9f970b0b622",
+        "source": "covers/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "Rain and wiper blades cross the view of a striped car, with analog dials below and a side mirror to the left.",
+        "sha256": "5f8919b7d6c8f8417663daa32132943643e682b81dcc9fbdf054fbb89c700965",
+        "source": "covers/grandtourdetorque-granturismo7-claude-opus-5-5-xhigh-20261216-174731/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209",
+    "family": "race",
+    "title": "Grand Tour Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "xhigh",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-xhigh-20261212-060209.html",
+    "link": "https://52in1.com/g/grand-tour-torque-by-gpt-6-3-astra-xhigh-nmcq",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/0.jpg",
+        "label": "Garage",
+        "alt": "A red coupe in a dark garage beside a wall clock, with a striped lighthouse outside.",
+        "sha256": "a734ff46b65163fe228609bd1396a09782ceff00dee8eb1335ea22b4730d99d9",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/1.jpg",
+        "label": "Chase view",
+        "alt": "A red car approaches the left turn in fifth place, with a braking hint from Iva above it.",
+        "sha256": "98e97e6cc7b8d7cb51519db38b8b68a7a3f832a1e044304c29990803cadd9b3f",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "A red roll cage frames a rainy track. The car on the left runs close beside the driver.",
+        "sha256": "6917f0c0c1dd790902448816a953af00d5022d71ad7b354ffaf9e38dc0c943c1",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-xhigh-20261212-060209/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412",
+    "family": "race",
+    "title": "Grand Tour Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "ultra",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-ultra-20261212-050412.html",
+    "link": "https://52in1.com/g/grand-tour-torque-by-gpt-6-3-astra-ultra-gmpb",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/0.jpg",
+        "label": "Garage",
+        "alt": "A red coupe sits in a sunlit garage overlooking a ferry and a striped lighthouse. Drive is selected.",
+        "sha256": "90ebecc737bb4bd09a3dc2a03e308604db8acd6910cf2dcbd4aa07602fe0bc77",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/1.jpg",
+        "label": "Chase view",
+        "alt": "A brake prompt appears above a pack of cars approaching a left turn by the lighthouse.",
+        "sha256": "37cd849c6307acf839ba6c6143895771b701984fdaf6e09fb359ccc20c00d647",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "Wipers sweep the blue car’s windscreen as it follows a green car down the rain-soaked straight.",
+        "sha256": "5ec283c9338a68ec61a7ac114d791cc2dfd3aa36f654746a60508d254bbcad94",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-ultra-20261212-050412/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724",
+    "family": "race",
+    "title": "Grand Tour de Torq",
+    "model": "GPT-6.3 Astra",
+    "effort": "max",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-max-20261212-065724.html",
+    "link": "https://52in1.com/g/grand-tour-de-torq-by-gpt-6-3-astra-max-2q73",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/0.jpg",
+        "label": "Garage",
+        "alt": "A red coupe is displayed next to a circuit outline and a six-item menu including Language.",
+        "sha256": "cc2d37d09a440f58b686e15ed5876b3bd37e9c3d3d36c0ccfe6facc9db536b19",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/1.jpg",
+        "label": "Chase view",
+        "alt": "A red car crosses the start line with a purple rival on the right and green arrows on the road.",
+        "sha256": "070f0879499ba456560c414a6728925e7dcf9aa73b78a7e8f3139d2a9ea1b34a",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "Two blades sweep over a blue hood as a purple car passes beneath the Cala Sera 26 sign.",
+        "sha256": "83162f88ca3046e5039d70cb24c985716d8e493899333dd43a0d22baa6a5b2ba",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-max-20261212-065724/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311",
+    "family": "race",
+    "title": "Grand Tour Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "high",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-high-20261212-053311.html",
+    "link": "https://52in1.com/g/grand-tour-torque-by-gpt-6-3-astra-high-1l40",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/0.jpg",
+        "label": "Garage",
+        "alt": "A red Sera 26 is parked in front of a lighthouse beside the Grand Tour Torque menu.",
+        "sha256": "94fe89c8779bda12a1cde8b90e96288992945d77b9d65f5c6e4bcafec6cdf4cc",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/1.jpg",
+        "label": "Chase view",
+        "alt": "A red car follows a dashed orange guide line toward a lighthouse beside the sea.",
+        "sha256": "a389fc674e627a43448e81d9c8e54f1b9a2ccdb5f0d396664aa2fe8ed170008d",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "A driver in white gloves heads past the grandstand and pit lane through two raised wipers.",
+        "sha256": "1a5c200cb610eaf847c07f9a7670eab36a60c50c23faedb975e0fdb4f5ea01b9",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-high-20261212-053311/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441",
+    "family": "race",
+    "title": "Tour de Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-medium-20261212-054441.html",
+    "link": "https://52in1.com/g/tour-de-torque-by-gpt-6-3-astra-medium-iv7s",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/0.jpg",
+        "label": "Garage",
+        "alt": "A low red sports car sits to the right of the three main choices under the Tour de Torque title.",
+        "sha256": "fb27a4dd93d0122cc7207b183f7b677b166a1fd0bd5cd726b7139de72a5983a5",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/1.jpg",
+        "label": "Chase view",
+        "alt": "A pink rival pulls alongside the red car on the grid. A cyan Draft label appears above the speed.",
+        "sha256": "f800fba176c214e9d40c5b54f85abc0d36999884fbd0b7642126aabe654a23cd",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "A driver in white gloves follows a white rival through rain, with spray visible in the wide rearview mirror.",
+        "sha256": "e411d6bcbc076f0602d208a12a2b93af86e76c22e1054bdf2658bbe62a0ffd24",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-medium-20261212-054441/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031",
+    "family": "race",
+    "title": "Grand Tour: Torque",
+    "model": "GPT-6.3 Astra",
+    "effort": "low",
+    "version": null,
+    "buildPath": "games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-low-20261212-084031.html",
+    "link": "https://52in1.com/g/grand-tour-torque-by-gpt-6-3-astra-low-ht6r",
+    "frames": [
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/0.jpg",
+        "label": "Garage",
+        "alt": "A red car with round headlights sits against a mountain sunset beside the Grand Tour: Torque menu.",
+        "sha256": "eeaaf02f027ae2bec0c02fc959f86cf4e632dcc887b16bfb715e5e8569f75d2f",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/0.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/1.jpg",
+        "label": "Chase view",
+        "alt": "The red car follows a black coupe past pit garages, sailboats and a Slipstream prompt.",
+        "sha256": "49e5cb1d10712b8af13fd9a9767a5223f9de6debbe953133296fa07f045a0722",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/1.jpg"
+      },
+      {
+        "file": "images/builds/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/2.jpg",
+        "label": "Rain cockpit",
+        "alt": "Two upright wipers frame a silver car and spray on the Cala Sera straight.",
+        "sha256": "1be0fd903610cfe5c38e67f0615a379c9f71e21364e0795dc577ba782613bc7c",
+        "source": "covers/grandtourdetorque-granturismo7-gpt-6-3-astra-low-20261212-084031/2.jpg"
+      }
+    ]
+  }
+]

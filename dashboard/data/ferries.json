@@ -1,0 +1,332 @@
+[
+  {
+    "id": "ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "Claude Opus 5.5",
+    "effort": "xhigh",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-claude-opus-5-5-xhigh-20261216-175136.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-opus-5-5-xhigh-gmud",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/0.jpg",
+        "label": "Start menu",
+        "alt": "Start shift menu beside a red ferry in a sunlit hillside town.",
+        "sha256": "4c37c9e82a8a5ff99e4b8cb2745bb6ea42bfb49215a011d970dce998b89da213",
+        "source": "covers/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/1.jpg",
+        "label": "Market rescue",
+        "alt": "A ferry tows a boat through a bend between colorful houses and a market awning.",
+        "sha256": "936fd342028d27da24f8059bf3b1deaa7dd4803d569239df99c7e73bd400aa34",
+        "source": "covers/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/2.jpg",
+        "label": "Tram crossing",
+        "alt": "In the rain the tow passes a wooden arch between blue roofs.",
+        "sha256": "847c990033292f77b9d433c9bec390831648e5d06b1858651d751324eb2d7a7e",
+        "source": "covers/ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "xhigh",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-xhigh-20261212-213544.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-xhigh-5adz",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/0.jpg",
+        "label": "Start menu",
+        "alt": "A red-roofed boat beside the Start shift menu, with a cable car above the harbor.",
+        "sha256": "f6b6820f8e9cd7f9609b478577f83384e03fd2a52111f675ad3b22199234e7f1",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/1.jpg",
+        "label": "Market rescue",
+        "alt": "The ferry pulls a skiff through turquoise water between striped stalls.",
+        "sha256": "ff75b5a7cc4540adfc724f63ada54c9efa6ef300a286734d02fd0a9801a79533",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/2.jpg",
+        "label": "Tram crossing",
+        "alt": "A tow turns beneath two tram cables in the blue channel.",
+        "sha256": "dd17ee29a0e98551f4964e10089f8d85c837fedba43ab003948a0f13d27d2cd1",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659",
+    "family": "ferry",
+    "title": "Ferry Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "persistent",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-persistent-20261213-101659.html",
+    "link": "https://52in1.com/g/ferry-rising-by-gpt-6-3-astra-persistent-zzpm",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/0.jpg",
+        "label": "Start menu",
+        "alt": "Ferry Rising title, Start shift menu and two crew on deck at sunset.",
+        "sha256": "491b02118b53843ea4bcf2f9e0fabb5dfa1ec4a087b1ac9404118728b1d63bd5",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/1.jpg",
+        "label": "Market rescue",
+        "alt": "A white ferry leaves a curling wake as it pulls a skiff between the orange buoys.",
+        "sha256": "2bf33a9eb6caae83186e49e6766e4fca619faebb556c1d0dfe6d5f25f8e7442d",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/2.jpg",
+        "label": "Tram crossing",
+        "alt": "A cable car crosses a stormy channel while the white ferry tows a skiff toward a lighted arch.",
+        "sha256": "254d05df8a9271b55eda41028894efc2d7b3b37bdd7165f742698b40a7ea7084",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-persistent-20261213-101659/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "ultra",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-ultra-20261212-213541.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-ultra-k45u",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/0.jpg",
+        "label": "Start menu",
+        "alt": "A red ferry in front of the hillside town and a passing cable car, with Start shift highlighted.",
+        "sha256": "b1fbfc533e641975351aae4fb1b50f6d5ea44856b96d04489cab18bef1c10232",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/1.jpg",
+        "label": "Market rescue",
+        "alt": "A boat pulls a skiff past three orange buoys in the green channel.",
+        "sha256": "2439fc2de2f59179391aef0e6e6efb763955851f730c94291ac954f4ef160c8f",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/2.jpg",
+        "label": "Tram crossing",
+        "alt": "The two boats pass under a long yellow tram bridge in the rain.",
+        "sha256": "0afe3c37c8ebcc0a5ccdeb3624b32500ca19d195a31d2c183456351fb210198c",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-ultra-20261212-213541/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "max",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-max-20261212-202927.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-max-yefs",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/0.jpg",
+        "label": "Start menu",
+        "alt": "The Start shift menu beside a striped ferry with two crew in front of the market awning.",
+        "sha256": "7ef3afb25239087925d025edd9bb8691796396cbaa40899688db2c4131548e05",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/1.jpg",
+        "label": "Market rescue",
+        "alt": "The ferry and its skiff approach a striped market canopy on a narrow bend.",
+        "sha256": "788dd23d18278a34c5db6c791d79014e2da62911b84b33d7b17a094fa917ebdb",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/2.jpg",
+        "label": "Tram crossing",
+        "alt": "A boat tows a skiff past blue roofs at a low rail crossing.",
+        "sha256": "0d0d9a6bf82f226337c23e3db5fc6b4a33527f6b30a007eea2b910ba2892f784",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-max-20261212-202927/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "high",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-high-20261212-213550.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-high-gabq",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/0.jpg",
+        "label": "Start menu",
+        "alt": "A red tugboat waits on the canal beside the Start shift menu and a yellow title.",
+        "sha256": "554897dbc7384ede746a8ef90421c3542c2c447e0ff70d8b6f692c9e759f1b6b",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/1.jpg",
+        "label": "Market rescue",
+        "alt": "An overhead view of a red ferry and skiff beside tiled streets and striped stalls.",
+        "sha256": "9569b8a82db6968f8c0319523b2132e742bde22a04e6025b749e54eb3824ed2b",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/2.jpg",
+        "label": "Tram crossing",
+        "alt": "The red ferry approaches a tram crossing by a white gondola.",
+        "sha256": "59011542556c3681d66808c50a3b95ce00f0b70474f69e3cd269f49cc62d34b8",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-high-20261212-213550/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "medium",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-medium-20261212-213547.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-medium-2nih",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/0.jpg",
+        "label": "Start menu",
+        "alt": "A cream and red boat under a string of lights beside the Start shift menu.",
+        "sha256": "200843adaa45bdd0c75b4f789fc7fb2e727f1332c82471589c109dcb1aa1e5fc",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/1.jpg",
+        "label": "Market rescue",
+        "alt": "The ferry leaves a white wake between red roofs and market stalls.",
+        "sha256": "a1fe7026c970445881161e0d17cfa839629b1c7e1debd81e093d488f32786818",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/2.jpg",
+        "label": "Tram crossing",
+        "alt": "Two boats swing around the end of a copper-colored crossing in the rain.",
+        "sha256": "f7bc51512e173519fcc9b65da63a7e714729d3d77ba740d1d1961f65c0fefe31",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-medium-20261212-213547/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.3 Astra",
+    "effort": "low",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.3-astra-low-20261213-101702.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-3-astra-low-gbpy",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/0.jpg",
+        "label": "Start menu",
+        "alt": "The Start shift menu and a red-roofed boat by a red and white striped dock.",
+        "sha256": "f051cbc3b07322b82e82ad7517621065f3483ca4c76c5ce2359c76b50ccaab4f",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/1.jpg",
+        "label": "Market rescue",
+        "alt": "A red boat pulls a skiff along a channel edged by stepped banks and striped stalls.",
+        "sha256": "c21ff1fcf9d1b77924ae9c095ed04bb60997536199f5645a2dbd4ee6fbe56c4b",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/2.jpg",
+        "label": "Tram crossing",
+        "alt": "The red ferry heads through a narrow rail crossing between dark blue and red roofs.",
+        "sha256": "566aa571e440b8360618d4f6d4d0ae2ca8b8ec694eba113c16055613cc0a7e8a",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.2 Sol",
+    "effort": "ultra",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.2-sol-ultra-20261213-154635.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-2-sol-ultra-uqt1",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/0.jpg",
+        "label": "Start menu",
+        "alt": "An overhead view of a small white cabin boat beside the Start shift menu.",
+        "sha256": "bb964cc3bda330b325dc8a0e7386cbda4baefc0b0f6ec717789c2c54155442dc",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/1.jpg",
+        "label": "Market rescue",
+        "alt": "Pale wakes trail the boat and skiff between green roofs on a flooded block.",
+        "sha256": "ac208f90e5119278779283b5545b66cfe4f9529758a97f7411907920df3d9902",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/2.jpg",
+        "label": "Tram crossing",
+        "alt": "A skiff follows a ferry across the dark blue channel in driving rain.",
+        "sha256": "824f786229bb742290d5414f32249beac19ce2356fb165797be8f89d0d42e5a2",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-ultra-20261213-154635/2.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632",
+    "family": "ferry",
+    "title": "Ferry Go Rising",
+    "model": "GPT-6.2 Sol",
+    "effort": "max",
+    "version": null,
+    "buildPath": "games/FerryGoRising-FloodlineFerries-gpt-6.2-sol-max-20261213-154632.html",
+    "link": "https://52in1.com/g/ferry-go-rising-by-gpt-6-2-sol-max-gknk",
+    "frames": [
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/0.jpg",
+        "label": "Start menu",
+        "alt": "A red and white boat in the mist beside the Talva Rescue Service Start shift menu.",
+        "sha256": "abc87243ef3494aef2d8aa8c68277b4d5ed98f3bc009c279eed12b52beaef38b",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/0.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/1.jpg",
+        "label": "Market rescue",
+        "alt": "A red ferry and its skiff move between orange roofs under the Market rescue objective.",
+        "sha256": "228d84216a1ad306c5f75288193ad5d20136bcf587b34a4ed906598bc614916b",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/1.jpg"
+      },
+      {
+        "file": "images/builds/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/2.jpg",
+        "label": "Tram crossing",
+        "alt": "The ferry approaches a narrow crossing surrounded by submerged blue roofs during Tram rescue.",
+        "sha256": "c00a019087c062d5165d2284fb7115311b17f8ffdc949a06ad2d471c5ffce2b5",
+        "source": "covers/ferrygorising-floodlineferries-gpt-6-2-sol-max-20261213-154632/2.jpg"
+      }
+    ]
+  }
+]

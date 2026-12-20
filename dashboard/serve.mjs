@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { pages } from './build.js';
 
 const files = pages();
-const mime = { js:'text/javascript', html:'text/html', css:'text/css', jpg:'image/jpeg', png:'image/png', jsonl:'application/x-ndjson' };
+const mime = { js:'text/javascript', json:'application/json', html:'text/html', css:'text/css', jpg:'image/jpeg', png:'image/png', jsonl:'application/x-ndjson' };
 const port = Number(process.env.PORT ?? 7300);
 const server = createServer((req,res) => {
   const url = req.url.split('?')[0];

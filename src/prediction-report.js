@@ -59,6 +59,8 @@ nav a:hover,.models label:hover{border-color:var(--accent)}
 h2 a{order:1;letter-spacing:0;text-transform:none}
 section{scroll-margin-top:12px}
 .models{position:relative}
+.predictor{font-size:14px;color:var(--muted)}
+@media(max-width:720px){.predictor{flex-basis:100%}}
 .models>input{position:absolute;opacity:0;width:1px;height:1px}
 .models>input:focus-visible+label{outline:3px solid #2572cd;outline-offset:2px}
 .models>input:checked+label{background:var(--accent);color:white;border-color:var(--accent)}
@@ -113,7 +115,7 @@ function picture(screen, index, entries, dir) {
   const markers = item => item.answer?.taps.map(({x,y},n) =>
     `<span class="mark" aria-hidden="true" style="left:${100*x/width}%;top:${100*y/height}%">${n+1}</span>`).join('') || '';
   return `<section id="picture-${index}"><h2>${index+1} · ${escape(screen.id)}<a href="#top">All pictures</a></h2>
-    <article class="models">${choices.join('')}
+    <article class="models"><b class="predictor">Prediction by</b>${choices.join('')}
       <label class="hide"><input type="checkbox">Hide markers</label>
       <div class="panel"><figure><div class="photo"><img alt="Picture ${index+1}" src="${src}" width="${width}" height="${height}">
         ${layers(markers)}</div>
@@ -137,7 +139,7 @@ export function gallery(study, predictions, dir) {
     <body><main id="top"><header><div class="brand"><i aria-hidden="true"></i>First Tap · Private predictions</div>
       <h1>${title}</h1><p>${escape(study.task)}</p>
       ${words ? '<p><b>Ad</b> · ' + escape(words) + '</p>' : ''}</header>
-    <aside>${note(items)} Pick a model to see its taps in pixels from the top left.</aside>
+    <aside>${note(items)} Switch the predictor to see its guesses on the same picture. Coordinates are in pixels from the top left.</aside>
     <nav aria-label="Pictures">${links.join('')}</nav>
     ${study.screens.map((s,i) => picture(s,i,items.filter(item => item.screen === s),dir)).join('')}
     <footer>These are predictions. Check them with volunteers before drawing conclusions.</footer>

@@ -1,6 +1,6 @@
 // Notes stay out of the visit, volunteer and prediction reports. A key links
 // revisions of one note across exports. It identifies no person or device.
-const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Other'];
+const features = ['Overview','Night Lights','Report','Promise','Predictions','Volunteers','Split test','Game builds','Other'];
 const types = ['Issue','Idea','Comment'];
 const priorities = ['Normal','High','Low'];
 const statuses = ['Open','Verified','Fixed'];
@@ -104,7 +104,7 @@ const template = `
     </article>
   </template>`;
 
-export function mountFeedback(container,{context} = {}) {
+export function mountFeedback(container,{context,steps} = {}) {
   const root = document.createElement('div');
   root.className = 'feedback';
   root.innerHTML = template;
@@ -143,6 +143,7 @@ export function mountFeedback(container,{context} = {}) {
     editing = note ?? null;
     form.reset();
     fields.feature.value = note?.feature ?? defaults;
+    if (!note && steps) fields.steps.value = steps;
     if (note) for (const k of ['type','priority','text','steps','expected']) fields[k].value = note[k];
     find('form details').open = fields.type.value === 'Issue' || !!(note?.steps || note?.expected);
     find('form h2').textContent = note ? 'Edit feedback' : 'Add feedback';

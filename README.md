@@ -12,8 +12,13 @@ be useful on its own to anyone who makes a game, a website or an app.
 ## Start here with the team
 
 **[Open the team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/)** in a browser.
-No login or coding tools are needed. Select **Start your playtest**, then **Play with a report**. Play for
-15 seconds and open **View my results**. [How to test](docs/team.md) covers the rest of the dashboard.
+No login or coding tools are needed.
+
+- **Two people and one phone?** [Start the ferry test](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry&pair=1). Take a five-second turn each before comparing your choices.
+- [Compare game builds](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds). Switch between the Opus 5.5 xhigh ferry and other builds, or explore [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=engine). Each build has its own screenshots and link.
+- **To measure play time**, select **Start your playtest**, then **Play with a report**. Play Night Lights for 15 seconds and open **View my results**.
+
+[How to test](docs/team.md) covers the rest of the dashboard.
 
 Use **Give feedback** to record an issue, an idea or a comment. Notes stay in your browser.
 Export JSON to give them to a teammate. Import their JSON to combine the notes. Keep those files private.
@@ -76,4 +81,4 @@ What players did, what volunteers said, automated runs and predictions are alway
 
 `npm test` runs the checks (Node 22.13 or later, nothing to install).
 
-[MIT licence](LICENSE) for the code. The Grand Torque pictures in the volunteer page belong to 52in1. They are included for this study only.
+[MIT licence](LICENSE) for the code. The 52in1 game screenshots and ad images are included for these reviews and tests. The code licence does not cover the artwork.

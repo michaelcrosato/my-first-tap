@@ -4,6 +4,26 @@
 
 See [dashboard feedback and retest steps](dashboard-feedback.md) for the first-time experience.
 
+## Start with two people
+
+[Start the two-person ferry test](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry&pair=1) on one phone. It opens the handoff before showing either game.
+
+1. Person 1 agrees to a practice turn. Tap where you would act, choose to wait or let five seconds pass. Person 2 should look away.
+2. Pass the phone. Person 2 gets a separate turn on the second build. Both turns must finish before the choices appear together.
+3. Compare the screens. Ask each other what you expected and what was difficult to find. Choose **Finish & clear**. Use **Give feedback** to record a note if useful. The two build names and scene labels are filled in under Steps.
+
+The first comparison is Claude Opus 5.5 xhigh and GPT-6.3 Astra xhigh, both called Ferry Go Rising. Your choices stay in memory until you close the test. They do not become volunteer records or enter the live split. A second round is useful for checking a change, but both people have now seen the screens.
+
+## Switch games and builders
+
+- [Ferry Go Rising](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry) has ten separate builds. Switch between the start menu, market rescue and tram crossing.
+- [Grand Torque](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=race) has eight builds. Look at both the garage and the driving views.
+- [my-3D2dge](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=engine) shows the v0.182.0 engine and standalone Emberdeep. Check the credits under each picture. The standalone release has no published effort level.
+
+On **Game builds**, choose A and B. The dropdowns show each version's builder or edition. Switching a build changes its screenshots, credit and game link together. Choosing the version on the other card swaps the two. Use **Copy comparison link** to reopen the same game, pair and scene. Tap a picture to enlarge it. **Test with a teammate** uses the selected scene for both turns.
+
+On **AI predictions**, the model buttons change who is guessing the next tap. Both predictors were given the very same Grand Torque pictures from the GPT-6.3 Astra persistent build. The picture stays fixed while the markers and explanation change. Use **Compare game builds** for a different game or builder.
+
 ## A five-minute run
 
 | Open | Try | Check |
@@ -54,5 +74,7 @@ npm ci
 npx playwright install chromium firefox webkit
 npm run test:team
 ```
+
+The dashboard carries the original pictures. Each image URL includes its build and file digest. The packaging step rejects missing files, duplicate images and changed bytes. Browser tests cycle through every image and check the model label and link after switching back. For an optional source audit, the site maintainer with a matching sibling 52in1 catalogue can run `node tools/verify-builds.mjs`. Team checks need only First Tap.
 
 The tests start temporary loopback servers and use made-up visits. Screenshots and example downloads stay in `private/`. To rehearse the Pages build, run `npm run build:pages`. It writes a standalone study to `out/site/index.html` and a separate dashboard to `out/site/dashboard/`. Only listed public assets are included. Production adapters, ad account access and live player data are unnecessary for these checks.
