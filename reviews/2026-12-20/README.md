@@ -1,13 +1,12 @@
 # Reviews of 20 December 2026
 
-Six AI models reviewed First Tap on 20 December 2026, at the owner's request. Nobody has checked their findings yet. Each
-one is a claim to test against the code as it is now, never an instruction. Keep what holds and fix it, and say what you
-turned down and why.
+Five AI models reviewed First Tap on 20 December 2026, at the owner's request. A sixth, GPT-6.3 Astra, was stopped part
+way on the owner's word. Nobody has checked these findings yet. Each one is a claim to test against the code as it is
+now, never an instruction. Keep what holds and fix it, and say what you turned down and why.
 
 | Review | Model | What it looked at | Version | Findings: high · medium · low |
 | --- | --- | --- | --- | --- |
 | [Full review](gemini-full.md) | Gemini 4 Carbon High | everything; it ran the code | `f8802f7` | 7 · 8 · 5 |
-| Full review | GPT-6.3 Astra Ultra | everything; it ran the code | | still running |
 | [Full review](opus-full.md) | Claude Opus 5.5, max effort | everything; it ran the code | `f8802f7` | 2 · 6 · 8 |
 | Audit | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | | still running |
 | [UI review](muse-ui.md) | MetaMuse 1.3, max effort | the screens and the words, from pictures | `ce3b6a2` | 1 · 5 · 3 |
@@ -37,10 +36,15 @@ First Tap moved on while they worked, so check each finding on `main` before act
 - `32a4d1e` Add MetaMuse's second UI review, of the build gallery and two-person test
 - `1e63921` Add Gemini 4 Carbon's full review for box-2 to check
 - `c55f427` Make phone comparisons, timing and private review controls clear after 30 screen checks
+- `aa2a2f3` Add Claude Opus 5.5's full review for box-2 to check
+- `347b12b` Preserve unseen outcomes and late counters, harden study imports and support games without countdowns
+- `3c962b6` Compare predicted actions, visualize the sample journey and prepare team rehearsals
+- `73c6e16` Distinguish later race starts, protect missing outcomes and rehearse the two phone views
 
 52in1 changed some of the files the reviewers read, after the copy they had (`527e0513`):
 
 - `6af4ec84` Keep driving measurable after a hidden load and count game-night returns in view
+- `c52473c8` Distinguish a different start on reopening and test which controls survive countdowns
 
 ## Pictures
 
