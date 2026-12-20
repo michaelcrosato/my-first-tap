@@ -26,6 +26,14 @@ Open `private/52in1/lab/`. The first run's pictures are here. The others are und
 
 `table.json` gives the median and range for each wait in seconds. The [live report](../adapters/52in1/live.mjs) reads it under Automated runs. These runs tell you what fills the wait. The menu tap is scripted and the hold is deliberate. Neither tells you what a person would do.
 
+## Check the rain start
+
+```sh
+node bin/first-tap.mjs lab --rain
+```
+
+This opens preview B on the same local landing page, with the same phone, speed and three cold starts. It checks the frame for `first-race=rain`, checks that the Drive menu stays out of view and waits for control before touching Steer. Look for the wet cockpit, mirror and Pit button in `private/52in1/rain-lab/control.png`. The pictures and times stay separate from the original run. Compare Play to game page loaded, loading over, control and first active input in the two tables. For another game that goes straight to play, set `"direct": true` in its site file. A supplied menu selector must stay hidden.
+
 ## Change the path or speed
 
 Copy the [site file](../adapters/52in1/lab.json) to `private/lab.json`. Change the local landing and frame addresses and the selectors for Play, loading screen, menu choice, control and pressed state. The game sets the named phone flag to true when it takes the phone path. It announces the end of loading, the countdown, control and any pause through the named window event, with `detail` set to `loaded`, `countdown`, `control` or `pause`. The landing link must keep the same tab and the frame must open the configured local file. Use relative assets served from the two local origins. The lab blocks other hosts and API calls and uses the local catalogue for 52in1.

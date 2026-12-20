@@ -535,7 +535,7 @@ The owner's to make. Work goes on at the default until then:
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
 | 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` and visibility fix `d2e8162b`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
-| 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer and three runs to 60 seconds |
+| 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
 | 5 | The promise, from ad to first play | 4 | done | [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |

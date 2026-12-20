@@ -239,8 +239,9 @@ export function addEvidence(view, dir, now) {
     const at = path.join(dir,file);
     if (existsSync(at)) return JSON.parse(readFileSync(at,'utf8'));
   };
-  const lab = data('lab/table.json');
-  if (lab) {
+  for (const file of ['lab/table.json', 'rain-lab/table.json']) {
+    const lab = data(file);
+    if (!lab) continue;
     if (lab.kind !== 'automated') throw Error('Keep the automated run separate.');
     view.tables.push(lab);
   }

@@ -42,3 +42,19 @@ test('stop if a game never handed over control, took the desktop path or the evi
   run.times.control = null;
   assert.throws(() => labTable([run]), /Missing/);
 });
+
+test('a direct start measures control before the first touch and stays separate from a menu start', () => {
+  const run = madeUp();
+  run.direct = true;
+  run.times.countdown = run.times.loaded;
+  run.times.input = run.times.active;
+  const { rows } = labTable([run], 'Made-up direct start');
+  assert.equal(rows.find(line => line[0] === 'Ready to control')[2], '3.00 s');
+  assert.equal(rows.find(line => line[0] === 'Control to first touch')[2], '0.20 s');
+  assert.ok(!rows.some(([label]) => /menu/i.test(label)));
+  assert.throws(() => labTable([run, madeUp()]), /separate/);
+  run.times.input--;
+  assert.throws(() => labTable([run]), /active input/);
+  run.times.input = run.times.control - 1;
+  assert.throws(() => labTable([run]), /order/);
+});

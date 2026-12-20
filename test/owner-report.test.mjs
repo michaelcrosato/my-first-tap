@@ -1,7 +1,7 @@
 // Made-up visits and volunteer answers. No sibling repository or service.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { counts, addEvidence } from '../adapters/52in1/live.mjs';
@@ -31,4 +31,19 @@ test('the private report separates evidence, omits free text and discards old re
   assert.equal(view.tables.at(-1).rows[0][2],'1 of 1');
   assert.doesNotMatch(report(view),/One private phrase/);
   assert.equal(run('2025-07-01').tables.at(-1).rows[0][2],'0 of 0');
+});
+
+test('automated times for each start stay in separate tables', t => {
+  const dir = mkdtempSync(join(tmpdir(),'starts-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const table = (name,kind) => {
+    mkdirSync(join(dir,name),{recursive:true});
+    writeFileSync(join(dir,name,'table.json'),JSON.stringify({kind,title:name,headers:['Stage'],rows:[]}));
+  };
+  table('lab','automated');
+  table('rain-lab','automated');
+  const view = addEvidence({tables:[]},dir,Date.now());
+  assert.deepEqual(view.tables.map(t=>t.title),['lab','rain-lab']);
+  table('rain-lab','players');
+  assert.throws(()=>addEvidence({tables:[]},dir,Date.now()),/separate/);
 });

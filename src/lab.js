@@ -26,16 +26,28 @@ export function labTable(runs, name) {
   if (!runs.length || runs.some(run => run.kind !== 'automated' || !run.phone)) {
     throw Error('Only verified automated phone runs belong in this table.');
   }
+  const direct = !!runs[0].direct;
+  if (runs.some(run => !!run.direct !== direct)) throw Error('Keep direct starts and menu starts separate.');
   const rows = [];
   function line(label, from, to) {
     const samples = runs.map(({ times }) => Number.isFinite(times[to]) && Number.isFinite(times[from]) ? times[to] - times[from] : NaN);
     if (samples.some(v => !Number.isFinite(v) || v < 0)) throw Error('Missing or out of order: ' + label);
     rows.push([label, ...[Math.min(...samples), waitTimes(samples).median, Math.max(...samples)].map(seconds)]);
   }
-  for (const [key, label] of Object.entries(stages)) line(label, ['landing','usable','five','play'].includes(key) ? 'request' : 'play', key);
+  for (const [key, label] of Object.entries(stages)) {
+    if (direct && key === 'input') continue;
+    line(label, ['landing','usable','five','play'].includes(key) ? 'request' : 'play', key);
+    if (direct && key === 'control') line(stages.input, 'play', 'input');
+  }
   line('Page load to game ready', 'pageLoaded', 'loaded');
-  line('Ready to menu tap', 'loaded', 'input');
-  line('Menu tap to control', 'input', 'control');
+  if (direct) {
+    line('Ready to control', 'loaded', 'control');
+    line('Control to first touch', 'control', 'input');
+    if (runs.some(r => r.times.input !== r.times.active)) throw Error('First touch must be the active input.');
+  } else {
+    line('Ready to menu tap', 'loaded', 'input');
+    line('Menu tap to control', 'input', 'control');
+  }
   // Only compare a loading step if it was present just once in every run.
   for (const [label] of runs[0].tasks ?? []) {
     const spans = runs.map(({ tasks, times }) => {
@@ -87,8 +99,9 @@ async function walk(browser, device, site, dir, brief) {
     });
     addEventListener('pointerdown', event => {
       if (!event.isTrusted || event.pointerType !== 'touch') return;
-      stamps.input ??= now();
-      if (stamps.control && event.target.closest(hold)) stamps.active ??= now();
+      const at = now();
+      stamps.input ??= at;
+      if (stamps.control && event.target.closest(hold)) stamps.active ??= at;
     }, true);
     if (window === window.top) {
       addEventListener('click', e => {
@@ -140,6 +153,9 @@ async function walk(browser, device, site, dir, brief) {
     if (!times.play) throw Error('No trusted Play press.');
     const frame = await iframe.contentFrame();
     await frame.waitForURL(url => url.origin === game.origin && url.pathname === game.pathname);
+    for (const [field,value] of game.searchParams) {
+      if (new URL(frame.url()).searchParams.get(field) !== value) throw Error('Wrong game preview.');
+    }
     await picture('pageLoaded');
     step = 'boot';
     await frame.locator(site.boot).waitFor();
@@ -154,16 +170,24 @@ async function walk(browser, device, site, dir, brief) {
       await picture(key);
     };
     await phase('loaded');
-    step = 'input';
-    await frame.locator(site.menu).first().tap();
-    await phase('input');
+    const checkMenu = async () => {
+      if (site.menu && await frame.locator(site.menu).first().isVisible()) throw Error('A direct start showed the menu.');
+    };
+    if (site.direct) await checkMenu();
+    else {
+      step = 'input';
+      await frame.locator(site.menu).first().tap();
+      await phase('input');
+    }
     await phase('countdown');
     await phase('control');
+    if (site.direct) await checkMenu();
     step = 'active';
     const target = await frame.locator(site.hold).first().boundingBox();
     const point = { x: target.x + target.width * .65, y: target.y + target.height / 2 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
     await frame.locator(site.held).first().waitFor();
+    if (site.direct) await phase('input');
     await phase('active');
     const data = await frame.evaluate(() => ({ ...window.firstTapLab, renderer: document.body.dataset.renderer }));
     for (const key of ['pageLoaded','loaded','input','countdown','control','active']) times[key] = data[key];
@@ -179,7 +203,7 @@ async function walk(browser, device, site, dir, brief) {
     const start = times.request;
     for (const key of Object.keys(times)) times[key] = Math.round(times[key] - start);
     const tasks = data.tasks.map(([label, ms]) => [label, Math.round(ms - start)]);
-    return { kind: 'automated', phone, renderer: data.renderer, scrolled, times, tasks };
+    return { kind: 'automated', phone, renderer: data.renderer, scrolled, direct:!!site.direct, times, tasks };
   } catch (error) {
     await picture('stopped').catch(() => {});
     throw Error('Stopped at ' + step + '. ' + error.message);
@@ -188,10 +212,18 @@ async function walk(browser, device, site, dir, brief) {
 
 export async function lab(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
-    out: { type: 'string', default: 'private/52in1/lab' }, runs: { type: 'string', default: '3' }, brief: { type: 'boolean' },
+    out: { type: 'string' }, runs: { type: 'string', default: '3' }, brief: { type: 'boolean' }, rain: { type:'boolean' },
   } });
   const site = read(positionals[0] || preset);
   if (positionals.length > 1 || !local(site.landing) || !local(site.game)) throw Error('Use only a trusted local copy.');
+  if (values.rain) {
+    if (positionals.length) throw Error('Use --rain with the built-in Grand Torque path.');
+    site.name += ' · rain';
+    site.landing += '&race=b';
+    site.game += '?first-race=rain';
+    site.direct = true;
+  }
+  values.out ??= site.direct ? 'private/52in1/rain-lab' : 'private/52in1/lab';
   const n = Number(values.runs);
   if (!Number.isInteger(n) || n < 1 || n > 20) throw Error('Choose 1 to 20 runs.');
   const { chromium, devices } = await import('playwright');

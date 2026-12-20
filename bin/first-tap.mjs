@@ -13,7 +13,7 @@ const usage = `First Tap
   report COUNTS.json [--out private/report.html]
   size SHARE_PERCENT IMPROVEMENT_PERCENT [--from arrived|play] [--out private/plan.json]
   compare TEST.json [--out private/verdict.json]
-  lab [SITE.json] [--runs 3] [--out private/lab]
+  lab [SITE.json | --rain] [--runs 3] [--brief] [--out private/lab]
   promise AUDIT.json [--out private/promise.html]
   predict STUDY.json [--model claude|codex] [--all] [--paste]
   predictions STUDY.json [--answers FILE.json] [--out private/predictions.html]
