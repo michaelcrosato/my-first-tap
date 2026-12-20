@@ -42,12 +42,12 @@ without starting a real study.
 
 ## 2:15–3:00 · Test one change
 
-Open [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test). Show both start descriptions.
-Choose **Too early** under the made-up examples. Finish on [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback).
+Open [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test). Point to the two phone screenshots.
+Show **Too early** under the made-up examples. Finish on [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback).
 
 > In the live experiment, eligible new visitors who press Play get either the original menu or a direct
 > start in the rainy cockpit. This simulator shows why we wait. We set the sample size in advance and
-> check the outcome once both groups reach it. We also check 60 seconds and measure returns separately.
+> check the outcome once both groups reach it and late counts have arrived. We also check 60 seconds and measure returns separately.
 > What would you change about the first five seconds of your own game?
 
 ## Questions judges may ask

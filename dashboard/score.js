@@ -65,7 +65,7 @@ export function localReview(score, rules) {
         'Volunteer code. Free text is hidden.') + ' Clear to return to the example.';
       el('output').innerHTML = result.html;
     } catch {
-      el('message').textContent = 'Check the complete code, consent and date. Use this six-picture test within 90 days.';
+      el('message').textContent = 'Paste only one complete code, without a greeting or signature. Check consent and use this six-picture test within 90 days.';
     }
   };
 }

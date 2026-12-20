@@ -11,7 +11,7 @@ const files = pages();
 const server = createServer((req, res) => {
   const path = req.url.slice(prefix.length) || 'index.html';
   if (req.method !== 'GET' || !req.url.startsWith(prefix) || !files.has(path)) return res.writeHead(404).end();
-  res.writeHead(200, { 'Content-Type':path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html' });
+  res.writeHead(200, { 'Content-Type':path.endsWith('.png') ? 'image/png' : path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html' });
   res.end(files.get(path));
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -38,6 +38,23 @@ async function check(browser, width, name) {
     if (name === 'chromium') await page.screenshot({ path:dir + '/' + width + '-' + label + '.png', fullPage:true });
   };
   assert.match(await amount(), /2,402/);
+  assert.equal(await outcome.textContent(),'Too early');
+  assert.equal(await landing.isVisible(),false);
+  await panel.locator('.sp-photo img').evaluateAll(images => Promise.all(images.map(i=>i.decode())));
+  assert.equal(await panel.locator('.sp-starts section').count(),2);
+  for (const [index, arm] of ['a','b'].entries()) {
+    const card = panel.locator('.sp-starts section').nth(index);
+    const expected = 'images/start-'+arm+'.png';
+    assert.equal(await card.locator('img').getAttribute('src'),expected);
+    assert.equal(await card.locator('img').evaluate(i => i.naturalWidth),412);
+    assert.equal(await card.locator('.sp-photo').getAttribute('href'),expected);
+    const link = new URL(await card.locator('.sp-preview').getAttribute('href'));
+    assert.equal(link.origin+link.pathname,'https://52in1.com/grand-torque');
+    assert.equal(link.searchParams.get('race'),arm);
+    assert.equal(link.searchParams.get('lp'),'a');
+  }
+  await shot('starts');
+  await tap('Clear gain');
   assert.equal(await outcome.textContent(),'Keep it');
   assert.equal(await panel.locator('.sp-compare .sp-landing').count(),0);
   assert.match(await landing.locator('h3').innerText(),/All new arrivals/);

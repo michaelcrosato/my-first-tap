@@ -29,6 +29,9 @@ export function pages() {
   for (const [i,name] of [[0,'ad.jpg'],[1,'landing.png'],[3,'garage.png'],[5,'race.png']]) {
     files.set('images/'+name,Buffer.from(screens[i].src.split(',')[1],'base64'));
   }
+  for (const name of ['start-a.png','start-b.png']) {
+    files.set('images/'+name,readFileSync(new URL('./images/'+name, import.meta.url)));
+  }
   for (const name of ['app.js','style.css','feedback.js','feedback-import.js','feedback.css','split.js','split.css','builds.js','builds.css','pair.js','pair.css']) {
     files.set(name, read('dashboard/'+name));
   }

@@ -146,13 +146,22 @@ export function mountFeedback(container,{context,steps} = {}) {
     if (failure) throw failure;
   }
 
-  function notify(text, error = false, submitted = false) {
-    const box = find('.fb-message');
-    if (submitted) form.append(box);
-    else find('.fb-public').after(box);
-    box.classList.toggle('fb-error',error);
-    box.textContent = text;
-    if (submitted) box.scrollIntoView({block:'nearest'});
+  const notice = find('.fb-message');
+  function notify(text, error = false, anchor) {
+    if (anchor === form) form.append(notice);
+    else (anchor || find('.fb-public')).after(notice);
+    notice.classList.toggle('fb-error',error);
+    notice.textContent = text;
+    if (anchor) notice.scrollIntoView({block:'nearest'});
+  }
+
+  // A status change can move a note, even out of the current filter.
+  // Put the receipt next to the action, wherever it ended up.
+  function receipt(note, patch, text, error = false) {
+    render();
+    const foot = note && find('[data-note="' + note.key + '"] .fb-foot');
+    if (patch?.status) (foot?.querySelector('select') || find('[data-status][aria-pressed=true]')).focus();
+    notify(text, error, patch?.text ? form : foot || find('.fb-controls'));
   }
 
   function clearFilters() {
@@ -197,7 +206,7 @@ export function mountFeedback(container,{context,steps} = {}) {
 
   async function change(note, patch) {
     try { await exclusive(()=>writeChange(note,patch)); }
-    catch (error) { notify(error.message,true,!!patch?.text); render(); }
+    catch (error) { receipt(note,patch,error.message,true); }
   }
   function writeChange(note, patch) {
     const latest = read();
@@ -217,11 +226,7 @@ export function mountFeedback(container,{context,steps} = {}) {
       reset();
       clearFilters();
     }
-    notify(entry ? 'Saved in this browser.' : 'Deleted from this browser.',false,!!patch?.text);
-    render();
-    // Changing a status reorders the list. Keep focus on that note or
-    // return to the active filter when the note has left the filtered list.
-    if (patch?.status) (find('[data-note="' + note.key + '"] select') || find('[data-status][aria-pressed=true]')).focus();
+    receipt(note,patch,entry ? 'Saved in this browser.' : 'Deleted from this browser.');
   }
 
   function card(note, index) {
@@ -263,6 +268,8 @@ export function mountFeedback(container,{context,steps} = {}) {
   }
 
   function render(more = false) {
+    // Reuse the same live region when replacing the list.
+    if (list.contains(notice)) notify('');
     limit = more === true ? limit + 25 : 25;
     const query = search.value.trim().toLowerCase();
     const matches = notes.filter(n => (!feature.value || feature.value === n.feature) &&
@@ -300,7 +307,7 @@ export function mountFeedback(container,{context,steps} = {}) {
   form.oninput = event => {
     if (event.target===fields.steps) autoSteps=false;
     fields.text.setCustomValidity('');
-    if (form.contains(find('.fb-message'))) notify('');
+    if (form.contains(notice)) notify('');
   };
   form.onchange = event => {
     if (event.target===fields.feature && autoSteps) {

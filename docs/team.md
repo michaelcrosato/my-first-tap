@@ -1,6 +1,6 @@
 # Test First Tap with the team
 
-[Open the dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/). Use the menu at the top left on a phone. Everything below works without a login or the 52in1 repository. Keep this dashboard away from first-time volunteers until they finish the study.
+[Open the dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/). Use the menu at the top left on a phone. Testing the dashboard and exchanging private feedback files require no login or 52in1 checkout. Keep this dashboard away from first-time volunteers until they finish the study.
 
 See [dashboard feedback and retest steps](dashboard-feedback.md) for the first-time experience.
 
@@ -40,11 +40,13 @@ On **AI predictions**, the model buttons change who is guessing the next tap. Bo
 | [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) | Set 15% and 20% relative improvement, then try the sample outcomes. | You need 2,402 visits per version in that example. Early and uneven splits give no decision. The examples have no connection to live counts. |
 | [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. Review different wording before replacing a saved note. An old export can restore a deleted note. |
 
-For a short solved puzzle, tap tiles 1, 5 and 9 in order, counting from the top left. Check finish and replay separately. Use **Clear** before another practice run. A private browser can forget your notes when closed.
+For a short solved puzzle, tap tiles 1, 5 and 9 in order, counting from the top left. Check finish and replay separately. Use **Stop & clear** before another practice run. A private browser can forget your notes when closed.
 
 ## Check the live starts on a second phone
 
-Use the two preview buttons in [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test).
+Open [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) to see two phone screenshots of the GPT-6.3 Astra persistent build at the first steering prompt. Tap a picture for the full screen. Both pictures are included in this repository. The simulator starts on **Too early** with made-up visits.
+
+Use **Preview A** and **Preview B** to play the two starts.
 These open 52in1, which needs a connection. The two links keep the landing page identical and exclude the
 visit from First Tap's experiment. Ordinary site activity can still count. Test the same browser and orientation.
 
@@ -71,7 +73,7 @@ When two copies of a note differ, check the wording before accepting an update. 
 
 **Save feedback** keeps the note in this browser. The repository cannot see those notes, and the public site does not upload them. Use the JSON exchange above for private review.
 
-For a problem that can be described publicly, select **Report a public issue on GitHub** on the feedback page or [open the issue form](https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md). This opens GitHub without copying the note. Write a short example and submit it yourself. The team can also add sanitized observations to [the retest guide](dashboard-feedback.md) in a commit.
+For a problem that can be described publicly, select **Report a public issue on GitHub** on the feedback page or [open the issue form](https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md). This opens GitHub without copying the note. Sign in to GitHub if you want to submit a public issue. Write a short example and submit it yourself. The team can also add sanitized observations to [the retest guide](dashboard-feedback.md) in a commit.
 
 Keep names, keys, private links, volunteer codes and real visitor data out of the repository. If the issue involves a build comparison, include both build names, the selected scene and the order you tried them in.
 

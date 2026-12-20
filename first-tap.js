@@ -38,7 +38,7 @@ function usable(el) {
 }
 
 function observe({
-  allowed = () => true, endpoint, play = '[data-play]', game = '[data-game]',
+  allowed = () => true, lateConsent = false, endpoint, play = '[data-play]', game = '[data-game]',
   gamePage = false, instrumented = false, newVisit, ignoreStorage = [], memoryOnly = false, directStart = false,
 }) {
   if (!allowed()) return;
@@ -57,6 +57,10 @@ function observe({
   let state, clock, playing = false, scrolled = false, frame, timer;
   const pads = new Set();
   const visible = () => !document.hidden && !document.prerendering;
+  // Decide at start, not on show(). A page loaded out of sight can still
+  // establish its exact arrival when it first comes into view.
+  const late = !memoryOnly && (lateConsent || (visible() &&
+    (document.readyState === 'complete' || navigator.userActivation?.hasBeenActive)));
   const live = () => state && enabled() && visible();
   const stop = () => {
     listeners.abort();
@@ -131,7 +135,10 @@ function observe({
       for (const pad of directStart ? [] : navigator.getGamepads?.() ?? []) {
         if (!pad?.connected) continue;
         pad.buttons.forEach((b,i) => { if (b.pressed) next.add('b' + pad.index + '/' + i); });
-        pad.axes.forEach((v,i) => { if (Math.abs(v) > .25) next.add('a' + pad.index + '/' + i); });
+        // Hats and triggers on unmapped controllers may rest at -1 or beyond 1.
+        if (pad.mapping === 'standard') {
+          pad.axes.slice(0,4).forEach((v,i) => { if (Math.abs(v) > .25) next.add('a' + pad.index + '/' + i); });
+        }
       }
     } catch {} // Some embedded pages have no gamepad permission.
     for (const token of pads) if (!next.has(token)) { step('up', token); pads.delete(token); }
@@ -162,8 +169,9 @@ function observe({
         // overwrites a visit another page is measuring on this origin.
         const requested = memoryOnly ? time() : origin;
         state = {
-          row: { kind:'players', new:memoryOnly ? newVisit ?? null : fresh(newVisit,ignoreStorage), arrived:memoryOnly ? 0 : tenth(performance.now()),
-            usable:false, action:'none', play:false, found:false },
+          row: { kind:'players', new:memoryOnly ? newVisit ?? null : fresh(newVisit,ignoreStorage),
+            arrived:late ? true : memoryOnly ? 0 : tenth(performance.now()),
+            usable:false, action:late ? null : 'none', play:false, found:false },
           requested, seen:time(), seconds:0, uncapped:0,
         };
       }
@@ -206,15 +214,24 @@ function observe({
     watchPlay();
     state.playAt = time();
     state.row.play = tenth(state.playAt - state.requested);
-    state.row.found = state.playAt - state.seen <= 5000;
-    if (document.querySelector(game)) {
+    // A late start puts arrival somewhere between the request and our
+    // first observation. Only decide if the whole range gives one answer.
+    const uncertain = state.row.arrived === true && state.playAt - state.requested > 5000;
+    state.row.found = state.playAt - state.seen > 5000 ? false : uncertain ? null : true;
+    state.instrumented = instrumented;
+    if (instrumented || document.querySelector(game)) {
       playing = true;
-      state.instrumented = instrumented;
       frame = requestAnimationFrame(poll);
     }
     save();
   }
 
+  // A hidden tab may receive a consent withdrawal before its next poll.
+  // Check the site's decision. A sibling clearing its own visit isn't a denial.
+  if (!memoryOnly) {
+    on(window, 'storage', enabled);
+    on(window, 'focus', e => { if (e.target === window) enabled(); });
+  }
   on(document, 'visibilitychange', () => document.hidden ? hide() : show());
   on(document, 'prerenderingchange', show);
   on(window, 'pagehide', hide);
@@ -256,12 +273,14 @@ function observe({
       stage('control');
       step('control');
     },
+    countdown() { step('countdown'); },
     pause() { step('pause'); pads.clear(); },
     end() {
-      if (!live() || !playing) return;
+      if (!state?.playAt || !enabled() || !playing) return;
       step('end');
       state.row.completed = true;
       state.row.replayed ??= false;
+      if (!visible()) save();
     },
     replay() {
       if (!live() || !playing) return;
@@ -285,6 +304,7 @@ export const firstTap = {
   pageLoaded: () => current?.pageLoaded(),
   loaded: () => current?.loaded(),
   control: () => current?.control(),
+  countdown: () => current?.countdown(),
   pause: () => current?.pause(),
   end: () => current?.end(),
   replay: () => current?.replay(),

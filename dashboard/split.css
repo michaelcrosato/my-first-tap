@@ -26,12 +26,17 @@
 .split .sp-size {min-height:96px;border-radius:10px;padding:14px 19px;background:var(--sp-green);color:white;margin-bottom:12px}
 .split .sp-size b {font-size:34px;font-weight:670;line-height:1.25;letter-spacing:-.04em;margin-right:4px;color:#ccf8c7}
 .split .sp-size span {display:block;color:#dbede7;font-size:14px;margin-top:4px}
-.split .sp-race {display:flex;flex-direction:column}
-.split .sp-race>div {display:flex;align-items:flex-start;gap:14px;border-top:1px solid var(--sp-rule);margin-top:16px;padding-top:14px}
-.split .sp-race b,.split .sp-arm span {border-radius:7px;padding:5px 10px;color:var(--sp-green);background:#eff4f1}
-.split .sp-race>div+div b {color:#fff;background:var(--sp-green)}
-.split .sp-race strong {display:block;color:#112f32;font-size:15px;margin-bottom:2px}
-.split .sp-race .sp-fine {margin-top:auto;padding-top:12px}
+.split .sp-note {border-top:1px solid var(--sp-rule);margin-top:20px;padding-top:14px}
+.split .sp-note strong {display:block;color:#112f32;margin-bottom:4px}
+.split .sp-arm span {border-radius:7px;padding:5px 10px;color:var(--sp-green);background:#eff4f1}
+.split .sp-starts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.split .sp-starts section {display:flex;flex-direction:column}
+.split .sp-starts h3 {font-size:16px;margin-top:10px;letter-spacing:-.01em}
+.split .sp-starts p {flex:1;margin:4px 0 10px}
+.split .sp-photo {background:#103e39;display:block;border-radius:8px;overflow:hidden;cursor:zoom-in}
+.split .sp-photo img {display:block;width:100%;height:auto;aspect-ratio:1.4;object-fit:cover;object-position:center 36%}
+.split .sp-preview {font-size:14px;background:#e8f5ee;color:#0b594d;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;font-weight:650;padding:8px;text-decoration:none}
+.split .sp-preview:hover {background:#cff0df;text-decoration:underline}
 .split .sp-compare {margin-top:18px}
 .split .sp-head,.split .sp-meta,.split .sp-choices {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .split .sp-head {justify-content:space-between}
@@ -91,7 +96,3 @@
   .split .sp-row small {font-size:12px}
   .split .sp-arm b {font-size:18px}
 }
-
-.split .sp-race nav {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.split .sp-race nav a {font-size:14px;background:#e8f5ee;color:#0b594d;display:inline-flex;align-items:center;min-height:44px;border-radius:8px;font-weight:650;padding:10px 14px;text-decoration:none}
-.split .sp-race nav a:hover {background:#cff0df;text-decoration:underline}

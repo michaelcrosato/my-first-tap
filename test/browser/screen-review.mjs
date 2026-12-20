@@ -40,6 +40,27 @@ async function run(browser, width) {
   assert.ok(await ad.locator('.photo .view-1 .mark:visible').count()>0);
   await picture.scrollIntoViewIfNeeded();
   await photo('markers');
+  // An ad link, the picker, the comparison and the full-screen URL must
+  // agree. Keep the chosen predictor when moving to another picture.
+  const picker=p.locator('#scene-choice');
+  const next=ad.locator('a[href="#picture-1"]:visible');
+  if (width===390) await next.tap();
+  else await next.press('Enter');
+  await frame.locator('#picture-1 h2').waitFor();
+  assert.equal(await picker.inputValue(),'1');
+  assert.deepEqual(await p.locator('#forecast b').allTextContents(),['87','4','9','94','4','2']);
+  assert.equal(await p.locator('a.external').getAttribute('href'),'review/predictions.html#picture-1');
+  assert.ok(await frame.locator('#choice-1-1').isChecked());
+  assert.equal(await frame.locator('section:visible').count(),1);
+  assert.equal(await frame.locator('body').evaluate(el=>el.ownerDocument.location.hash),'');
+  await photo('landing');
+  await picker.selectOption({label:'Garage'});
+  await frame.locator('#picture-3 h2').filter({hasText:'Garage'}).waitFor();
+  assert.ok(await frame.locator('#choice-3-1').isChecked());
+  await frame.locator('label[for="choice-3-0"]').click();
+  await picker.selectOption({label:'Ad'});
+  assert.ok(await ad.locator('#choice-0-0').isChecked());
+  assert.equal(await picture.getAttribute('src'),original);
   await p.goto(new URL('#promise',home).href);
   await frame.locator('#reason').fill('Made-up review.');
   assert.ok(await frame.locator('body[data-unsaved]').count());
@@ -58,7 +79,7 @@ async function run(browser, width) {
   await p.locator('.feedback').waitFor();
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(name, width, 'passed ad context, individual markers, edit guard, cancel and export.');
+  console.log(name, width, 'passed ad context, scene links, predictors, individual markers, edit guard, cancel and export.');
 }
 for(const engine of process.argv.includes('--all')?[chromium,firefox,webkit]:[chromium]) {
   const browser=await engine.launch();

@@ -207,6 +207,11 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   assert.match(cli('report',rows,'--out','-'), /Of 1 measured new visitor\./);
   writeFileSync(rows,row+'\r\n'+row+'\r\n');
   assert.match(cli('report',rows,'--out','-'), /Of 2 measured new visitors\./);
+  const list = join(dir,'made-up.json');
+  writeFileSync(list,'\uFEFF['+row+','+row+']');
+  assert.match(cli('report',list,'--out','-'), /Of 2 measured new visitors\./);
+  writeFileSync(list,'{"unexpected":true}');
+  assert.throws(() => cli('report',list,'--out','-'), /Check the visits/);
   assert.match(cli('size','10','20'), /3841/);
   assert.throws(() => cli('size','15','20','--out',file), /EEXIST/);
   const fixed = join(dir,'fixed.json');
@@ -223,6 +228,15 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   cli('compare',file,'--out',verdict);
   assert.deepEqual(JSON.parse(readFileSync(verdict)),win);
   assert.throws(() => cli('compare',file,'--out',verdict), /EEXIST/);
+});
+
+test('measured visits without any confirmed new arrivals explain the empty results', () => {
+  const counts = countVisits([visit({new:false}),visit({new:null})]);
+  const html = report({counts});
+  assert.match(html,/No confirmed new visits/);
+  assert.match(html,/Of 2 measured visits, none was identified as new/);
+  assert.doesNotMatch(report({counts:countVisits([])}), /No confirmed new visits/);
+  assert.doesNotMatch(report({counts:countVisits([visit({new:true})])}), /No confirmed new visits/);
 });
 
 test('reports explain sampling uncertainty separately from missing results', () => {

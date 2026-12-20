@@ -12,24 +12,32 @@ import { date, day, out, pct, read, save, span } from './hub.js';
 const arms = ['a','b'];
 const levels = [15,60];
 const points = p => p == null ? 'Unknown' : (p > 0 ? '+' : '') + (100 * p).toFixed(2);
-const empty = () => ({ total:0, reached:0, unknown:0 });
-function add(group, total, reached, unknown = 0) {
+const empty = () => ({ total:0, reached:0, unknown:0, withheld:0 });
+function add(group, total, reached, unknown, conflict) {
   group.total += checkCount(total);
+  if (conflict) {
+    group.unknown += total;
+    group.withheld += total;
+    return;
+  }
   group.reached += checkCount(reached);
   group.unknown += checkCount(unknown);
 }
 
-// For a randomized comparison the denominator is everyone assigned, even
-// if a different start opened. Estimate the recorded return rate. Also
-// show how many could have returned without a working link to the game.
-function rate({ reached, total, unknown }) {
+// Preserve the original denominator in both bounds. A contradictory
+// return group supplies neither a success nor a failure to the estimate.
+function rate({ reached, total, unknown, withheld }) {
   const { range, reliable } = share(reached, total, unknown);
-  return { reached, total, unknown, range, reliable, rate:total ? reached / total : null, interval:wilson(reached,total) };
+  const usable = total - withheld;
+  return { reached, total, unknown, withheld, usable, range, reliable,
+    rate:usable ? reached / usable : null, interval:wilson(reached,usable) };
 }
 
 function contrast(label, left, right) {
   const a = rate(left), b = rate(right);
-  const result = { label, a, b, ...newcombe(a,b), finding:'Too few to tell' };
+  // Do not contrast two groups that may now cover different days.
+  const difference = a.withheld || b.withheld ? {delta:null,interval:null} : newcombe(a,b);
+  const result = { label, a, b, ...difference, finding:'Too few to tell' };
   if (!result.interval) return result;
   if (a.reliable && b.reliable) {
     if (result.interval[0] > 0 && b.range[0] > a.range[1]) result.finding = 'More came back';
@@ -38,23 +46,29 @@ function contrast(label, left, right) {
   return result;
 }
 
-function tables(comparisons, unknown) {
+function tables(comparisons, issues) {
   const rows = [];
+  const days = new Set(issues.map(i => i.day)).size;
   for (const [i, c] of comparisons.entries()) {
     const names = i < 2 ? ['A', 'B'] : ['Below', 'Reached'];
     for (const [j, group] of [c.a, c.b].entries()) {
-      rows.push([c.label + ' · ' + names[j], group.reached + ' / ' + group.total, pct(group.rate),
-        span(group.interval), group.unknown, group.unknown ? group.range.map(pct).join(' / ') : '—', group.total && !group.reliable ? 'Unreliable' : '']);
+      rows.push([c.label + ' · ' + names[j], group.total, group.reached + ' / ' + group.usable, pct(group.rate),
+        span(group.interval), group.unknown, group.unknown ? group.range.map(pct).join(' / ') : '—',
+        group.withheld ? 'Incomplete' : group.total && !group.reliable ? 'Unreliable' : '']);
     }
   }
   return [
     { kind:'players', title:'Who came back more often?',
-      note:'B minus A for the first two rows. Reaching a mark minus falling short for the other two. Differences and 95% Newcombe intervals are in percentage points. The first row keeps everyone in the group they drew. People who started or played longer can differ for many reasons.',
+      note:'B minus A for the first two rows. Reaching a mark minus falling short for the other two. Differences and 95% Newcombe intervals are in percentage points. No difference is shown where separate return counters disagree. People who started or played longer can differ for many reasons.',
       headers:['Group', 'Difference', '95% interval', 'What we saw'],
       rows:comparisons.map(c => [c.label, points(c.delta), c.interval?.map(points).join(' to ') ?? 'Unknown', c.finding]) },
     { kind:'players', title:'Recorded returns',
-      note:`Another play in the same browser from 12 hours through seven days after first active play. A lost link or signal leaves up to ${unknown} visitors outside the active groups. Recorded shares and Wilson intervals use the whole group. The range allows every unknown to have returned. Over one in five unknown makes a result unreliable.`,
-      headers:['Group', 'Back / total', 'Share', '95% interval', 'Unknown', 'If unknowns stayed away / returned', 'Caution'], rows },
+      note:'Another play in the same browser from 12 hours through seven days after first active play. Recorded shares and Wilson intervals use groups with consistent return counters. The range includes everyone, allowing for lost links and incomplete groups. Over one in five unknown makes a result unreliable.',
+      headers:['Group', 'Total', 'Back / usable', 'Share', '95% interval', 'Unknown', 'If unknowns stayed away / returned', 'Caution'], rows },
+    ...(issues.length ? [{kind:'players', title:'Incomplete return counts',
+      note:`The separate counters disagree on ${days} UTC ${days === 1 ? 'day' : 'days'}. These assignments stay in the totals. Their returns are unknown.`,
+      headers:['Arrival day', 'Assignment', 'Assigned', 'Active'],
+      rows:issues.map(i => [i.day,i.arm.toUpperCase(),i.total,i.active])}] : []),
   ];
 }
 
@@ -62,7 +76,9 @@ function connection(original, assigned) {
   const [low, high] = original.marks.s15.interval;
   const start = low > 0 ? 'The change raised the 15-second share.' :
     high < 0 ? 'The change lowered the 15-second share.' : 'There was no clear change at 15 seconds.';
-  const back = assigned.finding === 'Too few to tell'
+  const back = assigned.a.withheld || assigned.b.withheld
+    ? 'Incomplete return counters prevent a conclusion about returns.'
+    : assigned.finding === 'Too few to tell'
     ? 'There are too few returns to tell whether the change helped people come back.'
     : assigned.finding + ' in B than in A.';
   return start + ' ' + back;
@@ -93,26 +109,32 @@ export function followUp(frozen, query, now = Date.now()) {
     group by day, arm, kind`);
   const assigned = { a:empty(), b:empty() }, active = { a:empty(), b:empty() };
   const marks = { 15:[empty(),empty()], 60:[empty(),empty()] };
+  const issues = [];
   for (const row of days) for (const arm of arms) {
     const group = rows.filter(r => r.day === row.day && r.arm === arm);
     const n = k => checkCount(group.find(r => r.kind === k)?.n ?? 0);
     const { total, s15, s60 } = row[arm];
     if (n('enrolled') !== total) throw Error('Enrollment no longer matches the frozen cohort on ' + row.day + '.');
     const played = n('active'), back = n('returned');
+    if (played > total || played < s15.reached || s15.reached < s60.reached) {
+      throw Error('Check active, s15 and s60 on ' + row.day + '. The frozen groups cannot fit.');
+    }
     // Validate each disjoint band before pooling. No day can borrow from
     // another, even when the rolled-up counts would look plausible.
     const bands = [[played,back], [s15.reached,n('back15')], [s60.reached,n('back60')], [0,0]];
+    let conflict = false;
     for (let i = 0; i < 3; i++) {
       const size = bands[i][0] - bands[i+1][0], returns = bands[i][1] - bands[i+1][1];
-      if (played > total || returns < 0 || returns > size) throw Error('Return counters disagree on ' + row.day + '. Check missing or late signals.');
+      if (returns < 0 || returns > size) conflict = true;
     }
+    if (conflict) issues.push({day:row.day,arm,total,active:played});
     const unknown = Math.min(total - played, Math.max(s15.unknown, s60.unknown));
-    add(assigned[arm], total, back, unknown);
-    add(active[arm], played, back);
+    add(assigned[arm], total, back, unknown, conflict);
+    add(active[arm], played, back, 0, conflict);
     for (const seconds of levels) {
       const hit = row[arm]['s' + seconds].reached, again = n('back' + seconds);
-      add(marks[seconds][0], played - hit, back - again);
-      add(marks[seconds][1], hit, again);
+      add(marks[seconds][0], played - hit, back - again, 0, conflict);
+      add(marks[seconds][1], hit, again, 0, conflict);
     }
   }
   const comparisons = [
@@ -120,10 +142,10 @@ export function followUp(frozen, query, now = Date.now()) {
     ...levels.map(n => contrast(n + ' seconds', ...marks[n])),
   ];
   return {
-    status:'ready', start, through, ready, originalVerdict:original.verdict, comparisons,
+    status:'ready', start, through, ready, originalVerdict:original.verdict, comparisons, issues,
     title:'Grand Torque · Who came back?',
     subtitle:`New visitors assigned from ${start} through ${through} UTC. ${connection(original, comparisons[0])} The original decision stays “${original.verdict}”.`,
-    tables:tables(comparisons, assigned.a.unknown + assigned.b.unknown),
+    tables:tables(comparisons, issues),
     suggestion:'Treat these as follow-up questions. A player may switch browsers or clear storage. A difference among active players cannot show that playing longer made them return.',
   };
 }

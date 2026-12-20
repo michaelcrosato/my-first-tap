@@ -198,7 +198,7 @@ function samplePath() {
       <div class="path-track" aria-hidden="true"><i style="width:${100*reached/total}%"></i><i style="width:${100*unknown/total}%"></i></div>
       <b>${reached} of ${total}</b><span>${unknown} unknown</span></div>`;
   }).join('');
-  return `<h2>Sample report · Orbit Run</h2><p>Follow ${total} made-up visits. Green shows who reached each step. Stripes show missing information.</p>
+  return `<h2>Sample report · Orbit Run</h2><p>Each bar covers all ${total} made-up visits. Green shows who reached each step. Stripes show missing information. The report below calculates each rate from known results.</p>
     <div class="sample-path">${rows}</div>
     <p>Compare choosing Play with starting the game. Where would you look for a delay?</p>${link('night-lights','Try Night Lights','text-link')}`;
 }
@@ -288,18 +288,45 @@ function comparePredictions() {
   const viewer = panel.querySelector('iframe.viewer');
   const names = {'claude-opus-5-5':'Claude Opus 5.5','gpt-6.3-astra':'GPT-6.3 Astra'};
   select.replaceChildren(...scenes.map(({label},i)=>new Option(label,i)));
+  let predictor = 0;
   // Keep the embedded review on the selected scene. A fragment in the frame URL
   // also scrolls the outer page, hiding the comparison on small phones.
   function showScene() {
     const doc = viewer.contentDocument;
-    if (!doc?.getElementById('picture-'+select.selectedIndex)) return;
-    for (const el of doc.querySelectorAll('header, aside, nav, h2 a')) el.style.display='none';
-    for (const el of doc.querySelectorAll('section[id^="picture-"]')) {
-      el.style.display = el.id==='picture-'+select.selectedIndex ? '' : 'none';
-    }
+    const selected = doc?.getElementById('picture-'+select.selectedIndex);
+    const choice = selected?.querySelectorAll('.models>input')[predictor];
+    if (!choice) return; // The frame can still be loading when the picker changes.
+    for (const el of doc.querySelectorAll('section[id^="picture-"]')) el.hidden = el!==selected;
+    choice.checked = true;
     viewer.contentWindow.scrollTo(0,0);
   }
-  viewer.onload=showScene;
+  viewer.onload=()=>{
+    const doc = viewer.contentDocument;
+    if (!doc?.getElementById('picture-0')) return;
+    for (const el of doc.querySelectorAll('header, aside, nav')) el.style.display='none';
+    for (const [i,scene] of scenes.entries()) {
+      const picture = doc.getElementById('picture-'+i);
+      const heading = picture.querySelector('h2');
+      heading.textContent = (i+1)+' · '+scene.label;
+      heading.tabIndex = -1;
+      picture.querySelector('figcaption').append('. Tap a marker to hide it. Tick its box to show it again.');
+      for (const [j,input] of picture.querySelectorAll('.models>input').entries()) {
+        const label = input.nextElementSibling;
+        label.textContent = names[label.textContent] || label.textContent;
+        input.onchange = ()=>{predictor=j;};
+      }
+    }
+    // The ad links to a picture hidden by the embedded view's picker.
+    for (const link of doc.querySelectorAll('section a[href^="#picture-"]')) {
+      link.onclick = event=>{
+        event.preventDefault();
+        select.value = link.hash.slice('#picture-'.length);
+        update();
+        doc.querySelector(link.hash+' h2').focus({preventScroll:true});
+      };
+    }
+    showScene();
+  };
   viewer.src='review/predictions.html';
   function update(){
     const scene = scenes[select.selectedIndex];
@@ -309,7 +336,7 @@ function comparePredictions() {
       const card = document.createElement('div');
       card.innerHTML = `<h3></h3><div class="forecast-track" aria-hidden="true">
         <i style="width:${tap}%"></i><i style="width:${wait}%"></i><i style="width:${nothing}%"></i></div>
-        <div class="forecast-labels"><span>Tap <b>${tap}</b></span><span>Wait <b>${wait}</b></span><span>No action <b>${nothing}</b></span></div>`;
+        <div class="forecast-labels"><span>Tap <b>${tap}</b></span><span>Wait <b>${wait}</b></span><span>Do nothing <b>${nothing}</b></span></div>`;
       card.querySelector('h3').textContent = names[model] || model;
       grid.append(card);
     }
@@ -327,7 +354,7 @@ function review(key) {
       <section class="panel box forecast-box">
         <div class="forecast-heading"><h2>What would a new player do?</h2>
           <label>Grand Torque screen <select id="scene-choice"></select></label></div>
-        <p>Both models saw the same Grand Torque screen built by GPT-6.3 Astra. Each predicts what 100 people might do in five seconds. No player data is shown.</p>
+        <p>Grand Torque was built by GPT-6.3 Astra (persistent). Both models saw the same picture. Each predicts what 100 new players might do in five seconds. No player data is shown.</p>
         <div id="forecast" aria-live="polite"></div>
       </section>
       <div class="toolbar">${external('review/predictions.html','Open full screen')}${link('builds?game=race','Compare game builds','text-link')}</div>
@@ -362,7 +389,7 @@ function guide(){
       </ol>
       <h2>Combine the team's notes</h2>
       <p>Notes live in this browser only. Choose <b>Export JSON</b> on Feedback and give the file to your team lead. The lead can use <b>Import JSON</b> to combine notes, then filter by priority. A different browser or computer starts empty.</p>
-      <p>For a public bug report, use <b>Report a public issue on GitHub</b> under Give feedback. Write a short example without private details. Nothing from your notes is copied automatically.</p>
+      <p>For a public bug report, use <b>Report a public issue on GitHub</b> under Give feedback. Sign in to GitHub to submit it. Write a short example without private details. Nothing from your notes is copied automatically.</p>
       <p>A first-time volunteer needs a fresh look at the pictures. Send volunteers only the study link, never the dashboard. The owner handles invitations.</p>
       ${link('night-lights','Start a playtest')}
     </section>`;

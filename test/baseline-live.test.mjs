@@ -94,7 +94,7 @@ function store() {
     add.run(d,'-','eligible',250); add.run(d,'-','arrived',320); add.run(d,'-','s15',20);
     for (const arm of ['a','b']) {
       add.run(d,arm,'enrolled',60); add.run(d,arm,'play',60); add.run(d,arm,'joined',58); add.run(d,arm,'pageLoaded',57);
-      add.run(d,arm,'signal',56); add.run(d,arm,'s5',40); add.run(d,arm,'s60',4);
+      add.run(d,arm,'signal',56); add.run(d,arm,'active',40); add.run(d,arm,'s5',40); add.run(d,arm,'s60',4);
       add.run(d,arm,'s15',arm === 'a' ? 5 : 30);
     }
   }
@@ -131,8 +131,8 @@ test('the qualifying arrival day settles for a whole extra UTC day before any ou
     assert.equal(waiting.diagnostics,undefined);
   }
   assert.equal(queries.length,3);
-  assert.ok(queries.every(sql=>!sql.includes('s15') && !sql.includes('active')));
-  db.exec("update first_tap_daily set count=count+1 where day='2025-01-03' and arm='a' and kind in ('enrolled','play','joined','pageLoaded','signal','s5','s15','s60')");
+  assert.ok(queries.every(sql=>!/'(s15|active|u5|u15|u60|reopened)'/.test(sql)));
+  db.exec("update first_tap_daily set count=count+1 where day='2025-01-03' and arm='a' and kind in ('enrolled','play','joined','pageLoaded','signal','active','s5','s15','s60')");
   const {input,result} = freeze(design,query,Date.parse('2025-01-05T00:00:00Z'));
   assert.equal(result.through,'2025-01-03');
   assert.deepEqual(result.totals,{a:121,b:120});
@@ -146,6 +146,7 @@ test('one gated query keeps timing buckets and separate sources for diagnosis, o
   const before = freeze(design,query,'2025-01-05');
   queries.length = 0;
   db.exec("update first_tap_daily set source='poster',screen='wide',variant='b' where day='2025-01-03' and arm='b'");
+  db.exec("delete from first_tap_daily where day='2025-01-03' and arm='b' and kind='active'");
   const add = db.prepare("insert into first_tap_daily values ('2025-01-03','b',?,?,'new','grand-torque','b','wide','poster',?)");
   for (const kind of ['loaded','input','control','active']) {
     add.run(kind,10,1800);
@@ -165,6 +166,24 @@ test('one gated query keeps timing buckets and separate sources for diagnosis, o
   const waits = view.tables[1].rows.find(row=>row[0]===card[0] && row[1]==='First input');
   assert.deepEqual(waits.slice(2),[40,'2.3 s','2.3 s',60,3]);
   assert.doesNotMatch(report(view),/NaN|undefined/);
+  db.close();
+});
+
+test('impossible cap differences flag lost counters without counting anyone as held back', () => {
+  const {db,query} = store();
+  // The cap cannot affect five seconds. The raw 15-second count cannot exceed active play.
+  db.exec("update first_tap_daily set count=39 where kind='s5' and arm='a'");
+  const add = db.prepare("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values (?,'a',?,?,'new','grand-torque')");
+  for (const day of ['2025-01-01','2025-01-03']) {
+    add.run(day,'u5',40);
+    add.run(day,'u15',41);
+  }
+  const {diagnostics} = freeze(design,query,'2025-01-05');
+  const {rows} = diagnosticReport(diagnostics).tables[3];
+  assert.deepEqual(rows[0],['A','5 seconds',80,78,80,null,2,2]);
+  assert.deepEqual(rows[1],['A','15 seconds',80,10,82,null,70,2]);
+  // No uncapped 60-second counters arrived despite eight capped hits.
+  assert.deepEqual(rows[2],['A','60 seconds',80,8,0,null,72,2]);
   db.close();
 });
 test('first qualifying day freezes all enrolled visits, retains empty days and excludes everyone before launch', () => {
@@ -223,4 +242,60 @@ test('a frozen day with extra game signals or missing assigned Plays gives no ve
     assert.throws(() => freeze(design,query,'2025-01-05'), /2025-01-01/);
     db.close();
   }
+});
+
+test('a signal cannot borrow an assigned Play from a different source, width or landing version', () => {
+  for (const change of ["source='orphan'", "screen='wide'", "variant='b'"]) {
+    const {db,query,queries} = store();
+    // The day and arm totals still match. Only the finer group reveals the lost send.
+    db.exec("update first_tap_daily set " + change + " where day='2025-01-01' and arm='b' and kind in ('s15','s60')");
+    assert.throws(()=>freeze(design,query,'2025-01-05'), /s15 and Play on 2025-01-01/);
+    assert.equal(queries.length,2);
+    db.close();
+  }
+});
+
+test('a lost intermediate signal is allowed but an impossible frozen return band is not', () => {
+  for (const [kind,count,why] of [['s60',31,/s60 and s15/],['active',29,/s15 and active/],['input',64,/input and Play/]]) {
+    const {db,query} = store();
+    db.exec("delete from first_tap_daily where kind='joined'");
+    assert.equal(freeze(design,query,'2025-01-05').input.days[0].b.s15.unknown,4);
+    db.prepare("delete from first_tap_daily where day='2025-01-01' and arm='b' and kind=?").run(kind);
+    db.prepare("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values ('2025-01-01','b',?,?,'new','grand-torque')").run(kind,count);
+    assert.throws(()=>freeze(design,query,'2025-01-05'),err=>{
+      assert.match(err.message,why);
+      assert.match(err.message,/2025-01-01/);
+      assert.doesNotMatch(err.message,/keep it|drop it|arm [ab]|version [ab]/i);
+      return true;
+    });
+    db.close();
+  }
+});
+
+test('the cap and later switches appear by arm only in the post-decision diagnostics', () => {
+  const {db,query,queries} = store();
+  const before = freeze(design,query,'2025-01-05');
+  const add = db.prepare("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values (?,?,?,?,'new','grand-torque')");
+  for (const day of ['2025-01-01','2025-01-03']) for (const arm of ['a','b']) {
+    add.run(day,arm,'u5',40);
+    add.run(day,arm,'u60',4);
+    add.run(day,arm,'u15',arm==='b'?32:day==='2025-01-01'?7:3);
+  }
+  add.run('2025-01-01','a','missed-arm',1);
+  add.run('2025-01-03','b','reopened',2);
+  queries.length=0;
+  const {result,diagnostics} = freeze(design,query,'2025-01-05');
+  assert.equal(queries.length,2);
+  assert.doesNotMatch(queries[0],/reopened|'u15'/);
+  assert.deepEqual(result.marks,before.result.marks);
+  assert.equal(result.verdict,before.result.verdict);
+  const view = diagnosticReport(diagnostics);
+  assert.deepEqual(view.tables[2].rows,[['A',120,1,0],['B',120,0,2]]);
+  assert.match(view.tables[2].note,/lower bound/);
+  const gaps = view.tables[3].rows;
+  // A's lost sends on the third must not erase the visible gap on the first.
+  assert.deepEqual(gaps[1],['A','15 seconds',80,10,10,2,35,1]);
+  assert.deepEqual(gaps[4],['B','15 seconds',80,60,64,4,0,0]);
+  assert.doesNotMatch(report(view),/NaN|undefined/);
+  db.close();
 });

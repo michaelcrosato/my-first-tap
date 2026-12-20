@@ -125,13 +125,72 @@ test('a clear fall, empty groups and uncertain estimates each get an honest answ
   assert.doesNotMatch(report(uncertain), /NaN|undefined/);
 });
 
-test('changed enrollment and impossible subtotals are caught by day and arm before pooling', t => {
+test('changed enrollment or impossible sizes of frozen groups stop the follow-up', t => {
   const {db, add, query, input} = fixture(t);
   add.run('2025-01-02','grand-torque','new','a','enrolled',1);
   assert.throws(() => followUp(input,query,ready), /Enrollment.*2025-01-02/);
   db.exec("delete from first_tap_daily where day='2025-01-02'");
+  db.exec("delete from first_tap_daily where day='2025-01-01' and arm='a' and kind='active'");
+  assert.throws(() => followUp(input,query,ready), /active.*2025-01-01/);
+});
+
+test('impossible return subtotals leave the whole affected assignment that day unknown', t => {
+  const {add, query, input, result} = fixture(t);
+  const frozen = JSON.stringify(input);
+  // The day has more 60-second returns than 15-second returns. Pooling would hide this.
   add.run('2025-01-01','grand-torque','new','a','back60',7);
-  assert.throws(() => followUp(input,query,ready), /counters.*2025-01-01/);
+  const view = followUp(input,query,ready);
+  assert.deepEqual(view.issues,[{day:'2025-01-01',arm:'a',total:500,active:200}]);
+  assert.equal(view.originalVerdict,result.verdict);
+  assert.equal(JSON.stringify(input),frozen);
+  const [all, active, fifteen, minute] = view.comparisons;
+  // Five missing links on the affected day are already in its 500 unknowns.
+  assert.deepEqual([all.a.reached,all.a.total,all.a.usable,all.a.unknown],[20,1000,500,505]);
+  assert.deepEqual(all.a.range,[.02,.525]);
+  assert.equal(all.a.rate,.04);
+  assert.deepEqual(all.a.interval,wilson(20,500));
+  assert.deepEqual([all.b.reached,all.b.total,all.b.usable,all.b.unknown],[110,1000,1000,10]);
+  assert.deepEqual([active.a.reached,active.a.total,active.a.usable,active.a.unknown],[20,400,200,200]);
+  assert.deepEqual([fifteen.a.unknown,fifteen.b.unknown,minute.a.unknown,minute.b.unknown],[80,120,160,40]);
+  assert.ok(view.comparisons.every(c=>c.finding==='Too few to tell'));
+  assert.ok(view.comparisons.every(c=>c.delta===null && c.interval===null));
+  assert.match(view.subtitle,/Incomplete return/);
+  assert.deepEqual(view.tables.at(-1).rows,[['2025-01-01','A',500,200]]);
+  assert.match(report(view),/1 UTC day\./);
+});
+
+test('losing one return cannot manufacture a failure or prevent the rest of the report', t => {
+  const {db, query, input} = fixture(t);
+  const one = "where day='2025-01-01' and arm='a' and kind='returned'";
+  db.exec('update first_tap_daily set count=15 ' + one + ' and count>1');
+  const before = followUp(input,query,ready);
+  assert.equal(before.issues.length,0);
+  db.exec('delete from first_tap_daily ' + one + ' and count=1');
+  const after = followUp(input,query,ready);
+  assert.equal(after.issues.length,1);
+  assert.equal(after.comparisons[0].a.withheld,500);
+  assert.deepEqual(after.comparisons[0].b,before.comparisons[0].b);
+  assert.equal(after.originalVerdict,before.originalVerdict);
+});
+
+test('without any usable return groups the report shows no rates or verdict on returns', t => {
+  const {db, query, input, result} = fixture(t);
+  db.exec("delete from first_tap_daily where kind='returned'");
+  const view = followUp(input,query,ready);
+  assert.equal(view.issues.length,4);
+  assert.equal(view.originalVerdict,result.verdict);
+  assert.match(report(view),/2 UTC days\./);
+  assert.doesNotMatch(report(view),/NaN|undefined/);
+  for (const c of view.comparisons) {
+    assert.equal(c.finding,'Too few to tell');
+    assert.equal(c.interval,null);
+    for (const group of [c.a,c.b]) {
+      assert.equal(group.rate,null);
+      assert.equal(group.interval,null);
+      assert.equal(group.unknown,group.total);
+      assert.deepEqual(group.range,[0,1]);
+    }
+  }
 });
 
 test('the local command waits before freezing and renders a saved follow-up without a second query', t => {

@@ -37,17 +37,26 @@ const template = `
       </div>
       <div class="sp-size" role="status" aria-live="polite"></div>
       <p class="sp-fine">80% power at a two-sided 5% significance level. Set the sample size before starting.</p>
+      <p class="sp-note"><strong>Where does the test start?</strong> Assign visitors where the versions first differ. A change to the page starts on arrival. A change to the first race starts at Play.</p>
     </section>
     <section class="sp-card sp-race">
       <h2>Grand Torque on 52in1</h2>
-      <p>At Play, eligible new visitors who allow measurement get one of two starts at random. The landing page varies independently.</p>
-      <div><b>A</b><p><strong>Original start</strong>Open the menu. Choose Drive to race on a dry track.</p></div>
-      <div><b>B</b><p><strong>Rain start</strong>Go straight to the starting grid in the cockpit, with rain, a mirror and pit stops.</p></div>
-      <nav aria-label="Preview the two live starts">
-        <a target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=a">Preview A ↗</a>
-        <a target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=b">Preview B ↗</a>
-      </nav>
-      <p class="sp-fine">Both open 52in1 in a new tab. Press Play. Previews stay outside the split test. Normal site activity may still count.</p>
+      <p>Eligible new visitors who allow measurement get A or B at random when they press Play. Both use the same build. Tap a picture to enlarge it.</p>
+      <div class="sp-starts">
+        <section>
+          <a class="sp-photo" target="_blank" rel="noreferrer" href="images/start-a.png"><img src="images/start-a.png" width="412" height="839" alt="A · Dry track behind the red car. Open full screenshot."></a>
+          <h3>A · Original</h3>
+          <p>Choose Drive in the garage. Start behind the car on a dry track.</p>
+          <a class="sp-preview" target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=a">Preview A ↗</a>
+        </section>
+        <section>
+          <a class="sp-photo" target="_blank" rel="noreferrer" href="images/start-b.png"><img src="images/start-b.png" width="412" height="839" alt="B · Rainy cockpit with a mirror and a Pit button. Open full screenshot."></a>
+          <h3>B · Rain</h3>
+          <p>Skip the garage. Start in the wet cockpit with pit stops open.</p>
+          <a class="sp-preview" target="_blank" rel="noreferrer" href="https://52in1.com/grand-torque?lp=a&amp;utm_content=grand-torque-pit-call&amp;race=b">Preview B ↗</a>
+        </section>
+      </div>
+      <p class="sp-fine">The live landing page varies independently. Both previews use the same page and stay outside the test. Normal site activity may still count.</p>
     </section>
   </div>
   <section class="sp-card sp-compare">
@@ -170,7 +179,7 @@ export function mountSplit(container) {
   estimate();
   const file = get('input[type=file]');
   const choices = root.querySelectorAll('[data-example]');
-  let current = 'gain', revision = 0;
+  let current = 'early', revision = 0;
   const show = (plan, key) => {
     const result = compare(plan);
     get('.sp-error').textContent = '';

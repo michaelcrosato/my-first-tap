@@ -91,6 +91,10 @@ function journey(c, suggestion) {
     main.known <= 10 ? 'Changing one known result would move this share by at least 10 percentage points. Wait for more visits before drawing conclusions.' :
     'Treat this as an idea to test.';
   return `
+    ${measured > 0 && !c.total ? `<aside><b>No confirmed new visits</b>
+      <p>Of ${number(measured)} measured ${measured === 1 ? 'visit' : 'visits'}, none was identified as new.
+      Returning visits and visits with unknown first-visit status stay out of the results below.
+      Check how the site recognises first visits, including any settings stored before counting begins.</p></aside>` : ''}
     <p class="reading">The 95% interval shows which rates are plausible for similar visitors, based on the visits with known results. A wider interval means a less precise estimate.</p>
     <div class="cards">
       ${card(finish ? 'Finished after starting' : 'New visitors reaching 15s', main)}

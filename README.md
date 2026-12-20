@@ -22,7 +22,7 @@ No login or coding tools are needed.
 
 Use **Give feedback** to record an issue, an idea or a comment. Notes stay in your browser.
 Export JSON to give them to a teammate. Import their JSON to combine the notes. Keep those files private.
-For repository review, [report a public issue](https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md) with a made-up example. [How to share feedback](docs/team.md#put-feedback-where-the-team-can-review-it).
+For optional public review, sign in to GitHub and [report a public issue](https://github.com/michaelcrosato/my-first-tap/issues/new?template=feedback.md) with a made-up example. [How to share feedback](docs/team.md#put-feedback-where-the-team-can-review-it).
 
 For a first-time volunteer, use the [six-picture study](https://michaelcrosato.github.io/my-first-tap/)
 on its own. The dashboard gives away the screens. The owner handles invitations.

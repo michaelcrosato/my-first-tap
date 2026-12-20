@@ -105,6 +105,13 @@ The command skips open days and stops at the first qualifying day. `--out` for s
 
 The owner’s `node adapters/52in1/live.mjs --read private/52in1/test.json` uses the same first qualifying arrival date. The site accepts counters from that date throughout the following UTC day. For example, if the target is reached on January 1, the earliest final read is January 3 at 00:00 UTC. The read includes January 1 visits that kept playing into January 2. Visitors who arrived on January 2 stay outside this comparison. An early read checks enrollment only. If the last date still accepts counters, `settling` names that date and `ready` gives the next check.
 
-After a balanced, complete read, the private folder contains `compare.json` for the decision and `diagnostics.json` and `diagnostics.html` for investigating where visits stopped. The latter two use the same one-time read and show the recorded stages and waits by assignment, way in, screen width group and landing version. They can suggest a next test. A difference cannot tell us which part of the opening caused it. Keep those files private.
+Before adding counts together, the read checks each assignment, arrival day, way in, screen width group and landing version. For this split at Play, the number assigned must match Play presses. No game stage can have more visits than Play. The 60-second count must fit inside 15 seconds, and 15 seconds inside active play. If these checks fail, the read names the day and counters to check. It saves no decision. Keep the original groups intact.
+
+After a balanced, complete read, the private folder contains `compare.json` for the decision. Open `diagnostics.html` for the stages, waits and two other checks from that same read. Keep it and `diagnostics.json` private.
+
+- **Which start opened?** Check how often the other start opened first (`missed-arm`). A later switch (`reopened`) means the assigned start opened first and the other one opened later in the same visit. Count each visit once per signal. Recording later switches began during the test, so this count is a lower bound. Everyone stays in the group they drew.
+- **The ten-second gap cap** compares recorded marks with and without the cap in each assignment. The apparent gap adds extra marks without the cap only where the counters agree. A ten-second cap cannot change the five-second mark. Conflicting groups have their own unknown count for active players who might have missed a mark because of the cap. A lost signal can also make a gap look larger or smaller.
+
+These checks can suggest a next test. They cannot tell us which part of the opening mattered or change the original decision.
 
 A Play without a joined game may mean the person left during startup or the link was lost. The descriptive report keeps it unknown. The decision keeps that person in their assigned group and counts missing marks as misses. Check [returns](follow-up.md) after the full return window.

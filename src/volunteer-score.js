@@ -60,7 +60,7 @@ export function scoring() {
 
   function decode(study, code, now = Date.now()) {
     code = compact(code);
-    if (!/^FT1\.[a-zA-Z0-9_-]+$/.test(code)) fail();
+    if (!/^FT1\.[a-zA-Z0-9_-]+$/.test(code)) throw Error('Paste one complete volunteer code without a greeting or signature. Spaces and line breaks are fine.');
     let row;
     try {
       const binary = atob(code.slice(4).replaceAll('-', '+').replaceAll('_', '/'));

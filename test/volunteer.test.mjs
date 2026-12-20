@@ -131,7 +131,8 @@ test('wrapped codes preserve the words and still check the format, consent and d
   const parse = value => decode(study,value,'2026-01-25');
   assert.deepEqual(parse(wrapped(madeUp)),madeUp);
   assert.throws(()=>parse(wrapped({...madeUp,consent:false})));
-  assert.throws(()=>parse(wrapped(madeUp)+'\n'+wrapped(madeUp)));
+  assert.throws(()=>parse(wrapped(madeUp)+'\n'+wrapped(madeUp)),/one complete volunteer code/);
+  assert.throws(()=>parse('Hello!\n'+wrapped(madeUp)+'\nThanks!'),/greeting or signature/);
   assert.throws(()=>parse(wrapped(madeUp).replace('\r\n','\n> ')));
 });
 

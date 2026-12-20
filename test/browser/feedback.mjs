@@ -54,6 +54,15 @@ async function exercise(browser, name) {
   }
 
   const a = await open(false), b = await open(true);
+  async function visibleMessage(profile, message) {
+    const notice = profile.panel.getByRole('status').filter({hasText:message});
+    await notice.waitFor();
+    assert.ok(await notice.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return box.top >= Math.max(0,document.getElementById('bar').getBoundingClientRect().bottom)
+        && box.bottom <= innerHeight;
+    }), 'Confirmation visible above the fold after ' + message);
+  }
   await a.page.goto(new URL('#guide',url).href);
   await a.page.locator('#give').click();
   assert.equal(await a.panel.locator('[name=feature]').inputValue(),'Testing guide');
@@ -86,6 +95,7 @@ async function exercise(browser, name) {
   await status.focus();
   await status.selectOption('Verified');
   await b.button('Verified 1').waitFor();
+  await visibleMessage(b,'Saved in this browser.');
   assert.ok(await status.evaluate(el => el === document.activeElement));
   assert.equal(await b.text.inputValue(),'Dim corner tile on the final turn.');
   await b.button('Save changes').tap();
@@ -94,12 +104,7 @@ async function exercise(browser, name) {
   await b.panel.locator('[name=priority]').selectOption('Low');
   await b.text.fill('Show the xhigh build beside the total.');
   await b.save.tap();
-  const saved = b.panel.getByRole('status');
-  await saved.filter({hasText:'Saved in this browser.'}).waitFor();
-  assert.ok(await saved.evaluate(el => {
-    const box=el.getBoundingClientRect();
-    return box.top>=document.getElementById('bar').getBoundingClientRect().bottom && box.bottom<=innerHeight;
-  }));
+  await visibleMessage(b,'Saved in this browser.');
   assert.equal(await b.panel.getByRole('button',{name:/^Delete note 1 .*Report/}).count(),1);
   assert.equal(await b.panel.getByRole('button',{name:/^Delete note 2 .*Night Lights/}).count(),1);
   const priority = b.panel.getByLabel('Filter by priority');
@@ -152,6 +157,9 @@ async function exercise(browser, name) {
     assert.equal(await entry.count(),action === 'dismiss' ? 1 : 0);
   }
   assert.equal(await a.rows.count(),2);
+  b.page.once('dialog',dialog=>dialog.accept());
+  await b.rows.getByRole('button',{name:/^Delete note/}).tap();
+  await visibleMessage(b,'Deleted from this browser.');
   const existing = await b.saved();
   await b.page.evaluate(key => {
     const write = Storage.prototype.setItem;
@@ -162,7 +170,7 @@ async function exercise(browser, name) {
   },storageKey);
   await b.text.fill('Keep this draft if the browser is full.');
   await b.save.tap();
-  await b.panel.getByRole('status').filter({hasText:'Could not save'}).waitFor();
+  await visibleMessage(b,'Could not save');
   assert.equal(await b.saved(),existing);
   assert.match(await b.text.inputValue(),/Keep this draft/);
   assert.deepEqual(errors,[]);

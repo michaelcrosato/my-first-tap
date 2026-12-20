@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pages } from '../dashboard/build.js';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+test('the two steering prompts are the reviewed original and rain screenshots, in that order', () => {
+  const built = pages();
+  const digest = file => createHash('sha256').update(built.get(file)).digest('hex');
+  assert.equal(digest('images/start-a.png'),'4cfbb0829d3a0891b94b0f5a781e6d9925b7d4cf1436fac88092d018d85ef406');
+  assert.equal(digest('images/start-b.png'),'915c09e78d77bbf2ebbe0d91e3e7d1fa262ec0ff7e55699299c37444bab0d6e2');
+});
 
 test('the only public team files are the example, browser code and approved study', () => {
   const built = pages();

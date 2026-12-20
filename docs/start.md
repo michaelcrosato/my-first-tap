@@ -24,7 +24,7 @@ Stop the server with Ctrl+C, then run the command below. Substitute the actual p
 node bin/first-tap.mjs report "$HOME/Downloads/visit.jsonl" --out private/my-report.html
 ```
 
-Open `private/my-report.html` in your browser. Did you reach the 15-second mark? Did you choose Play within five seconds? **First input** includes a menu tap. **Active play** is the row for your first real move with control. Compare the number who pressed Play with those who made a move. Check unknowns beside each result. One visit tests the wiring. Wait for more visits before drawing conclusions.
+Open `private/my-report.html` in your browser. Did you reach the 15-second mark? **First input** includes a menu tap. **Active play** is the row for your first real move with control. Compare the number who pressed Play with those who made a move. Night Lights waits for your permission, so the first action and time of arrival are unknown. You may also see an unknown for **Play within 5s**. One visit tests the wiring. Wait for more visits before drawing conclusions.
 
 The clock starts with the first action after control becomes available. Menu taps and loading don't start it. A held control counts until released. Between taps, the clock waits for the next one, then adds up to ten seconds. Nothing accrues after the last tap. Pauses and hidden tabs break the gap. For a short game, use finishes and replays in place of later marks. See [measures and comparisons](measures.md) for the file formats and the test rule.
 
@@ -38,29 +38,47 @@ Mark your Play link or button with `data-play` and the part of the page where pe
 <a data-play href="/game/">Play</a>
 <script type="module">
   import { firstTap } from '/first-tap.js';
-  // Run once after consent. Replace canMeasure() with your own check.
+  // For permission already in place when the page opens.
+  // Replace canMeasure() with your own check.
   firstTap.start({ allowed: () => canMeasure() });
 </script>
 ```
 
-**If you save consent before starting**, the new key can make a first visit look like a return. When you know your site just wrote that key on this visit, pass its exact name in `ignoreStorage`. For example, use `firstTap.start({ allowed: () => canMeasure(), ignoreStorage: ['my-consent-choice'] })`. This skips that name in both local and session storage when checking for earlier visits. Only list keys you have permission to check and know are new. Never ignore a key that may show a previous visit. First Tap's own keys cannot be ignored.
+**If you ask on this page**, wait for permission and use `lateConsent: true`. If you also wrote a new consent key, it could make every first visit look like a return, leaving no new visits to report. This example assumes your site just created that key.
+
+```js
+firstTap.start({
+  allowed: () => canMeasure(),
+  lateConsent: true,
+  ignoreStorage: ['my-consent-choice']
+});
+```
+
+`ignoreStorage` skips exact names in both local and session storage. Only list keys you have permission to check and know are new on this visit. Never ignore a key that may show a previous visit. First Tap's own keys cannot be ignored.
+
+When counting starts late, the page counts as seen. The arrival time and first action stay unknown. First Tap also assumes a late start if the page is in view and has already loaded or had a user gesture. The times for Play usable and Play chosen run from the page request, including any wait for consent.
+
+Pressing Play within five seconds of the request always qualifies. Waiting more than five seconds after counting begins always misses. If someone agreed at four seconds and pressed Play at seven, the answer is unknown.
 
 Use the same module in the game. If you already have a game script, import the module in it. Call each line below at the moment it describes.
 
 ```js
 import { firstTap } from '/first-tap.js';
 firstTap.start({ allowed: () => canMeasure(), gamePage: true, instrumented: true });
-firstTap.loaded();  // The game has finished loading its resources.
-firstTap.control(); // A real move can change the game.
-firstTap.pause();   // Pause, a menu, an introduction or a countdown.
-firstTap.control(); // Control is back.
-firstTap.end();     // The game ended.
-firstTap.replay();  // The player chose another round. Call control again when ready.
+firstTap.loaded();    // The game has finished loading its resources.
+firstTap.countdown(); // Optional. The game accepts a move held through the count.
+firstTap.control();   // A real move can change the game.
+firstTap.pause();     // Pause, a menu or an introduction.
+firstTap.control();   // Control is back.
+firstTap.end();       // The game ended.
+firstTap.replay();    // The player chose another round. Call control again when ready.
 ```
 
-For a game on the landing page, call `start` only once, with `instrumented: true` and without `gamePage`. Call `firstTap.pageLoaded()` when its view loads. See the [example game](../examples/site/game.js). For separate pages, use the same origin and tab. A direct game open without a matching landing is skipped. A reload within 30 minutes carries the counts forward.
+For a game on the landing page, call `start` only once, with `instrumented: true` and without `gamePage`. This works even when the game area appears after Play. Call `firstTap.pageLoaded()` when its view loads. See the [example game](../examples/site/game.js). For separate pages, use the same origin and tab. A direct game open without a matching landing is skipped. A reload within 30 minutes carries the counts forward.
 
-Send loading and control signals even if the tab is hidden. After a measured Play, a game can finish loading in the background. Those signals count as reached with unknown wait times. The clock waits for a real move in view. A hidden landing on its own creates no visit.
+Use `countdown()` only if a held move, such as a throttle, carries through the count. Time starts at control. Use `pause()` to discard held keys and touches. Gamepad buttons count on any pad. Stick movement counts only on standard gamepads because other axes may rest far from zero.
+
+Send loading, control and end signals even if the tab is hidden. A game can finish loading in the background. Those stages count as reached with unknown wait times. The clock waits for a real move in view. A hidden landing on its own creates no visit.
 
 On the landing page, keyboard focus and modifier keys leave the first action open. A keyboard click on Play counts as Play. If Space over a link scrolls the page, it counts as a scroll. Arrow keys still work as game input.
 
@@ -70,7 +88,11 @@ For a website or an app, mark the main action in place of Play. Call `control` w
 
 ## What you keep
 
-Explain the measurement and retention before asking permission. Importing the module alone does nothing. Start it once permission is granted. Pass a function that checks current permission and call `firstTap.stop()` on withdrawal. Stop clears this browser's records. A site that needs a total for people outside measurement should keep a separate anonymous page count.
+Explain the measurement and retention before asking permission. Importing the module alone does nothing. Start it once permission is granted. A site that needs a total for people outside measurement should keep a separate anonymous page count.
+
+On withdrawal, update the permission your `allowed` function reads, then call `firstTap.stop()` in every observing tab. This clears that tab's visit and the site's shared seen flag. It cannot recall downloads or counts already sent. Stopping one tab alone leaves other visits running if permission still holds.
+
+First Tap rechecks permission on storage changes from other tabs, on focus and before measuring or sending. A denial ends the visit. Restoring permission requires a new `start()`. Pass the withdrawal to every tab yourself, especially with cookies or in-memory choices. A suspended tab could miss a change if permission is restored before it wakes up. A memory-only practice run never touches the site's stored visit.
 
 The script keeps a tab's stages and elapsed times in session storage and a simple seen flag in local storage. No visitor ID, tap coordinates, keystrokes or typed words go into a visit. A browser with existing site storage looks returning. Blocked storage makes this unknown. If you have trusted site state from before this visit, supply `newVisit` at the landing. Use `true` for confirmed new, `false` for returning and `null` when unsure. This choice still applies if storage fails. Without session storage the script cannot join separate pages. A browser flag alone cannot tell which players returned in a week. Supply return counts separately when you have them.
 

@@ -51,7 +51,13 @@ export function createClock({
         control = false;
         stop();
         break;
-      case 'loading': case 'menu': case 'introduction': case 'countdown': case 'pause':
+      case 'countdown':
+        // The countdown itself is idle. A game control still held when
+        // it ends can begin play, with no gap carried across the wait.
+        control = false;
+        last = null;
+        break;
+      case 'loading': case 'menu': case 'introduction': case 'pause':
         control = false;
         stop();
         break;

@@ -182,6 +182,33 @@ const filter = "landing = 'grand-torque'";
 const enroll = `select day, arm, kind, sum(count) as count from first_tap_daily
   where ${filter} and fresh = 'new' and kind = 'enrolled' and arm in ('a','b')`;
 
+// A lost Play on one path must not let its later marks borrow another
+// path's denominator. Keep every assignment. Never identify the arm,
+// show a result or write a decision file when the counters cannot fit.
+function checkedMarks(rows, from) {
+  const result = keyed(marks, () => ({reached:0,unknown:0}));
+  for (const group of cohorts(rows)) {
+    const n = kind => sum(group,kind);
+    const fail = kind => { throw Error('Check ' + kind + ' on ' + group[0].day + '. The counters cannot be reconciled.'); };
+    const plays = n('play'), assigned = n('enrolled');
+    if (plays > assigned || (from === 'play' && plays !== assigned)) fail('Play and enrollment');
+    for (const kind of ['joined','pageLoaded','signal','loaded','input','control','active',...marks]) {
+      if (n(kind) > plays) fail(kind + ' and Play');
+    }
+    // The follow-up compares these disjoint groups. If a counter was
+    // dropped, do not invent the missing hits or freeze a negative band.
+    if (n('s15') > n('active')) fail('s15 and active');
+    if (n('s60') > n('s15')) fail('s60 and s15');
+    const {unjoined,unsupported} = missing(group,plays);
+    for (const mark of marks) {
+      const hit = n(mark);
+      result[mark].reached += hit;
+      result[mark].unknown += Math.min(plays - hit, unjoined + unsupported);
+    }
+  }
+  return result;
+}
+
 // A visit's non-return counters belong to its arrival date and the hub
 // accepts them through the following UTC day. That day cannot contribute
 // outcomes yet. Keep the first qualifying cohort, just read it later.
@@ -218,26 +245,16 @@ export function freeze(plan, query, now = Date.now()) {
   const detail = 'day, arm, variant, screen, source, kind, ms';
   const outcomes = query(`select ${detail}, sum(count) as count from first_tap_daily
     where ${filter} and day between '${start}' and '${result.through}' and fresh = 'new'
-    and arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','loaded','input','control','active','s5','s15','s60')
+    and arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','loaded','input','control','active',
+      's5','s15','s60','u5','u15','u60','missed-arm','reopened')
     group by ${detail} order by ${detail}`);
   for (const r of input.days) {
     const data = outcomes.filter(x => x.day === r.day);
     for (const key of ['a','b']) {
       const arm = data.filter(x => x.arm === key);
       const total = r[key].total;
-      if (sum(arm,'enrolled') !== total) throw Error('Enrollment changed during the read. Try again after counters settle.');
-      const plays = sum(arm, 'play');
-      if (plays > total || (plan.from === 'play' && plays !== total)) {
-        throw Error('Play and enrollment counts disagree on ' + r.day + '. Check the counters before deciding.');
-      }
-      if (['joined','pageLoaded','signal',...marks].some(kind => sum(arm, kind) > plays)) {
-        throw Error('More game signals than assigned Plays on ' + r.day + '. Check the counters before deciding.');
-      }
-      const { unjoined, unsupported } = linkGaps(arm);
-      for (const mark of marks) {
-        const reached = sum(arm,mark);
-        r[key][mark] = { reached, unknown: Math.min(total - reached, unjoined + unsupported) };
-      }
+      if (sum(arm,'enrolled') !== total) throw Error('Enrollment changed on ' + r.day + ' during the read. Check the counters.');
+      Object.assign(r[key],checkedMarks(arm,plan.from));
     }
   }
   return { input, result:compare(input,settling), diagnostics:{ start, through:result.through, rows:outcomes } };
@@ -249,7 +266,26 @@ export function diagnosticReport({start,through,rows}) {
   const groups = Object.groupBy(rows,r=>[r.arm.toUpperCase(),r.source,r.screen,r.variant].join(' · '));
   const seconds = value => value == null ? 'Unknown' : value.toFixed(1) + ' s';
   const steps = ['enrolled','play','pageLoaded','loaded','input','control','active',...marks];
-  const counts = [], waits = [];
+  const counts = [], waits = [], delivery = [], gaps = [];
+  for (const arm of ['a','b']) {
+    const data = rows.filter(r => r.arm === arm), label = arm.toUpperCase();
+    const parts = cohorts(data);
+    delivery.push([label,sum(data,'enrolled'),sum(data,'missed-arm'),sum(data,'reopened')]);
+    for (const mark of marks) {
+      const uncapped = 'u' + mark.slice(1);
+      let gap = null, uncertain = 0, conflicts = 0;
+      for (const group of parts) {
+        const players = sum(group,'active'), hit = sum(group,mark), raw = sum(group,uncapped);
+        // Separate sends can be lost. An impossible pair cannot cancel a
+        // gap on another path. A ten-second cap cannot affect the five-second mark.
+        if (hit > players || raw > players || raw < hit || (mark === 's5' && raw !== hit)) {
+          conflicts++;
+          uncertain += Math.max(0,players - hit);
+        } else if (players) gap = (gap ?? 0) + raw - hit;
+      }
+      gaps.push([label,stages[mark],sum(data,'active'),sum(data,mark),sum(data,uncapped),gap,uncertain,conflicts]);
+    }
+  }
   for (const [label,data] of Object.entries(groups)) {
     const {unjoined,unsupported} = linkGaps(data);
     const plays = sum(data,'play');
@@ -270,6 +306,12 @@ export function diagnosticReport({start,through,rows}) {
       {kind:'players',title:'Waits from Play',
         note:'Times are for people who reached each stage. Missing links and missing game signals give an estimate of unknown outcomes.',
         headers:['Group','Stage','Timed','Median','3 in 4','Play presses','Unknown'],rows:waits},
+      {kind:'players',title:'Which start opened?',
+        note:'Count visits that opened the other start first separately from visits that switched after opening the assigned start. Count each once. We began recording later switches during the test, so that count is a lower bound. Keep each visit in its assigned group.',
+        headers:['Assignment','Assigned','Other start first','Later switches recorded'],rows:delivery},
+      {kind:'players',title:'The ten-second gap cap by assignment',
+        note:'Each group has the same day, source, screen and landing version. The apparent gap counts extra marks without the cap where the counters agree. Lost signals can also cause a gap. For groups to check, the unknown count includes active players without that recorded mark under the cap. These figures cannot change the verdict.',
+        headers:['Assignment','Mark','Active','Capped','Uncapped','Apparent gap','Unknown','Groups to check'],rows:gaps},
     ],
   };
 }

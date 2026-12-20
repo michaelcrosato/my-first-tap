@@ -62,7 +62,12 @@ async function rehearsal(page,errors) {
   await practice.close();
   await page.bringToFront();
   const scorer = page.frameLocator('iframe.viewer');
-  await scorer.locator('#code').fill(code);
+  // Focus the scorer after switching tabs. A background Firefox frame
+  // can miss a direct fill. Check the input before testing the scorer.
+  const field=scorer.locator('#code');
+  await field.click();
+  await page.keyboard.insertText(code);
+  assert.ok(await field.inputValue() === code,'The whole practice code reached the scoring field.');
   await scorer.locator('#compare').tap();
   assert.match(await scorer.locator('#message').innerText(),/Team practice only/);
   assert.equal(await scorer.locator('#output tbody tr').count(),12);

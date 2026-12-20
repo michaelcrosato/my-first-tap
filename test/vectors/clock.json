@@ -5,6 +5,21 @@
     "seconds": 0, "marks": [], "active": true
   },
   {
+    "name": "A game control held before the countdown stays down until released",
+    "events": [["loading",0],["down",500],["countdown",1000],["control",4000],["up",24000]],
+    "seconds": 20, "marks": [5,15], "active": true
+  },
+  {
+    "name": "A control released during the countdown cannot start play",
+    "events": [["down",500],["countdown",1000],["up",2200],["control",4000],["tick",24000]],
+    "seconds": 0, "marks": [], "active": false
+  },
+  {
+    "name": "Resuming a game that cleared its controls requires a new action",
+    "events": [["control",0],["down",1000],["pause",2000],["control",12000],["tick",32000]],
+    "seconds": 1, "marks": [], "active": true
+  },
+  {
     "name": "A finger already down as the countdown ends",
     "events": [["countdown",0],["down",1000],["control",4000],["tick",8999],["tick",9000],["up",10000]],
     "seconds": 6, "marks": [5], "active": true
