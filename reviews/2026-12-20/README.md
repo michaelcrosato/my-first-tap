@@ -12,6 +12,7 @@ turned down and why.
 | Audit | Claude Fable 5.2, max effort | whether what First Tap claims is true; it ran the code | | still running |
 | [UI review](muse-ui.md) | MetaMuse 1.3, max effort | the screens and the words, from pictures | `ce3b6a2` | 1 · 5 · 3 |
 | [UI review](grok-ui.md) | Grok 4.7 | the screens and the words, from pictures | `ce3b6a2` | 5 · 9 · 0 |
+| [UI review of the new screens](muse-ui-new-screens.md) | MetaMuse 1.3, max effort | Game builds, the two-person test and what changed, from pictures | `7e55b44` | 1 · 4 · 2 |
 
 ## How they were run
 
@@ -31,6 +32,8 @@ First Tap moved on while they worked, so check each finding on `main` before act
 - `ce3b6a2` Guide players through Night Lights, explain results and document dashboard feedback
 - `ecd199b` Compare screenshots by game build and let two teammates take separate turns
 - `265a3d4` Apply the dashboard feedback audit and keep practice results and build credits current
+- `7e55b44` Add MetaMuse's and Grok's UI reviews for box-2 to check
+- `00f2986` Protect private team notes across tabs and review changed wording before import
 
 ## Pictures
 
