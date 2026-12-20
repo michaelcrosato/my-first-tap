@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>First Tap · A five-second test</title>
+<style>/* THEME */</style>
+</head>
+<body>
+<main id="app">
+  <header><span class="brand"><i aria-hidden="true"></i>First Tap</span><button class="link" id="stop" hidden>Stop &amp; clear</button></header>
+  <section id="consent">
+    <div class="intro">
+      <span class="kicker">Volunteer study</span>
+      <h1>A first look</h1>
+      <p>You're helping to test a game's first minute. You'll see an ad or a post, then a few screens, one at a time, and tap where you would. Then we ask what you thought it was and whether it was what the ad showed.</p>
+    </div>
+    <div class="details">
+      <p>We keep your taps, how long you took, your answers, and whether you knew the game, for 90 days at most. We don't ask your name and we don't keep anything about your phone.</p>
+      <p>Close the page to stop. Nothing leaves your phone until you send it yourself, and we'll see whatever account you send it from. We won't publish your words unless you say we can. You need to be 18 or older.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="agree" autocomplete="off">I'm 18 or older and agree to take part.</label>
+    <button id="start" disabled>See the task</button>
+    <noscript>JavaScript is needed to time the screens.</noscript>
+  </section>
+  <section id="instructions" hidden>
+    <span class="kicker">Your task</span>
+    <h1 id="task"></h1>
+    <p>You'll see <span id="count"></span> pictures, starting with the ad. You have five seconds for each one.</p>
+    <p>Tap where you would on the picture. Choose <b>I'd wait</b> if you'd deliberately wait. You can also do nothing.</p>
+    <p>Each picture appears once. There are no right answers. Nothing opens when you tap.</p>
+    <button id="ready">Show the ad</button>
+  </section>
+  <section id="trial" hidden>
+    <div class="line"><b id="progress"></b><span id="elapsed"></span></div>
+    <div class="media"><div class="frame"><img id="picture" alt="Test picture" draggable="false"></div>
+    <p id="words"></p></div>
+    <div class="line"><span class="time" role="timer" id="time"></span><button id="wait">I'd wait</button></div>
+  </section>
+  <section id="questions" hidden>
+    <span class="kicker" id="step"></span>
+    <h1>What stood out?</h1>
+    <p>Short answers are fine. Skip any question. Please leave out personal details.</p>
+    <label>What did you see?<textarea maxlength="180" rows="2"></textarea></label>
+    <label><span id="expect"></span><textarea maxlength="180" rows="2"></textarea></label>
+    <label>What nearly stopped you, if anything?<textarea maxlength="180" rows="2"></textarea></label>
+    <button id="next">Next picture</button>
+  </section>
+  <section id="finish" hidden>
+    <span class="kicker">Last step</span>
+    <h1>How did it compare?</h1>
+    <fieldset><legend>Was the game what the ad showed?</legend>
+      <label><input name="match" type="radio" value="yes">Yes</label>
+      <label><input name="match" type="radio" value="partly">Partly</label>
+      <label><input name="match" type="radio" value="no">No</label>
+      <label><input name="match" type="radio" value="unsure">Unsure</label>
+    </fieldset>
+    <fieldset><legend>Had you seen the game before today?</legend>
+      <label><input name="familiar" type="radio" value="yes">Yes</label>
+      <label><input name="familiar" type="radio" value="no">No</label>
+      <label><input name="familiar" type="radio" value="unsure">Unsure</label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="quote">It's OK to publish my words. (Optional)</label>
+    <button id="make" disabled>Show my code</button>
+  </section>
+  <section id="share" hidden>
+    <span class="kicker">All done</span>
+    <h1>Thanks for trying it</h1>
+    <p>Your code contains your answers. Nothing has been sent. Copy it and send it privately to the person who invited you if you'd like them to use it.</p>
+    <label>Your answer code<textarea readonly id="code" rows="4"></textarea></label>
+    <button id="copy">Copy code</button>
+    <p role="status" id="copied"></p>
+    <button class="link" id="clear">Clear this page</button>
+    <p class="credit" id="credit"></p>
+  </section>
+  <section id="stopped" hidden>
+    <h1>Test closed</h1>
+    <p>This page has cleared your answers. Nothing was sent. If you copied a code, it's still on your clipboard.</p>
+  </section>
+</main>
+<script type="application/json" id="study">/* PICTURES */</script>
+<script>/* TEST */</script>
+</body>
+</html>

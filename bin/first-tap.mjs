@@ -15,6 +15,8 @@ const usage = `First Tap
   compare TEST.json [--out private/verdict.json]
   lab [SITE.json] [--runs 3] [--out private/lab]
   predict STUDY.json [--model claude|codex] [--all] [--paste]
+  test STUDY.json [--out private/try]
+  add STUDY.json [--refresh] [--predictions predictions.json]
 See docs/measures.md for the file formats.`;
 
 function save(path, text, once = false) {
@@ -52,6 +54,8 @@ async function run([command, ...args]) {
   if (!command || ['help', '--help', '-h'].includes(command)) return console.log(usage);
   if (command === "lab") return (await import("../src/lab.js")).lab(args);
   if (command === "predict") return (await import("../src/predict.js")).predict(args);
+  if (command === "test") return (await import("../src/volunteer.js")).volunteer(args);
+  if (command === "add") return (await import("../src/volunteer.js")).add(args);
   const option = { type: 'string' };
   const options = { out: option };
   if (command === 'report') Object.assign(options, { example: { type: 'boolean' }, details: option });

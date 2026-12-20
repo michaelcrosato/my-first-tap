@@ -27,7 +27,7 @@ Keep real visits, pictures and reports in `private/`, which Git ignores.
 
 Follow [Your first report](docs/start.md). It includes a small game, Night Lights. Run
 `node examples/site/serve.mjs`, open the local address in a private window and follow the guide.
-You can also [time a cold start on a phone](docs/lab.md) or [get a prediction](docs/predict.md).
+You can also [time a cold start on a phone](docs/lab.md), [get a prediction](docs/predict.md), or [make a volunteer test](docs/volunteer.md).
 
 ## What it looks at
 
@@ -58,4 +58,4 @@ What players did, what volunteers said, automated runs and predictions are alway
 
 `npm test` runs the checks (Node 22 or later, nothing to install).
 
-[MIT licence](LICENSE).
+[MIT licence](LICENSE) for the code. The Grand Torque pictures in the volunteer page belong to 52in1. They are included for this study only.

@@ -523,12 +523,12 @@ The owner's to make. Work goes on at the default until then:
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
 | 3 | 52in1 counts the rest | 1 | doing | 52in1 release `a7b85c2a`, `node adapters/52in1/live.mjs` |
-| 4 | Automated runs | 1 | doing | [Phone checks](docs/lab.md) and `lab` |
+| 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer and three runs to 60 seconds |
 | 5 | The promise, from ad to first play | 4 | todo | |
-| 6 | Predictions | 4, 5 | doing | [Blind checks](docs/predict.md) and `predict` |
-| 7 | The volunteer test | 5, 6 | todo | |
+| 6 | Predictions | 4, 5 | done | [Isolated predictions](docs/predict.md), two adapters, both outside probes denied |
+| 7 | The volunteer test | 5, 6 | doing | [Volunteer guide](docs/volunteer.md), three browsers, [page](https://michaelcrosato.github.io/my-first-tap/) |
 | 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | todo | |
-| 9 | For other creators | 1 | doing | [First report](docs/start.md), `node test/browser/creator.mjs --all` |
+| 9 | For other creators | 1 | done | [Guide](docs/start.md), `node test/browser/creator.mjs --all`, independent first report from a clean archive |
 | 10 | Read the results | 7, 8 | todo | |
 
 ## Waiting
