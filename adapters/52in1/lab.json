@@ -1,0 +1,16 @@
+{
+  "name": "Grand Torque",
+  "landing": "http://127.0.0.1:7417/lp/grand-torque/?lp=a&utm_source=meta-ads&utm_medium=paid&utm_campaign=launch-test&utm_content=grand-torque-pit-call",
+  "play": ".lp-hero .lp-cta",
+  "frame": "#player iframe",
+  "game": "http://127.0.0.1:7418/games/GrandTourDeTorque-GranTurismo7-gpt-6.3-astra-persistent-20261212-062233.html",
+  "phoneFlag": "__matrixLite",
+  "phaseEvent": "52in1:activity",
+  "boot": "#loader",
+  "menu": "button[data-key=drive]",
+  "hold": ".padZone .steer",
+  "held": ".padZone .steer.pressed",
+  "cpu": 1.35,
+  "mbps": 15,
+  "latency": 70
+}

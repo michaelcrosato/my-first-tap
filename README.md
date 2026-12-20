@@ -23,6 +23,12 @@ Open `private/report.html` in a browser. The visits are made up. Two out of nine
 15% to 18%. See [measures and comparisons](docs/measures.md) to bring your own visits or daily counts.
 Keep real visits, pictures and reports in `private/`, which Git ignores.
 
+## Try your own visit
+
+Follow [Your first report](docs/start.md). It includes a small game, Night Lights. Run
+`node examples/site/serve.mjs`, open the local address in a private window and follow the guide.
+You can also [time a cold start on a phone](docs/lab.md) or [get a prediction](docs/predict.md).
+
 ## What it looks at
 
 - **What brought them.** Does the ad, post or link match the page, and does the game open on what it showed?
@@ -34,7 +40,7 @@ Keep real visits, pictures and reports in `private/`, which Git ignores.
 
 What can't be measured is shown as unknown, never as zero.
 
-## How it will work
+## How it works
 
 1. **Measure.** One small script for the page and the game, and automated runs for load times.
 2. **Predict.** Show an AI model the same screen a new player sees, and ask where they would tap and what might stop them.

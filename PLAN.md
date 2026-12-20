@@ -473,6 +473,13 @@ Made, and why:
 14. **The owner approved** the privacy sentences with their counters, one live split including the game or build,
     and publishing the volunteer page here on GitHub Pages. Invitations, posts, ad changes and spending stay with the owner.
 
+15. **No private starter files were present.** Rebuild the phone run from the local catalogue, the game's
+    readiness signals and the hub's cold-start settings. Check the actual phone renderer. Send only pictures
+    and the task into isolated prediction runs, with an outside-file test before any pictures are attached.
+16. **No visit ids in transit.** A consenting tab keeps stage flags for a half-hour visit. It sends each new
+    counter once, with no retries. On other sites, a later action can replace an earlier count by a signed
+    difference. A browser that declines keeps no visit token, so two views after a reload can both count.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -515,13 +522,13 @@ The owner's to make. Work goes on at the default until then:
 | 0 | The repository and this plan | | done | the first commits |
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
-| 3 | 52in1 counts the rest | 1 | todo | |
-| 4 | Automated runs | 1 | todo | |
+| 3 | 52in1 counts the rest | 1 | doing | 52in1 release `a7b85c2a`, `node adapters/52in1/live.mjs` |
+| 4 | Automated runs | 1 | doing | [Phone checks](docs/lab.md) and `lab` |
 | 5 | The promise, from ad to first play | 4 | todo | |
-| 6 | Predictions | 4, 5 | todo | |
+| 6 | Predictions | 4, 5 | doing | [Blind checks](docs/predict.md) and `predict` |
 | 7 | The volunteer test | 5, 6 | todo | |
 | 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | todo | |
-| 9 | For other creators | 1 | todo | |
+| 9 | For other creators | 1 | doing | [First report](docs/start.md), `node test/browser/creator.mjs --all` |
 | 10 | Read the results | 7, 8 | todo | |
 
 ## Waiting

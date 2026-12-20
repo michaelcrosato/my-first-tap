@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141932">
+  <title>Night Lights · First Tap example</title>
+  <style>
+    :root{color-scheme:dark;--gold:#ffda80;--ink:#f8f6ff;--night:#141932}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 50% 30%,#2d3761,transparent 60%),var(--night);color:var(--ink);font:16px/1.5 system-ui,sans-serif;text-align:center}
+    main{margin:auto;max-width:430px;min-height:100svh;padding:clamp(20px,5vh,58px) 20px}
+    header{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;text-transform:uppercase;letter-spacing:2px;font-weight:700;color:var(--gold)}
+    header:before,header:after{content:"";height:1px;width:29px;background:var(--gold)}
+    h1{font-size:clamp(40px,10vw,52px);letter-spacing:-.05em;line-height:1.2;margin:16px auto 8px}
+    p{margin:0 auto 16px;max-width:32ch;color:#d3d9ee}
+    button{background:var(--gold);border:0;border-radius:16px;color:var(--night);font:inherit;font-weight:750;cursor:pointer;padding:14px 20px;min-height:46px;touch-action:manipulation}
+    button:hover{filter:brightness(1.12)}
+    :focus-visible{outline:3px solid white;outline-offset:4px}
+    .quiet{font-size:15px;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+    #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,306px);margin:24px auto;padding:14px;border-radius:30px;background:#141b39;box-shadow:0 0 0 1px #52618d,0 18px 42px #08091a4d}
+    #grid button{position:relative;aspect-ratio:1;padding:0;border-radius:20px;background:#293354;box-shadow:inset 0 0 0 1px #3e4d77;color:#6576a7}
+    #grid button::after{content:"";display:block;width:22%;aspect-ratio:1;margin:auto;border-radius:50%;border:2px solid currentColor}
+    #grid button[aria-pressed=true]{background:linear-gradient(140deg,#ffe696,#ffa640);box-shadow:inset 0 2px 0 #fff1bb,0 0 14px #ffbc4538}
+    #grid button[aria-pressed=true]::after{width:44%;border:none;border-radius:0;background:#fff7d0;clip-path:polygon(50% 0%,62% 36%,100% 50%,62% 63%,50% 100%,38% 63%,0% 50%,38% 36%)}
+    #grid[inert] button{cursor:default}
+    #controls button{width:min(306px,100%)}
+    #settings{border-top:1px solid #41496c;margin-top:24px;padding-top:18px;font-size:14px;color:#d3d9ee}
+    #settings button{padding:7px 10px}
+    #settings p{margin-bottom:4px}
+    [hidden]{display:none!important}
+    @media(max-height:700px){main{padding-top:14px}#grid{width:min(100%,240px);margin:16px auto}h1{font-size:38px;margin-top:12px}#settings{margin-top:14px;padding-top:12px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>First Tap example</header>
+    <h1>Night Lights</h1>
+    <p id="message" role="status">Light all nine tiles. Each tap flips a tile and its neighbours.</p>
+    <div data-game>
+      <div id="grid" aria-label="Light puzzle" role="group" inert></div>
+      <div id="controls">
+        <button id="play" data-play hidden>Play</button>
+        <button id="begin" hidden>Start puzzle</button>
+        <button id="again" hidden>Play again</button>
+      </div>
+    </div>
+    <button id="pause" hidden>Pause</button>
+    <div id="settings" data-ignore>
+      <div id="choice">
+        <p>Try local counts? This browser keeps stages and times. Nothing is sent.</p>
+        <button id="yes" class="quiet">Use local counts</button>
+        <button id="no" class="quiet">Skip counting</button>
+      </div>
+      <div id="export" hidden>
+        <p>Local counts only. Save once when you're done.</p>
+        <button id="save" class="quiet">Save this visit</button>
+        <button id="stop" class="quiet">Clear and stop</button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/examples/site/game.js"></script>
+</body>
+</html>

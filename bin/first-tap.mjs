@@ -2,7 +2,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { countVisits } from '../src/counts.js';
+import { readRows } from '../src/deltas.js';
 import { report } from '../src/report.js';
 import { compare } from '../src/compare.js';
 import { size } from '../src/stats.js';
@@ -13,6 +13,8 @@ const usage = `First Tap
   report COUNTS.json [--out private/report.html]
   size SHARE_PERCENT IMPROVEMENT_PERCENT [--from arrived|play] [--out private/plan.json]
   compare TEST.json [--out private/verdict.json]
+  lab [SITE.json] [--runs 3] [--out private/lab]
+  predict STUDY.json [--model claude|codex] [--all] [--paste]
 See docs/measures.md for the file formats.`;
 
 function save(path, text, once = false) {
@@ -34,7 +36,7 @@ function makeReport(file, { example, details, out }) {
   let input;
   if (String(file).endsWith('.jsonl')) {
     const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter(line => line.trim());
-    input = { counts: countVisits(lines.map(line => JSON.parse(line))) };
+    input = { counts: readRows(lines.map(line => JSON.parse(line))) };
   } else {
     const data = json(file);
     input = data.kind ? { counts: data } : data;
@@ -48,6 +50,8 @@ function makeReport(file, { example, details, out }) {
 
 async function run([command, ...args]) {
   if (!command || ['help', '--help', '-h'].includes(command)) return console.log(usage);
+  if (command === "lab") return (await import("../src/lab.js")).lab(args);
+  if (command === "predict") return (await import("../src/predict.js")).predict(args);
   const option = { type: 'string' };
   const options = { out: option };
   if (command === 'report') Object.assign(options, { example: { type: 'boolean' }, details: option });
