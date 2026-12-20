@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
+import { checkAnswer, validText } from './volunteer-score.js';
+export { checkAnswer };
 
 const base = readFileSync(new URL('question.md', import.meta.url),'utf8').trim();
 const text = {type:'string'}, integer = {type:'integer'};
@@ -16,24 +18,6 @@ const schema = object({
   wait:integer, nothing:integer, expected:text, matches:text, obstacle:text, confidence:integer, unsure:text,
 });
 const defaults = { claude:'claude-opus-5-5', codex:'gpt-6.3-astra' };
-const percentage = n => Number.isInteger(n) && n >= 0 && n <= 100;
-const validText = s => typeof s === 'string' && s.trim() && s.length <= 1500;
-
-export function checkAnswer(answer, {width, height}) {
-  if (!answer || Object.keys(answer).length !== schema.required.length || !Array.isArray(answer.taps) || !percentage(answer.wait) || !percentage(answer.nothing)
-      || !percentage(answer.confidence) || !['expected','matches','obstacle','unsure'].every(k => validText(answer[k]))) return false;
-  let sum = answer.wait + answer.nothing;
-  const points = new Set();
-  for (const point of answer.taps) {
-    if (!point || Object.keys(point).length !== 3) return false;
-    const {x,y,chance} = point;
-    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= width || y < 0 || y >= height
-      || !percentage(chance) || !chance || points.has(x+','+y)) return false;
-    sum += chance;
-    points.add(x+','+y);
-  }
-  return sum === 100;
-}
 
 export function taskWarning({task, screens}) {
   const words = s => new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);

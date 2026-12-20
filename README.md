@@ -9,6 +9,22 @@ play**, and behind it, how many come back.
 It is built for [52in1](https://52in1.com) first, an arcade of games made by AI, as a set of small parts. Each is meant to
 be useful on its own to anyone who makes a game, a website or an app.
 
+## Start here with the team
+
+**[Open the team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/)** in a browser.
+No login or coding tools are needed. Select **Start playtest**, then **Use local counts**. Play for
+15 seconds and open **View my report**. [How to test](docs/team.md) covers the rest of the dashboard.
+
+Use **Give feedback** to record an issue, an idea or a comment. Notes stay in your browser.
+Export JSON to give them to a teammate. Import their JSON to combine the notes. Keep those files private.
+
+For a first-time volunteer, use the [six-picture study](https://michaelcrosato.github.io/my-first-tap/)
+on its own. The dashboard gives away the screens. The owner handles invitations.
+
+To run the dashboard locally, use Node 22.13 or later in this repository and run `npm start`.
+Open [localhost](http://127.0.0.1:7300/). No other checkout, keys, install or live service is needed.
+Stop the server with Ctrl+C before starting the standalone example on the same port.
+
 ## Try the report
 
 With Node 22.13 or later, run these commands from this folder. No install is needed.
@@ -27,7 +43,9 @@ Keep real visits, pictures and reports in `private/`, which Git ignores.
 
 Follow [Your first report](docs/start.md). It includes a small game, Night Lights. Run
 `node examples/site/serve.mjs`, open the local address in a private window and follow the guide.
-You can also [time a cold start on a phone](docs/lab.md), [get a prediction](docs/predict.md), or [make a volunteer test](docs/volunteer.md).
+You can [time a cold start](docs/lab.md), [check an ad against the game](docs/promise.md),
+[ask a model](docs/predict.md), [review its taps](docs/prediction-report.md) and
+[make a volunteer test](docs/volunteer.md).
 
 ## What it looks at
 
@@ -56,6 +74,6 @@ What players did, what volunteers said, automated runs and predictions are alway
 - [PLAN.md](PLAN.md): the measures, the steps, privacy and consent, decisions, and where things stand
 - [CLAUDE.md](CLAUDE.md): how to work here, for people and for coding agents
 
-`npm test` runs the checks (Node 22 or later, nothing to install).
+`npm test` runs the checks (Node 22.13 or later, nothing to install).
 
 [MIT licence](LICENSE) for the code. The Grand Torque pictures in the volunteer page belong to 52in1. They are included for this study only.

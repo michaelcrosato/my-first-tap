@@ -1,0 +1,192 @@
+// All examples are made up. The dashboard has no connection to the live test.
+import { size } from './src/stats.js';
+import { compare } from './src/compare.js';
+
+const number = n => n.toLocaleString('en-US');
+const decimal = n => n.toLocaleString('en-US', { maximumFractionDigits:2 });
+const pct = n => n == null ? 'Unknown' : decimal(100 * n) + '%';
+const band = interval => interval ? interval.map(pct).join(' – ') : 'Unknown';
+const points = n => (n < 0 ? '−' : n > 0 ? '+' : '') + decimal(100 * Math.abs(n));
+const examples = {
+  gain:'Clear gain', loss:'Clear loss', guard:'60s loss', close:'Close result', early:'Too early', uneven:'Uneven split',
+};
+
+function example(name) {
+  const mark = reached => ({ reached, unknown:25 });
+  const group = (total, five, fifteen, sixty) => ({ total, s5:mark(five), s15:mark(fifteen), s60:mark(sixty) });
+  const a = group(name === 'early' ? 1200 : 2500, 650, 375, 180);
+  const b = group(name === 'uneven' ? 3000 : name === 'early' ? 1180 : 2500, 760,
+    name === 'loss' ? 300 : name === 'close' ? 390 : 450, name === 'guard' ? 100 : 192);
+  return { kind:'players', from:'play', target:size(.15,.2), days:[
+    { day:'2025-01-01', seen:8000, unassigned:24, missedArm:6, a, b },
+  ] };
+}
+
+const template = `
+  <div class="sp-plan">
+    <section class="sp-card">
+      <h2>Plan a sample</h2>
+      <p>Try a starting share and a relative improvement at 15 seconds. The starting values are made up.</p>
+      <div class="sp-pair">
+        <label>Current share<span><input type="number" name="share" step="any" min="0" max="100" inputmode="decimal" value="15" required><i aria-hidden="true">%</i></span></label>
+        <label>Relative lift<span><input type="number" name="lift" step="any" min="0" inputmode="decimal" value="20" required><i aria-hidden="true">%</i></span></label>
+      </div>
+      <div class="sp-size" role="status" aria-live="polite"></div>
+      <p class="sp-fine">80% power at a two-sided 5% significance level. Set the sample size before starting.</p>
+    </section>
+    <section class="sp-card sp-race">
+      <h2>Grand Torque on 52in1</h2>
+      <p>At Play, eligible new visitors who allow measurement get one of two starts at random. The landing page varies independently.</p>
+      <div><b>A</b><p><strong>Original start</strong>Open the menu. Choose Drive to race on a dry track.</p></div>
+      <div><b>B</b><p><strong>Rain start</strong>Go straight to the starting grid in the cockpit, with rain, a mirror and pit stops.</p></div>
+      <p class="sp-fine">The team page shows no live results.</p>
+    </section>
+  </div>
+  <section class="sp-card sp-compare">
+    <div class="sp-head">
+      <div><h2>Compare versions</h2><p>Try made-up visits or open a frozen comparison on this device.</p></div>
+      <button type="button" class="sp-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18v-5M12 15V3M6 9l6-6 6 6"/></svg>Open JSON</button>
+      <input type="file" hidden accept=".json,application/json" aria-label="Frozen comparison JSON">
+    </div>
+    <div class="sp-choices" role="group" aria-label="Made-up examples">
+      ${Object.entries(examples).map(([key,name]) => `<button type="button" data-example="${key}">${name}</button>`).join('')}
+    </div>
+    <div class="sp-error" role="alert"></div>
+    <div class="sp-notice" role="status"></div>
+    <div class="sp-result"></div>
+    <details><summary>How to read a comparison</summary>
+      <p>Open a First Tap comparison file with a target, a starting point and daily totals for A and B. The file stays in this tab. Choose any example to remove its results. The calculator above does not change the fixed target in a comparison.</p>
+      <p>Read once, after the first full UTC day when both versions reach their target. A split with a probability below one in a thousand stops the decision.</p>
+      <p>For each version, count unknowns as misses. The 95% intervals show sampling uncertainty. The possible range shows what happens if all unknowns missed or all reached the mark.</p>
+      <p>Keep a clear gain at 15 seconds unless the 60-second share clearly falls. Drop a clear loss at either mark. Otherwise the test is inconclusive. Return visits are a separate question.</p>
+      <button class="sp-download" type="button">Download made-up JSON</button>
+    </details>
+  </section>`;
+
+function arm(label, data) {
+  const { total, reached, unknown, rate, interval } = data;
+  return `<div class="sp-arm"><span>${label}</span><b>${pct(rate)}</b>
+    <small>${number(reached)} of ${number(total)} · ${number(unknown)} unknown</small>
+    <small>95% interval <em>${band(interval)}</em></small>
+    <small>Possible ${band([rate, (reached + unknown) / total])}</small>
+    ${unknown > total / 5 ? '<strong class="sp-warning">Over 20% unknown</strong>' : ''}</div>`;
+}
+
+function chart(marks) {
+  // One common axis with zero in the middle, sized to the widest bound.
+  const extent = Math.max(.01, ...Object.values(marks).flatMap(m => m.interval.map(Math.abs)));
+  const x = value => 50 + 46 * value / extent;
+  const lines = [5,15,60].map(n => {
+    const { a, b, delta, interval:[left,right] } = marks['s' + n];
+    return `<div class="sp-row" data-check="${n}">
+      <h4>${n} seconds${n === 15 ? '<small>Primary</small>' : ''}</h4>
+      ${arm('A',a)}${arm('B',b)}
+      <div class="sp-diff"><b>${points(delta)} points</b>
+        <div class="sp-axis" aria-hidden="true">
+          <i style="left:${x(left)}%;width:${x(right)-x(left)}%"></i><span style="left:${x(delta)}%"></span>
+        </div>
+        <small>95% interval ${points(left)} to ${points(right)}</small>
+      </div></div>`;
+  });
+  return `<div class="sp-key"><span>Active play</span><span>A · Original</span><span>B · Change</span><span>Change in points</span></div>
+    ${lines.join('')}<p class="sp-fine">B minus A, in percentage points. The dot is the difference and the line is its 95% interval. The centre tick marks zero. Unknowns count as misses in both versions.</p>`;
+}
+
+function decision(result, local) {
+  const { verdict, totals, target, marks, main, from, through, delivery } = result;
+  const text = {
+    'too early':'Wait for both groups to reach the fixed sample size and for the UTC day to close.',
+    'uneven split':'The split is too uneven to trust. Check how visits were assigned before making a decision.',
+    'keep it':'The 15-second share rose and there is no clear loss at 60 seconds.',
+    'drop it':marks?.s60.interval[1] < 0 ? 'The 60-second share fell clearly. That rules out keeping this change.' : 'The 15-second share fell clearly.',
+    'no clear difference':'The 15-second interval includes zero. The result is inconclusive.',
+  };
+  const tone = verdict === 'keep it' ? 'gain' : ['drop it','uneven split'].includes(verdict) ? 'loss' : 'neutral';
+  const landing = main ? `<b>${pct(main.rate)}</b> of known new arrivals reached 15 seconds · ${number(main.reached)} of ${number(main.known)} known · ${number(main.unknown)} unknown.
+    95% interval ${band(main.interval)}. Possible ${band(main.range)}.${main.reliable ? '' : ' Over 20% unknown.'}` : 'Landing share unknown. Arrival totals were missing.';
+  return `<div class="sp-verdict ${tone}">
+      <span>${local ? 'Local file · only in this tab' : 'Made-up visits'}</span>
+      <h3>${verdict[0].toUpperCase() + verdict.slice(1)}</h3><p>${text[verdict]}</p>
+    </div>
+    <div class="sp-meta"><strong>From ${from === 'play' ? 'Play' : 'page seen'}</strong>
+      <span>A · ${number(totals.a)}</span><span>B · ${number(totals.b)}</span><span>Target · ${number(target)} each</span>
+      <span>${through ? 'Through ' + through + ' UTC' : 'No closed days'}</span></div>
+    ${marks ? chart(marks) + `<p class="sp-landing">${landing}</p>
+      ${delivery.unassigned || delivery.missedArm ? `<p class="sp-fine">${number(delivery.unassigned)} unassigned Plays count as unknown in the landing share. ${number(delivery.missedArm)} visits that opened the other version stay in the assigned group.</p>` : ''}` : ''}`;
+}
+
+export function mountSplit(container) {
+  const root = document.createElement('div');
+  root.className = 'split';
+  root.innerHTML = template;
+  container.replaceChildren(root);
+  const get = selector => root.querySelector(selector);
+  const fields = [...root.querySelectorAll('input[type=number]')];
+  const estimate = () => {
+    const [base, lift] = fields.map(field => field.valueAsNumber / 100);
+    const output = get('.sp-size');
+    try {
+      const per = size(base, lift);
+      output.innerHTML = `<b>${number(per)}</b> visits per version
+        <span>${pct(base)} → ${pct(base * (1 + lift))} · ${number(2 * per)} visits total</span>`;
+      output.classList.remove('invalid');
+      for (const field of fields) field.removeAttribute('aria-invalid');
+    } catch (error) {
+      output.textContent = error.message;
+      output.classList.add('invalid');
+      for (const field of fields) field.setAttribute('aria-invalid', String(!(field.valueAsNumber > 0) || base * (1 + lift) > 1));
+    }
+  };
+  fields.forEach(field => field.addEventListener('input', estimate));
+  estimate();
+  const file = get('input[type=file]');
+  const choices = root.querySelectorAll('[data-example]');
+  let current = 'gain', revision = 0;
+  const show = (plan, key) => {
+    const result = compare(plan);
+    get('.sp-error').textContent = '';
+    for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.example === key));
+    // Output contains only computed numbers, validated dates and fixed labels.
+    get('.sp-result').innerHTML = decision(result, !key);
+    get('.sp-notice').textContent = get('.sp-verdict').innerText.trim();
+  };
+  function choose(key) {
+    revision++;
+    current = key;
+    show(example(key), key);
+  }
+  for (const button of choices) button.addEventListener('click', () => choose(button.dataset.example));
+  choose(current);
+  get('.sp-open').addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    file.value = '';
+    const id = ++revision;
+    try {
+      if (selected.size > 2_000_000) throw Error('Choose a comparison JSON below 2 MB.');
+      const plan = JSON.parse(await selected.text());
+      if (id !== revision) return;
+      if (!Array.isArray(plan?.days) || !plan.days.every(row => typeof row?.day === 'string' &&
+          ['a','b'].every(k => Number.isSafeInteger(row[k]?.total) && row[k].total <= 100_000_000))) {
+        throw Error('Choose a frozen comparison with daily totals for A and B.');
+      }
+      show(plan, null);
+    } catch (error) {
+      if (id !== revision) return;
+      for (const button of choices) button.setAttribute('aria-pressed','false');
+      get('.sp-result').replaceChildren();
+      get('.sp-notice').textContent = '';
+      get('.sp-error').textContent = error instanceof SyntaxError || error instanceof TypeError
+        ? 'Open a First Tap comparison JSON file with a target, starting point and daily totals.' : error.message;
+    }
+  });
+  get('.sp-download').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(example(current), null, 2)], {type:'application/json'}));
+    link.download = 'made-up-' + current + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  return () => { revision++; root.remove(); };
+}

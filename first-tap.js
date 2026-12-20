@@ -5,7 +5,6 @@ import { changes } from './src/deltas.js';
 
 const tab = 'first-tap:tab', prior = 'first-tap:seen';
 const minute = 60_000;
-const time = () => performance.timeOrigin + performance.now();
 const tenth = ms => Math.max(0, Math.round(ms / 100) / 10);
 const gameStages = ['pageLoaded', 'loaded', 'input', 'control', 'active'];
 
@@ -35,11 +34,15 @@ function usable(el) {
 
 function observe({
   allowed = () => true, endpoint, play = '[data-play]', game = '[data-game]',
-  gamePage = false, instrumented = false, newVisit,
+  gamePage = false, instrumented = false, newVisit, memoryOnly = false,
 }) {
   if (!allowed()) return;
+  if (memoryOnly && (endpoint || gamePage)) throw Error('A memory-only trial uses one page and no endpoint.');
   if (endpoint && new URL(endpoint, location.href).origin !== location.origin) throw Error('Use an endpoint on this site.');
   if (newVisit != null && typeof newVisit !== 'boolean') throw Error('Use true, false or null for newVisit.');
+  // Keep one clock origin even in a browser that initially reports an invalid one.
+  const origin = performance.timeOrigin > 0 ? performance.timeOrigin : Date.now() - performance.now();
+  const time = () => origin + performance.now();
   const listeners = new AbortController();
   const on = (target, name, fn) => target.addEventListener(name, fn, { capture:true, passive:true, signal:listeners.signal });
   let state, clock, playing = false, scrolled = false, frame, timer;
@@ -55,7 +58,7 @@ function observe({
     pads.clear();
   };
   function save() {
-    if (!state || !enabled()) return;
+    if (!state || !enabled() || memoryOnly) return;
     state.last = Date.now();
     try { sessionStorage.setItem(tab, JSON.stringify(state)); } catch {}
   }
@@ -129,16 +132,19 @@ function observe({
   function show() {
     if (!visible()) return;
     if (!state) {
-      const saved = read(tab);
+      const saved = memoryOnly ? null : read(tab);
       if (saved?.row?.kind === 'players' && Date.now() - saved.last < 30 * minute) {
         state = saved;
       } else {
         // A direct game open cannot be tied to a landing page.
         if (gamePage) return;
+        // An isolated rehearsal starts at consent. It never reads or
+        // overwrites a visit another page is measuring on this origin.
+        const requested = memoryOnly ? time() : origin;
         state = {
-          row: { kind:'players', new:fresh(newVisit), arrived:tenth(performance.now()),
+          row: { kind:'players', new:memoryOnly ? newVisit ?? null : fresh(newVisit), arrived:memoryOnly ? 0 : tenth(performance.now()),
             usable:false, action:'none', play:false, found:false },
-          requested:performance.timeOrigin, seen:time(), seconds:0, uncapped:0,
+          requested, seen:time(), seconds:0, uncapped:0,
         };
       }
       clock = createClock({ seconds:state.seconds, uncapped:state.uncapped, active:state.row.active != null });
@@ -187,7 +193,7 @@ function observe({
   on(document, 'visibilitychange', () => document.hidden ? hide() : show());
   on(document, 'prerenderingchange', show);
   on(window, 'pagehide', hide);
-  on(window, 'pageshow', e => { if (e.persisted) { state = null; show(); } });
+  on(window, 'pageshow', e => { if (e.persisted) { if (!memoryOnly) state = null; show(); } });
   on(window, 'blur', e => { if (e.target === window) { step('lost'); pads.clear(); } });
   on(window, 'load', () => { if (gamePage) stage('pageLoaded'); });
   on(window, 'scroll', () => { if (scrollY || scrollX) { scrolled = true; action('scroll'); } });
@@ -209,7 +215,7 @@ function observe({
   on(window, 'keyup', e => { if (e.isTrusted) step('up', e.code); });
   show();
   return {
-    stop, visit, pageLoaded: () => stage('pageLoaded'), loaded: () => stage('loaded'),
+    stop, visit, memoryOnly, pageLoaded: () => stage('pageLoaded'), loaded: () => stage('loaded'),
     control() {
       if (!live() || !state.playAt) return;
       if (!playing) {
@@ -238,7 +244,7 @@ function observe({
 let current;
 export const firstTap = {
   start(options = {}) { current?.stop(); current = observe(options); },
-  stop() { current?.stop(); current = null; erase(); },
+  stop() { current?.stop(); if (!current?.memoryOnly) erase(); current = null; },
   visit: () => current?.visit() ?? null,
   pageLoaded: () => current?.pageLoaded(),
   loaded: () => current?.loaded(),

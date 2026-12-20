@@ -533,8 +533,8 @@ The owner's to make. Work goes on at the default until then:
 | 5 | The promise, from ad to first play | 4 | done | [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
-| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | Both starts tested locally. A separate deal at Play. |
-| 9 | For other creators | 1 | done | [Guide](docs/start.md), three browsers and a first report from a fresh copy, with save feedback |
+| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | 52in1 `a01ed451` · both starts checked locally. Deal at Play. |
+| 9 | For other creators | 1 | done | [Team dashboard](https://michaelcrosato.github.io/my-first-tap/dashboard/), [team checks](docs/team.md), [Guide](docs/start.md), three browsers and a first report from a fresh copy, with save feedback |
 | 10 | Read the results | 7, 8 | todo | |
 
 ## Waiting

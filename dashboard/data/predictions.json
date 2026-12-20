@@ -1,0 +1,220 @@
+{
+  "claude-opus-5-5": [
+    {
+      "taps": [
+        { "x": 540, "y": 480, "chance": 29 },
+        { "x": 735, "y": 415, "chance": 16 },
+        { "x": 540, "y": 620, "chance": 10 },
+        { "x": 500, "y": 162, "chance": 9 },
+        { "x": 545, "y": 850, "chance": 6 },
+        { "x": 555, "y": 970, "chance": 5 },
+        { "x": 200, "y": 82, "chance": 5 },
+        { "x": 450, "y": 82, "chance": 4 }
+      ],
+      "wait": 7,
+      "nothing": 9,
+      "expected": "A browser racing game that opens quickly into a rainy cockpit view, with driving controls and a choice to pit for wet tyres or stay out.",
+      "matches": "There is no second picture, so delivery cannot be judged; the ad itself clearly shows wet cockpit racing and a pit sign.",
+      "obstacle": "The image has no play button or link cue, so people may not know where to tap or may take it for a video or live gameplay.",
+      "confidence": 50,
+      "unsure": "How many would tap the image itself rather than look for a link or button outside the picture."
+    },
+    {
+      "taps": [
+        { "x": 206, "y": 621, "chance": 74 },
+        { "x": 206, "y": 210, "chance": 9 },
+        { "x": 180, "y": 376, "chance": 2 },
+        { "x": 74, "y": 686, "chance": 1 },
+        { "x": 346, "y": 34, "chance": 1 }
+      ],
+      "wait": 4,
+      "nothing": 9,
+      "expected": "A visitor would expect a rainy cockpit race in the browser, with a quick way to start and a pit-or-stay-out choice.",
+      "matches": "It matches strongly, with the same blue car, rain, pit headline and a clear free play button, though the race itself is still one tap away.",
+      "obstacle": "The large cockpit picture looks like a live game or video, so some people may tap it instead of the play button.",
+      "confidence": 74,
+      "unsure": "I am least sure how many people would tap the cockpit picture or keep reading and scrolling instead of pressing play within five seconds."
+    },
+    {
+      "taps": [
+        { "x": 205, "y": 255, "chance": 8 },
+        { "x": 88, "y": 387, "chance": 4 },
+        { "x": 205, "y": 419, "chance": 3 },
+        { "x": 108, "y": 478, "chance": 3 },
+        { "x": 195, "y": 600, "chance": 2 },
+        { "x": 240, "y": 127, "chance": 2 }
+      ],
+      "wait": 69,
+      "nothing": 9,
+      "expected": "A visitor would expect a rainy cockpit race in the browser, with a quick start and a choice to pit or stay out.",
+      "matches": "The Grand Torque name, car drawing and driving tip fit the ad, but this loading screen shows no rain, cockpit or pit choice yet.",
+      "obstacle": "At 18% with more stages to come and no time estimate, the load may feel long, and \"Build road\" could be mistaken for a button.",
+      "confidence": 72,
+      "unsure": "I am least sure how fast the progress bar moves, which affects how many people wait and how many tap the car."
+    },
+    {
+      "taps": [
+        { "x": 206, "y": 486, "chance": 83 },
+        { "x": 206, "y": 539, "chance": 3 },
+        { "x": 206, "y": 593, "chance": 2 },
+        { "x": 206, "y": 646, "chance": 2 },
+        { "x": 185, "y": 310, "chance": 2 },
+        { "x": 206, "y": 700, "chance": 1 }
+      ],
+      "wait": 3,
+      "nothing": 4,
+      "expected": "A visitor would expect to get quickly into a rainy cockpit race and choose whether to pit for wet tyres or stay out.",
+      "matches": "The Grand Torque name, red slashes and realistic car match the ad, and Drive is an obvious start, but the rain, race and pit choice are missing.",
+      "obstacle": "Nothing on the menu mentions the rain race or pit decision, so visitors may not know whether Drive leads to it.",
+      "confidence": 84,
+      "unsure": "I am least sure how many people would pause to look at the menu or car instead of tapping Drive within five seconds."
+    },
+    {
+      "taps": [
+        { "x": 356, "y": 75, "chance": 45 },
+        { "x": 103, "y": 755, "chance": 13 },
+        { "x": 309, "y": 755, "chance": 6 },
+        { "x": 182, "y": 430, "chance": 6 },
+        { "x": 360, "y": 659, "chance": 3 },
+        { "x": 150, "y": 659, "chance": 2 },
+        { "x": 356, "y": 216, "chance": 1 }
+      ],
+      "wait": 18,
+      "nothing": 6,
+      "expected": "A visitor would expect to drive a car from the cockpit in a rainy race and choose whether to pit for wet tyres.",
+      "matches": "It partly delivers: it is clearly a 3D racing game with a grid and driving controls, but it shows a sunny outside view with no rain, cockpit or pit choice.",
+      "obstacle": "The driving controls are dimmed during what looks like an intro, and there is no visible accelerator, so people may not know when or how to start driving.",
+      "confidence": 57,
+      "unsure": "I am least sure how many people would watch the intro rather than tap Skip, since the still does not show motion or a countdown."
+    },
+    {
+      "taps": [
+        { "x": 103, "y": 755, "chance": 60 },
+        { "x": 206, "y": 185, "chance": 10 },
+        { "x": 206, "y": 292, "chance": 6 },
+        { "x": 172, "y": 755, "chance": 5 },
+        { "x": 309, "y": 755, "chance": 4 },
+        { "x": 206, "y": 465, "chance": 3 },
+        { "x": 34, "y": 755, "chance": 2 }
+      ],
+      "wait": 6,
+      "nothing": 4,
+      "expected": "A visitor would expect a rainy cockpit race with a choice to pit for wet tyres or stay out.",
+      "matches": "It delivers an immediate browser race with similar cars, but in dry weather, from a chase view, with no pit or tyre choice visible.",
+      "obstacle": "There is no accelerator button, and the small \"Touch Steer to start\" prompt sits far from the Steer pad while the large GO looks tappable.",
+      "confidence": 66,
+      "unsure": "I am least sure how many people would tap the GO sign instead of the Steer pad."
+    }
+  ],
+  "gpt-6.3-astra": [
+    {
+      "taps": [
+        { "x": 540, "y": 469, "chance": 26 },
+        { "x": 735, "y": 415, "chance": 19 },
+        { "x": 532, "y": 595, "chance": 11 },
+        { "x": 453, "y": 158, "chance": 8 },
+        { "x": 462, "y": 79, "chance": 7 },
+        { "x": 543, "y": 841, "chance": 6 },
+        { "x": 175, "y": 80, "chance": 4 },
+        { "x": 565, "y": 299, "chance": 3 }
+      ],
+      "wait": 11,
+      "nothing": 5,
+      "expected": "Visitors expect to start a browser racing game and choose whether to pit for wet tyres.",
+      "matches": "Only the ad is visible, so the game experience cannot yet be assessed.",
+      "obstacle": "There is no obvious Play button, and the PIT sign could be mistaken for an interactive control.",
+      "confidence": 66,
+      "unsure": "How many visitors would tap the PIT sign instead of the central racing scene is uncertain."
+    },
+    {
+      "taps": [
+        { "x": 215, "y": 621, "chance": 73 },
+        { "x": 94, "y": 620, "chance": 10 },
+        { "x": 209, "y": 204, "chance": 7 },
+        { "x": 157, "y": 376, "chance": 2 },
+        { "x": 78, "y": 687, "chance": 1 },
+        { "x": 345, "y": 34, "chance": 1 }
+      ],
+      "wait": 4,
+      "nothing": 2,
+      "expected": "Visitors expect to drive a racing car in the rain and decide whether to pit for wet tyres.",
+      "matches": "The rainy cockpit and prominent free-play button closely match the ad, though the race has yet to start.",
+      "obstacle": "The large racing preview could be mistaken for an interactive game.",
+      "confidence": 88,
+      "unsure": "How many visitors will tap the racing preview before noticing the play button."
+    },
+    {
+      "taps": [
+        { "x": 202, "y": 256, "chance": 5 },
+        { "x": 203, "y": 419, "chance": 4 },
+        { "x": 112, "y": 478, "chance": 3 },
+        { "x": 94, "y": 389, "chance": 2 },
+        { "x": 231, "y": 127, "chance": 1 }
+      ],
+      "wait": 81,
+      "nothing": 4,
+      "expected": "Visitors expect to drive a realistic cockpit-view race in the rain and decide when to pit for wet tyres.",
+      "matches": "The matching branding and car suggest the right game, but the loading screen shows no racing yet.",
+      "obstacle": "The 18% loading screen offers no obvious way to start racing immediately.",
+      "confidence": 90,
+      "unsure": "How many visitors would tap the car or progress bar instead of waiting is uncertain."
+    },
+    {
+      "taps": [
+        { "x": 93, "y": 486, "chance": 56 },
+        { "x": 204, "y": 486, "chance": 23 },
+        { "x": 369, "y": 486, "chance": 10 },
+        { "x": 192, "y": 318, "chance": 4 },
+        { "x": 93, "y": 540, "chance": 1 },
+        { "x": 132, "y": 593, "chance": 1 },
+        { "x": 109, "y": 646, "chance": 1 }
+      ],
+      "wait": 3,
+      "nothing": 1,
+      "expected": "Visitors expect to race from the cockpit in heavy rain and decide when to pit for wet tyres.",
+      "matches": "The title and sports car match the ad, but the garage menu shows no rain, racing or pit decisions.",
+      "obstacle": "The Drive button gives no indication of how to reach the advertised wet-weather race.",
+      "confidence": 90,
+      "unsure": "I am least sure how many visitors would tap the car instead of Drive."
+    },
+    {
+      "taps": [
+        { "x": 356, "y": 76, "chance": 58 },
+        { "x": 151, "y": 659, "chance": 4 },
+        { "x": 105, "y": 755, "chance": 3 },
+        { "x": 306, "y": 752, "chance": 2 },
+        { "x": 179, "y": 431, "chance": 2 },
+        { "x": 358, "y": 658, "chance": 1 },
+        { "x": 355, "y": 215, "chance": 1 }
+      ],
+      "wait": 25,
+      "nothing": 4,
+      "expected": "Visitors expect to drive from inside a racing car in the rain and decide whether to pit for wet tyres.",
+      "matches": "The screen shows a race grid, but the sunny weather and external camera only partly match the ad.",
+      "obstacle": "The dimmed driving controls and lack of an obvious accelerator may confuse first-time players.",
+      "confidence": 78,
+      "unsure": "The biggest uncertainty is how many visitors would watch the opening sequence instead of tapping Skip immediately."
+    },
+    {
+      "taps": [
+        { "x": 103, "y": 755, "chance": 54 },
+        { "x": 165, "y": 755, "chance": 9 },
+        { "x": 39, "y": 755, "chance": 6 },
+        { "x": 206, "y": 186, "chance": 8 },
+        { "x": 309, "y": 755, "chance": 4 },
+        { "x": 150, "y": 660, "chance": 5 },
+        { "x": 359, "y": 660, "chance": 3 },
+        { "x": 205, "y": 460, "chance": 2 },
+        { "x": 206, "y": 292, "chance": 2 },
+        { "x": 354, "y": 216, "chance": 1 }
+      ],
+      "wait": 5,
+      "nothing": 1,
+      "expected": "Visitors expect to drive from the cockpit in the rain and decide whether to pit for wet tyres.",
+      "matches": "The starting grid delivers the racing experience, but the view is behind the car and no rain or pit decision is visible.",
+      "obstacle": "The lack of an accelerator button may leave visitors unsure how to get moving.",
+      "confidence": 78,
+      "unsure": "I’m least sure how many visitors will tap GO or wait for the car to start automatically."
+    }
+  ]
+}

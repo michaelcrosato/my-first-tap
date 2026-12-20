@@ -122,7 +122,7 @@ function picture(screen, index, entries, dir) {
     </article></section>`;
 }
 
-function gallery(study, predictions, dir) {
+export function gallery(study, predictions, dir) {
   const items = answers(study, predictions);
   const title = escape(study.title || study.id);
   // Radio buttons swap the markers and text together. Embed each picture only once.

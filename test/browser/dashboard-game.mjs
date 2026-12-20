@@ -1,0 +1,124 @@
+// Made-up trials only. A team page mounted at the root or under a Pages path.
+// node test/browser/dashboard-game.mjs [--all]
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { chromium, firefox, webkit } from 'playwright';
+import { gamePages } from '../../dashboard/game.js';
+
+const files = gamePages();
+for (const name of ['/first-tap.js','/src/clock.js','/src/counts.js','/src/stats.js','/src/deltas.js']) {
+  files[name] = readFileSync(new URL('../..' + name, import.meta.url), 'utf8');
+}
+const folder = 'private/dashboard-game';
+mkdirSync(folder, { recursive:true });
+const deployed = '/my-first-tap/dashboard';
+const server = createServer((req, res) => {
+  const path = req.url.startsWith(deployed + '/') ? req.url.slice(deployed.length) : req.url;
+  if (path === '/') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end(`<!doctype html><style>body{margin:0}iframe{width:min(420px,100%);height:640px;border:0}</style>
+      <script>
+        sessionStorage['first-tap:tab'] = JSON.stringify({ row:{ kind:'players', new:false }, last:Date.now() });
+        localStorage['first-tap:seen'] = 'existing';
+        window.trials = [];
+        addEventListener('message', e => {
+          if (e.origin === location.origin && e.source === frames[0] && e.data.type === 'first-tap:demo') trials.push(e.data.visit);
+        });
+      </script><iframe src="./play/"></iframe>`);
+  }
+  if (!Object.hasOwn(files, path)) return res.writeHead(404).end();
+  res.setHeader('Content-Type', (path.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8');
+  res.end(files[path]);
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const base = 'http://127.0.0.1:' + server.address().port;
+
+async function exercise(engine, mount) {
+  const browser = await engine.launch();
+  try {
+    const width = mount ? 320 : 1100;
+    const page = await browser.newPage({ viewport:{ width, height:700 }, hasTouch:true });
+    page.setDefaultTimeout(5000);
+    const failures = [];
+    page.on('pageerror', e => failures.push(e.message));
+    page.on('request', req => {
+      if (req.method() !== 'GET' || !req.url().startsWith(base + mount + '/')) failures.push(req.method() + ' ' + req.url());
+    });
+    const start = Date.parse('2026-01-01T00:00:00Z');
+    await page.clock.install({ time:new Date(start) });
+    await page.clock.pauseAt(new Date(start + 1000));
+    await page.goto(base + mount + '/');
+    const game = page.frameLocator('iframe');
+    const tap = selector => game.locator(selector).tap();
+    const turn = i => tap('#grid button:nth-child(' + i + ')');
+    const check = async label => {
+      const fits = await game.locator('body').evaluate(() => [document.body.scrollWidth <= innerWidth, document.body.scrollHeight <= innerHeight]);
+      if (engine === chromium) await page.locator('iframe').screenshot({ path:folder + '/' + width + '-' + label + '.png' });
+      assert.deepEqual(fits, [true,true], label);
+    };
+    const snapshot = async count => {
+      await page.waitForFunction(n => trials.length >= n, count);
+      return page.evaluate(() => trials.at(-1));
+    };
+    const startPuzzle = async () => {
+      await tap('#play');
+      await page.clock.runFor(400);
+      await tap('#begin');
+    };
+    const stored = () => page.evaluate(() => [sessionStorage['first-tap:tab'],localStorage['first-tap:seen']]);
+    const prior = await stored();
+    await check('consent');
+    await tap('#no');
+    await startPuzzle();
+    for (const i of [1,5,9]) await turn(i);
+    await tap('#reset');
+    assert.deepEqual(await page.evaluate(() => trials), []);
+    assert.deepEqual(await stored(), prior);
+    await tap('#yes');
+    await page.clock.runFor(200);
+    await check('play');
+    await tap('#save');
+    assert.equal((await snapshot(1)).play, false);
+    await startPuzzle();
+    await check('game');
+    for (const i of [1,5,9]) await turn(i);
+    assert.equal((await snapshot(2)).completed, true);
+    await check('done');
+    await tap('#again');
+    assert.equal((await snapshot(3)).replayed, true);
+    await turn(2);
+    await page.clock.fastForward(8000);
+    await turn(2);
+    await page.clock.fastForward(7000);
+    await turn(2);
+    await page.clock.runFor(400);
+    assert.ok((await snapshot(4)).seconds >= 15);
+    await check('mark');
+    await tap('#stop');
+    assert.equal(await snapshot(5), null);
+    assert.deepEqual(await stored(), prior);
+    await tap('#yes');
+    await tap('#save');
+    assert.equal((await snapshot(6)).new, true);
+    assert.equal((await snapshot(6)).active, false);
+    const reloaded = page.waitForEvent('framenavigated', f => f.parentFrame() && f.url().endsWith('/play/'));
+    await page.locator('iframe').evaluate(f => f.contentWindow.location.reload());
+    await reloaded;
+    await tap('#yes');
+    await tap('#save');
+    const visit = await snapshot(7);
+    assert.equal(visit.new, true);
+    assert.equal(visit.play, false);
+    assert.equal(visit.replayed, undefined);
+    assert.deepEqual(await stored(), prior);
+    assert.deepEqual(failures, []);
+    console.log(engine.name(), mount + '/', 'passed consent, replay, 15s, save, clear and reload.');
+  } finally { await browser.close(); }
+}
+
+try {
+  for (const engine of process.argv.includes('--all') ? [chromium,firefox,webkit] : [chromium]) {
+    for (const mount of ['', deployed]) await exercise(engine, mount);
+  }
+} finally { server.close(); }

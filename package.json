@@ -13,7 +13,10 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test \"test/**/*.test.mjs\""
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "start": "node dashboard/serve.mjs",
+    "build:pages": "node dashboard/build.js",
+    "test:team": "node test/browser/checks.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"

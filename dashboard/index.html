@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#103e39">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>Team dashboard · First Tap</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./feedback.css">
+  <link rel="stylesheet" href="./split.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<aside id="rail">
+  <a class="brand" href="#overview" aria-label="First Tap overview">
+    <svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="3.2"/>
+      <circle cx="16" cy="16" r="7" stroke="currentColor" stroke-width="3.2"/>
+      <path d="M15 15 35 22 26 25 23 34Z" fill="currentColor" stroke="#103e39" stroke-width="2" stroke-linejoin="round"/>
+    </svg>First Tap
+  </a>
+  <nav id="navigation" aria-label="Team pages"></nav>
+  <div class="rail-end"><a href="#guide" data-icon="book">Testing guide</a>
+    <a href="https://github.com/michaelcrosato/my-first-tap" target="_blank" rel="noreferrer" data-icon="code">GitHub repository</a>
+  </div>
+</aside>
+<div id="shade" hidden></div>
+<main id="main" tabindex="-1">
+  <header id="bar">
+    <button id="menu" type="button" aria-controls="rail" aria-expanded="false" aria-label="Open navigation" data-icon="menu"></button>
+    <a class="word" href="#overview">First Tap</a><span class="separator">/</span><span id="crumb">Overview</span>
+    <div class="push"></div>
+    <a href="#guide" class="helper" data-icon="book">How to test</a>
+    <a class="btn small" href="#feedback" id="give" data-icon="message">Give feedback</a>
+  </header>
+  <div id="content">
+    <h1 id="title" tabindex="-1">Team dashboard</h1>
+    <div id="panel"></div>
+    <noscript>Enable JavaScript to play the demo and review the reports.</noscript>
+  </div>
+</main>
+</body>
+</html>

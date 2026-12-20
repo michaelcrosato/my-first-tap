@@ -7,12 +7,12 @@ import { chromium,firefox,webkit } from 'playwright';
 import { buildPage, decode } from '../../src/volunteer.js';
 
 const name = process.argv[2];
-if (!name) throw Error('Pass the study JSON file.');
-const study = JSON.parse(readFileSync(name));
+const published = readFileSync('docs/try/index.html','utf8');
+const study = name ? JSON.parse(readFileSync(name)) : JSON.parse(published.split('id="study">')[1].split('</script>')[0]);
 const dir = resolve('private/check-volunteer');
 mkdirSync(dir,{recursive:true});
 const file = dir + '/index.html';
-writeFileSync(file,buildPage(study,dirname(resolve(name))));
+writeFileSync(file,name ? buildPage(study,dirname(resolve(name))) : published);
 const url = pathToFileURL(file).href;
 
 async function run(browser, engine, width) {

@@ -1,0 +1,20 @@
+// One command in a clean checkout. No live site, account, model or data.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+const node = process.execPath;
+const server = spawn(node,['dashboard/serve.mjs'],{env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']});
+try {
+  const lines = createInterface({input:server.stdout});
+  const { value } = await lines[Symbol.asyncIterator]().next();
+  const url = value?.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
+  if (!url) throw Error('Could not open the local dashboard.');
+  for (const name of ['team','feedback','dashboard-game','split','creator','volunteer']) {
+    const child = spawn(node,['test/browser/'+name+'.mjs',...(name==='volunteer'?[]:['--all'])],{
+      stdio:'inherit',env:{...process.env,FEEDBACK_URL:url+'#feedback'},
+    });
+    const [code] = await once(child,'exit');
+    if(code!==0) throw Error(name+' check failed.');
+  }
+  console.log('All six browser checks passed.');
+} finally { server.kill(); }
