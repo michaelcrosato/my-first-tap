@@ -549,7 +549,8 @@ Made, and why:
 31. **Repeat before comparing speed.** Use three cold starts for each of the 14 paths, with a visible
     game and verified touch input for the next 15 seconds. Show the worst frame gap alongside the
     median. Highlight a recurring moment only when every run had a long gap within the same second
-    of one another. Separate a lead for profiling from a cause of player loss.
+    of one another. Keep the [separate music-cache check](docs/speed.md#a-ferry-pause-worth-tracing)
+    out of the frame summaries. Separate a lead for profiling from a cause of player loss.
 
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
@@ -594,7 +595,7 @@ Remaining decisions for the owner. Work continues with the choices below.
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors, [signal audit](docs/code-review.md), [report validation](docs/dashboard-feedback.md#retest-on-20-december-2026) and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
 | 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a`, visibility fixes `d2e8162b` and `6af4ec84`, [return-note privacy and expiry](https://52in1.com/privacy/) `1e7da7ee`, `node adapters/52in1/live.mjs`, private sandbox and load checks |
-| 4 | Automated runs | 1 | done | [42 cold-start checks and speed flags](docs/speed.md), [preparation costs and waits](docs/speed.md#decide-what-to-prepare-in-advance), [Cold runs](docs/lab.md), `lab` with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
+| 4 | Automated runs | 1 | done | [42 cold-start checks and speed flags](docs/speed.md), [ferry pause](docs/speed.md#a-ferry-pause-worth-tracing), [preparation costs and waits](docs/speed.md#decide-what-to-prepare-in-advance), [cold runs](docs/lab.md) with or without a countdown, verified phone renderer, menu and direct starts kept apart with `lab --rain` |
 | 5 | The promise, from ad to first play | 4 | done | [Mock campaigns](docs/team.md#follow-a-mock-ad), [Build gallery](docs/team.md#switch-games-and-builders), [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
 | 6 | Predictions | 4, 5 | done | [Screen retests](docs/ui-review.md), [blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
 | 7 | The volunteer test | 5, 6 | done | [Separate two-person practice](docs/team.md#start-with-two-people), [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |

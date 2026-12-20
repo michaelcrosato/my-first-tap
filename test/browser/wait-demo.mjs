@@ -72,6 +72,7 @@ async function check(browser,width) {
 
   for (const arm of ['a','b']) {
     await show({family:'race',arm,waitMs:12000,documentMs:3000,measured:true});
+    assert.match(await p.locator('.wd-note').textContent(),/measured wait of about 12 seconds/);
     await summary.click();
     await action.press('Enter');
     assert.ok(await practice.isVisible());

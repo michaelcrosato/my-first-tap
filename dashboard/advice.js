@@ -4,6 +4,25 @@ import { mountWaitDemo } from './wait-demo.js';
 
 const time=ms=>Number.isFinite(ms)? (ms/1000).toFixed(2)+' s':'Unknown';
 const quantity=n=>n.toLocaleString('en-US',n<1?{maximumSignificantDigits:3}:{maximumFractionDigits:1});
+// The extra profiles are distinct from the three draw measurements.
+// Only these exact builds were profiled during the first trip.
+const audioChecks=new Map([
+  ['ferrygorising-floodlineferries-claude-opus-5-5-xhigh-20261216-175136',[223,148,226,66,220]],
+  ['ferrygorising-floodlineferries-gpt-6-3-astra-xhigh-20261212-213544',[198,26,30,29,199]],
+  ['ferrygorising-floodlineferries-gpt-6-3-astra-low-20261213-101702',null],
+]);
+function musicCheck(id) {
+  const gaps=audioChecks.get(id);
+  if (!gaps) return '';
+  const labels=['Empty cache','Kept · 2nd','Kept · 3rd','Kept · 4th','Cleared'];
+  return `<details class="music-check">
+    <summary>What did the music check show?</summary>
+    <p>Five extra starts on this build. The middle three kept the music cache. We cleared it before the last start.</p>
+    <strong>Longest pause between animation callbacks</strong>
+    <ol>${gaps.map((gap,i)=>`<li><span>${labels[i]}</span><i aria-hidden="true" style="width:${gap*100/Math.max(...gaps)}%"></i><b>${gap} ms</b></li>`).join('')}</ol>
+    <p>These extra runs recorded CPU activity. They are separate from the frame chart above. The pattern points to work worth testing on a phone.</p>
+  </details>`;
+}
 const ferryIdeas = {
   'Claude Opus 5.5 xhigh':'This version starts preparing a second basin just after the title opens. Try waiting until the player chooses it, or until there is spare time. Reuse fixed town geometry and keep the tow line and collision checks live.',
   'GPT-6.3 Astra persistent':'The game already defers alternate modes. Prepare fixed rooftops and banks once, then add distant decoration in small batches. Keep the ferry, passengers and gates live.',
@@ -86,6 +105,9 @@ export function mountAdvice(container, selected, preparation) {
   const {documentMs,waitMs,stages,known,hint,practice}=loadingPlan(selected,preparation);
   const [first,next]=idea(selected);
   const repeat=build.family==='ferry' && repeatWindow(selected.runs);
+  const investigate=audioChecks.has(build.id)
+    ? 'In a separate test, the longest pause coincided with preparing and saving music. Try converting the audio in a background worker and saving it when the game is idle. Check the same turn again.'
+    : 'Trace first-time music preparation and scene work around the highlighted second. A frame gap alone cannot tell us the cause.';
   const consider=hint || selected.times.control.median>5000 || ['Check','Rough'].includes(selected.rating);
   const complete=known && !selected.times.control.unknown && Number.isFinite(selected.times.control.median);
   const explanation=!known?'Some timing information is missing.':stages?
@@ -98,7 +120,7 @@ export function mountAdvice(container, selected, preparation) {
   container.innerHTML=`<section class="panel speed-advice">
     <h2>What to try next</h2>
     <p class="asset-context">${explanation}</p>
-    ${repeat?'<p class="asset-context"><b>Check the recurring gap.</b> Trace first-time music preparation and scene work around the highlighted second. A frame gap alone cannot tell us the cause.</p>':''}
+    ${repeat?`<p class="asset-context"><b>Check the recurring gap.</b> ${investigate}</p>`:''}
     <div class="asset-columns">
       <div><h3>${consider?'Check the work before play':'Keep startup light'}</h3>
         <p>${consider?first:complete?'This opening met the time target. Recheck it before adding more work to the first scene.':'Check the missing measurements before changing the first scene.'}</p>
@@ -109,6 +131,7 @@ export function mountAdvice(container, selected, preparation) {
       </div>
     </div>
     ${sizes?`<p class="asset-fine">Whole game HTML · ${quantity(sizes.bytes/1000)} kB on disk, ${quantity(sizes.gzip/1000)} kB with test gzip. Other files and actual network transfer can differ.</p>`:''}
+    ${musicCheck(build.id)}
     <div data-demo></div>
     <details class="asset-cost"></details>
   </section>`;

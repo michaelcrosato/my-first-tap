@@ -60,6 +60,19 @@ async function check(browser,width) {
       const flagged=page.locator('.speed-flag');
       assert.equal(await flagged.count(),Number(snapshot.gap.worst>100.5));
       if (snapshot.gap.worst>100.5) assert.match(await flagged.getAttribute('title'),/Longest interruption/);
+      if (family==='ferry') {
+        const profiled = ['Claude Opus 5.5 xhigh','GPT-6.3 Astra xhigh','GPT-6.3 Astra low'].includes(build.model+' '+build.effort);
+        const hasHint = await page.locator('.speed-advice').getByText(/in a background worker/i).count();
+        const repeats = await page.locator('.speed-when').filter({hasText:/In all 3 runs/}).count();
+        assert.equal(hasHint, Number(profiled && repeats>0));
+        const check=page.locator('.music-check');
+        assert.equal(await check.count(),Number(index<2));
+        if (index<2) {
+          await check.locator('summary').click();
+          assert.equal(await check.locator('li').count(),5);
+          assert.equal(await check.locator('li b').last().innerText(),index===0?'220 ms':'199 ms');
+        }
+      }
       assert.equal(new URLSearchParams(page.url().split('?')[1]).get('build'),item.id);
       if (index===0) await image(family);
       if (family==='race' && index===0) {

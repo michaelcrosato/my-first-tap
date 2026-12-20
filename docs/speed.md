@@ -33,6 +33,26 @@ On a typical [60 Hz display](https://web.dev/articles/rendering-performance), a 
 
 A high average can hide one serious freeze. The motion flag uses the median rate across runs and the longest gap in **any** run. The gap includes the wait to the first frame and the quiet tail at the end. **All runs and test conditions** shows the number of gaps above 100.5 ms, the 95th percentile gap and the renderer for each run. The chart uses a separate median for each second. Orange marks the second in which the longest gap began. When every run's longest gap exceeds 100.5 ms and all those start times fall within one second of each other, the dashboard shows the time window to inspect. Check the individual runs before investigating an isolated spike.
 
+## A ferry pause worth tracing
+
+In all three steering runs of the Opus 5.5 xhigh ferry, the longest draw gap began 12.79 to 12.97 seconds after the first touch. For Astra xhigh it began 8.80 to 9.01 seconds in. Both averaged close to 60 frames per second.
+
+We separately recorded browser CPU profiles during the same first trip in Opus xhigh, Astra xhigh and Astra low. In all three, converting music samples, preparing audio buffers and writing the local music cache coincided with the longest pause. Those profiles time animation callbacks. They are separate from the dashboard's canvas draw measurements.
+
+We repeated the route in each xhigh build using an isolated browser. We reset game progress between attempts. The three middle attempts retained the local audio cache. Times below are the longest gaps between animation callbacks, rounded to milliseconds.
+
+| Attempt | Opus cache entries before → after | Opus gap | Astra cache entries before → after | Astra gap |
+| --- | --- | --- | --- | --- |
+| Fresh start | 0 → 1 | 223 ms | 0 → 1 | 198 ms |
+| Second | 1 → 3 | 148 ms | 1 → 1 | 26 ms |
+| Third | 3 → 4 | 226 ms | 1 → 1 | 30 ms |
+| Fourth | 4 → 4 | 66 ms | 1 → 1 | 29 ms |
+| After clearing the test music cache | 0 → 1 | 220 ms | 0 → 1 | 199 ms |
+
+Try moving sample conversion to a worker, transferring the finished buffer once and writing the cache when there is spare time. Compare that with a small prebuilt opening loop. Check both a fresh device and one that can reuse the music. Repeating the trip also warms other resources, and profiling adds work. These results identify what to test. They cannot establish that a particular player experienced a pause or left because of it.
+
+To reproduce the investigation on your own trusted local game, record the browser's [Performance panel](https://developer.chrome.com/docs/devtools/performance/reference) during a first trip. Match long tasks to the gap times, look at the calls on the main thread and repeat with a fresh and a populated cache. Keep diagnostic profiles separate from the ordinary timing runs.
+
 ## Decide what to prepare in advance
 
 Open **What to try next** in [Speed checks](https://michaelcrosato.github.io/my-first-tap/dashboard/#speed). Each suggestion is a change to test on that build. Its likely benefit still needs a measurement.

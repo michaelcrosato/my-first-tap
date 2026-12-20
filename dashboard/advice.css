@@ -10,6 +10,12 @@
 .speed .speed-advice details:last-child[open]{padding-bottom:0}
 .speed .speed-advice details p{margin:0 0 12px}
 .speed .speed-advice details[open] summary{color:var(--accent)}
+.music-check{font-size:14px}
+.music-check ol{margin:12px 0 18px;padding:0;max-width:590px}
+.music-check li{display:grid;grid-template-columns:6.4em 1fr 4em;gap:10px;align-items:center;margin:6px 0}
+.music-check i{height:13px;background:var(--accent);border-radius:4px}
+.music-check li:first-child i,.music-check li:last-child i{background:#b95a16}
+.music-check li b{text-align:right}
 .asset-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:15px}
 .asset-presets button{min-height:44px;padding:7px 13px;background:#e6efe9;border-radius:9px;font-size:14px;font-weight:650}
 .asset-presets button[aria-pressed=true]{background:var(--accent);color:#fff}

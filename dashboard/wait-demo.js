@@ -14,7 +14,7 @@ export function mountWaitDemo(container,{family,arm,waitMs,documentMs,measured,a
   root.className = 'wait-demo';
   root.innerHTML = `
     <summary>Preview the loading hint</summary>
-    <p class="wd-note">Rehearsal with ${measured?'the measured':'an example'} wait. No game opens and nothing is saved.</p>
+    <p class="wd-note">Rehearsal with ${measured?'the measured':'an example'} wait of about ${Math.round(waitMs/1000)} seconds. No game opens and nothing is saved.</p>
     <div class="wd-board" data-state="idle">
       <div class="wd-header"><strong role="status">Ready to try</strong><span role="timer">0 s elapsed</span></div>
       <ol aria-label="Loading milestones">

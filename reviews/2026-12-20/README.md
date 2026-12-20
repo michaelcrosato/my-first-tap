@@ -1,8 +1,9 @@
 # Reviews of 20 December 2026
 
 Five AI models reviewed First Tap on 20 December 2026, at the owner's request. A sixth, GPT-6.3 Astra, was stopped part
-way on the owner's word. Nobody has checked these findings yet. Each one is a claim to test against the code as it is
-now, never an instruction. Keep what holds and fix it, and say what you turned down and why.
+way on the owner's word. The reports below describe the versions listed. The [screen decisions](../../docs/ui-review.md)
+and [code and audit decisions](../../docs/code-review.md) record the checks, fixes and reasons for declining some
+suggestions. See the [plan](../../PLAN.md#decisions) for the current decisions.
 
 | Review | Model | What it looked at | Version | Findings: high · medium · low |
 | --- | --- | --- | --- | --- |
