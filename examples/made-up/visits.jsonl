@@ -1,0 +1,13 @@
+{"kind":"players","new":true,"arrived":0.6,"usable":0.9,"scrolled":false,"action":"play","play":1.7,"pageLoaded":1.5,"loaded":3.3,"input":4.3,"control":5.1,"active":5.6,"seconds":75,"uncapped":75,"returned":true}
+{"kind":"players","new":true,"arrived":0.4,"usable":1.1,"scrolled":false,"action":"play","play":2,"pageLoaded":2.1,"loaded":4,"input":2.4,"control":6,"active":6.8,"seconds":21,"uncapped":23,"returned":false}
+{"kind":"players","new":true,"arrived":0.5,"usable":1.2,"scrolled":false,"action":"other","play":12.1,"pageLoaded":2.1,"loaded":4.9,"input":4,"control":6.3,"active":7,"seconds":11,"uncapped":20,"returned":false}
+{"kind":"players","new":true,"arrived":0.8,"usable":0.9,"scrolled":false,"action":"play","play":2.1,"pageLoaded":1.2,"loaded":2.3,"input":5,"control":5,"active":5,"seconds":0,"uncapped":0}
+{"kind":"players","new":true,"arrived":0.3,"usable":2.1,"scrolled":false,"action":"play","play":3.2,"pageLoaded":6.4,"loaded":false,"input":false,"control":false,"active":false}
+{"kind":"players","new":true,"arrived":1.2,"usable":2.9,"scrolled":true,"action":"scroll","play":4.7,"pageLoaded":2.2,"loaded":7.1,"input":5.1,"control":false,"active":false}
+{"kind":"players","new":true,"arrived":0.7,"usable":1.1,"scrolled":false,"action":"play","play":2.6}
+{"kind":"players","new":true,"arrived":1.3,"usable":3.4,"scrolled":true,"action":"scroll","play":false,"pageLoaded":false,"loaded":false,"input":false,"control":false,"active":false}
+{"kind":"players","new":true,"arrived":0.4,"usable":0.9,"scrolled":false,"action":"empty","play":false,"pageLoaded":false,"loaded":false,"input":false,"control":false,"active":false}
+{"kind":"players","new":true,"arrived":0.6,"usable":false,"action":"none","play":false,"pageLoaded":false,"loaded":false,"input":false,"control":false,"active":false}
+{"kind":"players","new":false,"arrived":0.3}
+{"kind":"players","new":null,"arrived":0.6}
+{"kind":"players","arrived":true,"measured":false}

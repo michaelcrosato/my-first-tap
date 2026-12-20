@@ -1,0 +1,14 @@
+{
+  "title": "Orbit Run",
+  "subtitle": "Made-up visits and automated runs for a sample game.",
+  "suggestion": "Three of ten new visitors never chose Play. Test a first screen that shows a ship in motion beside Play, then ask visitors what they expected.",
+  "tables": [
+    {
+      "kind": "automated",
+      "title": "Cold starts on a phone",
+      "note": "These made-up timings start at Play. They are separate from the visits above.",
+      "headers": ["Run", "Page loaded", "Game loaded", "Control"],
+      "rows": [["1", "1.6s", "3.2s", "5.8s"], ["2", "1.8s", "3.6s", "6.3s"], ["3", "1.7s", "3.8s", "6.0s"]]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Loading, menu and introduction are not play",
+    "events": [["loading",0],["tap",2000],["menu",5000],["tap",9000],["introduction",10000],["tap",19000],["control",20000],["tap",25000],["tick",40000]],
+    "seconds": 0, "marks": [], "active": true
+  },
+  {
+    "name": "A finger already down as the countdown ends",
+    "events": [["countdown",0],["down",1000],["control",4000],["tick",8999],["tick",9000],["up",10000]],
+    "seconds": 6, "marks": [5], "active": true
+  },
+  {
+    "name": "No bridge across a pause, resume on fresh input",
+    "events": [["control",0],["tap",500],["tap",3500],["pause",4500],["tap",5000],["control",23000],["tap",25000],["tap",28000]],
+    "seconds": 6, "marks": [5], "active": true
+  },
+  {
+    "name": "Out of view releases a hold and ignores new touches",
+    "events": [["control",0],["down",1000],["hide",5000],["down",8000],["show",50000],["tick",60000],["tap",62000],["tap",63000]],
+    "seconds": 5, "marks": [5], "active": true
+  },
+  {
+    "name": "An eight second gap counts in full",
+    "events": [["control",0],["tap",100],["tick",7000],["tap",8100]],
+    "seconds": 8, "marks": [5], "active": true
+  },
+  {
+    "name": "A thirty second gap costs a mark",
+    "events": [["control",0],["tap",2000],["tap",32000],["tick",46000]],
+    "seconds": 10, "uncapped": 30, "marks": [5], "active": true
+  },
+  {
+    "name": "One tap and a forgotten phone",
+    "events": [["control",0],["tap",1000],["tick",120000]],
+    "seconds": 0, "marks": [], "active": true
+  },
+  {
+    "name": "A held key keeps crossing marks without repeats",
+    "events": [["control",0],["down",1000],["tick",6000],["tick",16000],["tick",61000]],
+    "seconds": 60, "marks": [5,15,60], "active": true
+  },
+  {
+    "name": "Losing the touch stops the hold",
+    "events": [["control",0],["down",1000],["lost",5000],["tick",50000],["up",51000],["tap",53000]],
+    "seconds": 4, "marks": [], "active": true
+  },
+  {
+    "name": "Two games, one visit, no gap between games counted",
+    "events": [["control",0],["down",1000],["game",9000],["control",14000],["down",15000],["up",22000]],
+    "seconds": 15, "marks": [5,15], "active": true, "gameSeconds": [8,7], "gameMarks": [[5],[5]]
+  },
+  {
+    "name": "A game with no control signal cannot start the clock",
+    "events": [["tap",1000],["down",2000],["tick",68000]],
+    "seconds": 0, "marks": [], "active": false
+  },
+  {
+    "name": "A short game ends at eight seconds",
+    "events": [["control",0],["down",1000],["end",9000],["tap",23000],["tick",40000]],
+    "seconds": 8, "marks": [5], "active": true, "ended": true
+  },
+  {
+    "name": "Two hands overlap without double counting",
+    "events": [["control",0],["down",1000,1],["down",4000,2],["up",5000,1],["up",17000,2],["tick",66000]],
+    "seconds": 16, "marks": [5,15], "active": true
+  }
+]

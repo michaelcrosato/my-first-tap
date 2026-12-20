@@ -9,7 +9,19 @@ play**, and behind it, how many come back.
 It is built for [52in1](https://52in1.com) first, an arcade of games made by AI, as a set of small parts. Each is meant to
 be useful on its own to anyone who makes a game, a website or an app.
 
-> **Being built.** There is nothing to run yet. [PLAN.md](PLAN.md) has the steps and where they stand.
+## Try the report
+
+With Node 22.13 or later, run these commands from this folder. No install is needed.
+
+```sh
+node bin/first-tap.mjs report --example
+node bin/first-tap.mjs size 15 20
+```
+
+Open `private/report.html` in a browser. The visits are made up. Two out of nine known new visitors reached
+15 seconds. One more visitor has an unknown result. The second command sizes a test for a change from
+15% to 18%. See [measures and comparisons](docs/measures.md) to bring your own visits or daily counts.
+Keep real visits, pictures and reports in `private/`, which Git ignores.
 
 ## What it looks at
 

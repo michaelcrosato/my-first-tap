@@ -1,0 +1,83 @@
+# A first report and a fair test
+
+All visits and numbers below are made up. Keep your own files under `private/`. The example and reports work offline.
+
+```sh
+node bin/first-tap.mjs report --example
+```
+
+Open `private/report.html`. The first card shows the share of measured new visitors who got to 15 seconds of active play. Two did, seven fell short and one is unknown. That's 2 of 9 known. The possible range across all ten is 20% to 30%. The 95% Wilson interval shows a different uncertainty, how much the estimate can move with a small sample. More than one in five unknown makes a share unreliable.
+
+Read down to see what happened. A solid bar shows who got there, a pale bar shows who didn't and stripes show who we can't tell. Each stage stands alone. Look at the wait for people who got there alongside how many never did. The median is the halfway time. The next time is when three out of four got there. For the checks after play starts, only players who acted with control count.
+
+## Bring visits
+
+Use one finished visit per line, as in [the example](../examples/made-up/visits.jsonl). A reload within 30 minutes stays in the same visit. A load nobody saw isn't a visit.
+
+```sh
+node bin/first-tap.mjs report private/visits.jsonl --out private/first.html
+```
+
+| Field | What to put there |
+| --- | --- |
+| `kind` | Always `"players"`. Other kinds of evidence have their own tables. |
+| `arrived` | When the page appeared, in seconds from the request. Use `true` for a seen page with no time. |
+| `measured` | Use `false` for just a page seen. Never send other details for that visit. |
+| `new` | `true` if the browser had no prior site data, `false` for a returning visitor, `null` if unsure. |
+| `usable`, `play` | Seconds from request to an uncovered, responsive Play button and to pressing it. |
+| `scrolled` | Whether it took a scroll for Play to be usable. |
+| `action` | The first action, one of `play`, `other`, `empty`, `scroll`, `none`. |
+| `found` | Whether Play was chosen within five seconds of arrival. Calculated from the times if omitted. |
+| `pageLoaded`, `loaded` | Seconds from Play to the game's page loading and to the game saying it finished loading. |
+| `input`, `control`, `active` | Seconds from Play to the first real input, control becoming available and first input with control. |
+| `seconds`, `uncapped` | Active seconds across games, with and without the ten-second cap on gaps between inputs. |
+| `returned` | Another play 12 hours to seven days later. Leave unknown until the week is over. |
+| `completed`, `replayed` | Whether a short game ended and the player chose another round. |
+
+For any timing stage, use `true` for reached without a time, `false` for missed, and `null` or a missing field for unknown. An active start proves input and control. A visit with a working clock but no mark fell short. If you can't tell when the player got control, leave active play and the times unknown. Keep only tenths of seconds in exports. Never round a player up to a mark.
+
+## Bring totals
+
+The same command accepts `private/counts.json`. A minimal made-up example follows.
+
+```json
+{
+  "kind": "players",
+  "total": 10,
+  "stages": {
+    "arrived": {"reached": 10},
+    "active": {"reached": 4, "unknown": 1},
+    "s15": {"reached": 2, "unknown": 1}
+  },
+  "afterStart": {"s15": {"reached": 2}},
+  "waits": {"active": [1.1, 2.5, 5.3, 7.2]}
+}
+```
+
+`total` counts measured new arrivals. Stage names are the ones above, plus `s5`, `s15`, `s60` for the marks. An omitted stage is fully unknown. An omitted `unknown` in a reported stage means zero. Use the same pair of counts for `afterStart` marks, `returned`, `completed` and `replayed` out of active starters, and `scrolled` out of usable visits. Supply `shortBefore` as the first mark the game is designed to finish before.
+
+Optional coverage counts are `seen`, `measured`, `returning` and `newUnknown`. Supply the first action totals under `actions`, and `heldBack` keyed by mark for players who reached it only without the gap cap. `capUnknown` counts players without uncapped times. For waits, supply measured times or an object with `n`, `median` and `p75` per timed stage.
+
+To add a title, a proposed change and tables for players, automated runs, predictions or volunteers, pass `--details private/details.json` like [this made-up file](../examples/made-up/details.json). Each table has one kind. Its cells are plain text.
+
+## Fix one test before it starts
+
+Randomly deal two versions at the first point they differ. Keep the same version for that visit. Use `arrived` for a landing page change or `play` for a change after pressing Play. In this example a 20% relative improvement takes 15% to 18%.
+
+```sh
+node bin/first-tap.mjs size 15 20 --from play --out private/plan.json
+```
+
+Keep this plan unchanged. The target is 2,402 new visits per version for a two-sided 5% test with 80% power. In a copy called `private/test.json`, put one row per UTC day in `days`, including empty days. Set `start` to the first UTC date to check for an omitted first day. Here is one made-up row.
+
+```json
+{"day":"2026-01-01","seen":9000,"a":{"total":2500,"s5":950,"s15":375,"s60":150},"b":{"total":2520,"s5":980,"s15":{"reached":454,"unknown":21},"s60":167}}
+```
+
+A is the original. B is the change. Each `total` is how many reached the split. Supply all measured new arrivals together in `seen` for a split after Play. Those who never pressed Play weren't assigned a version. Check enrollment only until the first whole day when both totals reach the target. Once that day has ended, read it once.
+
+```sh
+node bin/first-tap.mjs compare private/test.json --out private/verdict.json
+```
+
+The command skips open days and stops at the first qualifying day. `--out` for size and compare refuses to overwrite a file. Save only the final decision. Uneven enrollment with an exact two-sided binomial probability below 0.001 gives no verdict. Unknowns count as missed in both versions for this decision. Each `delta` is B minus A, as a fraction. The 95% interval uses Newcombe's method with independent Wilson intervals. Keep a clear 15-second gain unless there is a clear loss at 60. Drop a clear loss at either. Otherwise there is no clear difference. Review returns separately once their week has passed.
