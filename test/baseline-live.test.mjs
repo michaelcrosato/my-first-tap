@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { counts, freeze, liveReport } from '../adapters/52in1/live.mjs';
+import { counts, diagnosticReport, freeze, liveReport } from '../adapters/52in1/live.mjs';
 import { summarize } from '../src/counts.js';
 import { compare } from '../src/compare.js';
 import { report } from '../src/report.js';
@@ -87,8 +87,9 @@ test('the ordinary report pools missed versions and unassigned Plays without out
 const design = { start:'2025-01-01T17:20:00Z', size:100, from:'play', landing:'grand-torque' };
 function store() {
   const db = new DatabaseSync(':memory:');
-  db.exec('create table first_tap_daily(day text, arm text, kind text, count integer, fresh text, landing text)');
-  const add = db.prepare("insert into first_tap_daily values (?,?,?,?,'new','grand-torque')");
+  db.exec(`create table first_tap_daily(day text, arm text, kind text, count integer, fresh text, landing text,
+    variant text default 'a', screen text default 'narrow', source text default 'local', ms integer default 0)`);
+  const add = db.prepare("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values (?,?,?,?,'new','grand-torque')");
   for (const d of ['2025-01-01','2025-01-03','2025-01-04']) {
     add.run(d,'-','eligible',250); add.run(d,'-','arrived',320); add.run(d,'-','s15',20);
     for (const arm of ['a','b']) {
@@ -108,6 +109,62 @@ test('no results by arm before both planned counts on a closed UTC day', () => {
   assert.equal(queries.length,1);
   assert.match(queries[0], /kind = 'enrolled'/);
   assert.doesNotMatch(queries[0], /s15/);
+  db.close();
+});
+
+test('a press without a joined game remains unknown, even when an early exit is plausible', () => {
+  const c = summarize(counts([row('arrived',100), row('play',50), row('joined',30), row('pageLoaded',30),
+    row('signal',30), row('active',20), row('s5',15), row('s15',10)]));
+  assert.equal(c.stages.s15.unknown,20);
+  assert.equal(c.stages.s15.known,80);
+  assert.deepEqual(c.stages.s15.range,[.1,.3]);
+});
+
+test('the qualifying arrival day settles for a whole extra UTC day before any outcome query', () => {
+  const {db,query,queries} = store();
+  for (const moment of ['2025-01-04T00:00:00Z','2025-01-04T10:30:00-08:00','2025-01-04T23:59:59.999Z']) {
+    const waiting = freeze(design,query,Date.parse(moment));
+    assert.equal(waiting.result.verdict,'too early');
+    assert.equal(waiting.result.settling,'2025-01-03');
+    assert.equal(waiting.result.ready,'2025-01-05');
+    assert.equal(waiting.input,undefined);
+    assert.equal(waiting.diagnostics,undefined);
+  }
+  assert.equal(queries.length,3);
+  assert.ok(queries.every(sql=>!sql.includes('s15') && !sql.includes('active')));
+  db.exec("update first_tap_daily set count=count+1 where day='2025-01-03' and arm='a' and kind in ('enrolled','play','joined','pageLoaded','signal','s5','s15','s60')");
+  const {input,result} = freeze(design,query,Date.parse('2025-01-05T00:00:00Z'));
+  assert.equal(result.through,'2025-01-03');
+  assert.deepEqual(result.totals,{a:121,b:120});
+  assert.equal(input.days.at(-1).a.s60.reached,5);
+  assert.equal(queries.length,5);
+  db.close();
+});
+
+test('one gated query keeps timing buckets and separate sources for diagnosis, outside the verdict', () => {
+  const {db,query,queries} = store();
+  const before = freeze(design,query,'2025-01-05');
+  queries.length = 0;
+  db.exec("update first_tap_daily set source='poster',screen='wide',variant='b' where day='2025-01-03' and arm='b'");
+  const add = db.prepare("insert into first_tap_daily values ('2025-01-03','b',?,?,'new','grand-torque','b','wide','poster',?)");
+  for (const kind of ['loaded','input','control','active']) {
+    add.run(kind,10,1800);
+    add.run(kind,25,2300);
+    add.run(kind,5,4100);
+  }
+  add.run('returned',1,0);
+  const {input,result,diagnostics} = freeze(design,query,'2025-01-05');
+  assert.deepEqual(result,before.result);
+  assert.deepEqual(input,before.input);
+  assert.equal(queries.length,2);
+  assert.ok(diagnostics.rows.every(r=>r.day<='2025-01-03' && r.arm!=='-' && r.kind!=='returned'));
+  assert.equal(diagnostics.rows.filter(r=>r.kind==='input' && r.source==='poster').length,3);
+  const view = diagnosticReport(diagnostics);
+  const card = view.tables[0].rows.find(row=>row[0]==='B · poster · wide · b');
+  assert.deepEqual(card.slice(1,9),[60,60,57,40,40,40,40,40]);
+  const waits = view.tables[1].rows.find(row=>row[0]===card[0] && row[1]==='First input');
+  assert.deepEqual(waits.slice(2),[40,'2.3 s','2.3 s',60,3]);
+  assert.doesNotMatch(report(view),/NaN|undefined/);
   db.close();
 });
 test('first qualifying day freezes all enrolled visits, retains empty days and excludes everyone before launch', () => {
@@ -135,7 +192,7 @@ test('a suspicious split never issues an outcome query', () => {
 
 test('unassigned Plays stay unknown in the landing share, missed versions stay assigned', () => {
   const { db, query } = store();
-  db.exec("insert into first_tap_daily values ('2025-01-01','-','unassigned',10,'new','grand-torque'), ('2025-01-03','b','missed-arm',5,'new','grand-torque')");
+  db.exec("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values ('2025-01-01','-','unassigned',10,'new','grand-torque'), ('2025-01-03','b','missed-arm',5,'new','grand-torque')");
   const { input, result } = freeze(design, query, '2025-01-05');
   assert.deepEqual(result.delivery, { unassigned:10, missedArm:5 });
   assert.equal(result.main.total, 500);
@@ -151,7 +208,7 @@ test('unassigned Plays stay unknown in the landing share, missed versions stay a
 test('a denominator missing on one day cannot borrow from another day, even before reading outcomes', () => {
   for (const [kind, count] of [['unassigned',131], ['missed-arm',121]]) {
     const { db, query, queries } = store();
-    db.prepare("insert into first_tap_daily values ('2025-01-01','-',?,?,'new','grand-torque')").run(kind,count);
+    db.prepare("insert into first_tap_daily(day,arm,kind,count,fresh,landing) values ('2025-01-01','-',?,?,'new','grand-torque')").run(kind,count);
     assert.throws(() => freeze(design,query,'2025-01-05'), /2025-01-01/);
     assert.equal(queries.length, 1);
     assert.doesNotMatch(queries[0], /s15/);

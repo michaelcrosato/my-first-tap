@@ -1,10 +1,10 @@
 // Made-up pictures, predictions and volunteer answers. No live site or real responses.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { add, agrees, buildPage, decode, volunteerTables } from '../src/volunteer.js';
+import { join, resolve } from 'node:path';
+import { add, agrees, buildPage, decode, privatePath, readResponses, volunteer, volunteerTables } from '../src/volunteer.js';
 
 const screen = {width:400,height:800,elapsed:0};
 const study = {
@@ -33,12 +33,15 @@ const folder = t => {
   return dir;
 };
 
+// Synthetic SOF and IHDR headers. Browser checks decode the real test pictures.
+const jpg = Buffer.from('ffd8ffe0000641424344ffffc2000b080320019001011100ffd9','hex');
+const png = Buffer.from('89504e470d0a1a0a0000000d494844520000019000000320080200000000000000','hex');
+
 test('only the visible words, task, size, time and pictures travel to volunteers', t => {
   const dir = folder(t);
   const mock = { ...study, task:'Try </script><script>injected()</script>' };
-  // Signature stubs. The three-browser check decodes actual pictures.
-  writeFileSync(join(dir,'first.jpg'), Buffer.from('ffd8ff','hex'));
-  writeFileSync(join(dir,'second.png'), Buffer.from('89504e470d0a1a0a','hex'));
+  writeFileSync(join(dir,'first.jpg'), jpg);
+  writeFileSync(join(dir,'second.png'), png);
   const page = buildPage(mock,dir);
   const data = JSON.parse(page.match(/<script type="application\/json" id="study">(.*?)<\/script>/s)[1]);
   assert.equal(data.words,'Move the tiles.');
@@ -46,7 +49,7 @@ test('only the visible words, task, size, time and pictures travel to volunteers
   assert.equal(data.screens.length,2);
   assert.doesNotMatch(page,/SECRET|first\.jpg|second\.png|<script>injected|localStorage|sessionStorage|fetch\(/);
   assert.match(page,/default-src 'none'/);
-  writeFileSync(join(dir,'second.png'),Buffer.from('ffd8ff','hex'));
+  writeFileSync(join(dir,'second.png'),jpg);
   assert.throws(() => buildPage(study,dir), /only once/);
 });
 
@@ -100,4 +103,58 @@ test('a code imports once. Refresh removes expired responses and the report only
   await add([plan,'--refresh']);
   assert.equal(readFileSync(stored,'utf8'),'');
   assert.doesNotMatch(readFileSync(output,'utf8'),/Do not execute/);
+});
+
+test('wrong pixel dimensions fail before any volunteer page is written', async t => {
+  const dir = folder(t), path = join(dir,'study.json');
+  const mismatch = structuredClone(study);
+  mismatch.screens[1].width = 200;
+  writeFileSync(path,JSON.stringify(mismatch));
+  writeFileSync(join(dir,'first.jpg'),jpg);
+  writeFileSync(join(dir,'second.png'),png);
+  await assert.rejects(volunteer([path]),/page is 400 × 800/);
+  assert.ok(!existsSync(join(dir,'try','index.html')));
+  writeFileSync(join(dir,'second.png'),png.subarray(0,8));
+  assert.throws(()=>buildPage(study,dir),/PNG or JPEG/);
+});
+
+test('a study cannot embed a picture outside its folder', t => {
+  const dir = folder(t), other = folder(t);
+  writeFileSync(join(dir,'first.jpg'),jpg);
+  writeFileSync(join(other,'other.png'),png);
+  symlinkSync(join(other,'other.png'),join(dir,'second.png'));
+  assert.throws(()=>buildPage(study,dir),/inside/);
+});
+
+test('wrapped codes preserve the words and still check the format, consent and date', () => {
+  const wrapped = value => code(value).match(/.{1,72}/g).join('\r\n  ');
+  const parse = value => decode(study,value,'2026-01-25');
+  assert.deepEqual(parse(wrapped(madeUp)),madeUp);
+  assert.throws(()=>parse(wrapped({...madeUp,consent:false})));
+  assert.throws(()=>parse(wrapped(madeUp)+'\n'+wrapped(madeUp)));
+  assert.throws(()=>parse(wrapped(madeUp).replace('\r\n','\n> ')));
+});
+
+test('the shared UTC reader keeps days zero through 89 and never rewrites its input', t => {
+  const directory = folder(t), file = join(directory,'responses-example.jsonl');
+  const now = Date.parse('2026-06-07T23:59:59Z');
+  const rows = [-1,0,89,90].map(age => ({
+    ...madeUp,date:new Date(now-age*86400000).toISOString().slice(0,10)
+  }));
+  const source = rows.map(row=>JSON.stringify(row)).join('\r\n');
+  assert.deepEqual(readResponses(study,directory,now),[]);
+  writeFileSync(file,source);
+  assert.deepEqual(readResponses(study,directory,now),rows.slice(1,3));
+  assert.equal(readFileSync(file,'utf8'),source);
+  assert.throws(()=>readResponses({...study,id:'../outside'},directory,now));
+  writeFileSync(file,JSON.stringify({...madeUp,consent:false}));
+  assert.throws(()=>readResponses(study,directory,now));
+});
+
+test('a linked output folder cannot publish a private review', t => {
+  const dir = folder(t);
+  const path = join(dir,'public');
+  symlinkSync(resolve('docs'),path,'junction');
+  assert.throws(()=>privatePath(join(path,'unpublished','review.html')),/private/);
+  assert.equal(privatePath(join(dir,'original.html')),join(dir,'original.html'));
 });

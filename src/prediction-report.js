@@ -2,8 +2,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkStudy, imageSize } from './predict.js';
-import { mostLikely, privatePath } from './volunteer.js';
+import { checkStudy } from './predict.js';
+import { imageUrl } from './images.js';
+import { mostLikely } from './volunteer-score.js';
+import { privatePath } from './private-path.js';
 
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const escape = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -107,10 +109,8 @@ function detail({answer, tap, check, best}, index, model) {
 }
 
 function picture(screen, index, entries, dir) {
-  const image = readFileSync(resolve(dir,screen.file));
-  const {width,height} = imageSize(image);
-  if (width !== screen.width || height !== screen.height) throw Error('Check the original picture dimensions.');
-  const src = 'data:image/' + (image[0] === 255 ? 'jpeg' : 'png') + ';base64,' + image.toString('base64');
+  const {width,height} = screen;
+  const src = imageUrl(dir,screen.file,screen);
   const choices = entries.map((item,i) => {
     const id = 'choice-' + index + '-' + i;
     return `<input type="radio" name="screen-${index}" class="model-${i}" id="${id}"${i ? '' : ' checked'}>

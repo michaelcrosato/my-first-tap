@@ -69,6 +69,7 @@ test('one offline file, no embedded executable copy, with each image only once',
   assert.equal(data.audit.routes[0].pictures[1].alternateFile,'pear.png');
   assert.equal(data.photos['pear.png'],'data:image/png;base64,' + picture.toString('base64'));
   await assert.rejects(promise([file,'--out',file]),/separate HTML/);
+  await assert.rejects(promise([file,'--out','docs/promise.html']),/private/);
 });
 
 

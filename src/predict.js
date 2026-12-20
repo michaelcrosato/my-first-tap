@@ -8,6 +8,9 @@ import { delimiter, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { checkAnswer, validText } from './volunteer-score.js';
+import { readImage } from './images.js';
+import { privatePath } from './private-path.js';
+export { imageSize } from './images.js';
 export { checkAnswer };
 
 const base = readFileSync(new URL('question.md', import.meta.url),'utf8').trim();
@@ -34,11 +37,39 @@ export function question({task,screens}, index) {
     'Return only JSON matching '+JSON.stringify(schema)].join('\n\n');
 }
 
+// Read one whole reply per attempt. A newline inside pretty-printed
+// JSON is not a second answer. Quoted braces and escaped quotes are data.
+const endOfPaste = Symbol('end of paste');
+async function pastedAnswer(lines) {
+  const parts = [];
+  let depth = 0, quoted = false, escaped = false;
+  for (;;) {
+    const {done,value} = await lines.next();
+    if (done) return endOfPaste;
+    const line = value.trim();
+    if (!line) continue;
+    if (/^```(?:json)?$/i.test(line)) {
+      if (!parts.length) continue;
+      break;
+    }
+    parts.push(line);
+    for (const c of line) {
+      if (escaped) escaped = false;
+      else if (quoted && c === '\\') escaped = true;
+      else if (c === '"') quoted = !quoted;
+      else if (!quoted && (c === '{' || c === '[')) depth++;
+      else if (!quoted && (c === '}' || c === ']')) depth--;
+    }
+    if (depth <= 0) break;
+  }
+  return JSON.parse(parts.join('\n'));
+}
+
 export async function retry(ask, screen) {
   for (let attempt=0; attempt<2; attempt++) {
     let answer;
     try { answer = await ask(attempt); } catch (error) { if (error.code === 'ENOENT' && error.syscall?.startsWith('spawn')) throw error; }
-    if (checkAnswer(answer, screen)) return answer;
+    if (answer === endOfPaste || checkAnswer(answer, screen)) return answer;
   }
   return null;
 }
@@ -118,30 +149,6 @@ export function checkStudy(study) {
   }
 }
 
-// Use the image header, never the extension, to check the coordinate system.
-// The JPEG frame can follow several variable-length metadata segments.
-export function imageSize(bytes) {
-  if (bytes.length >= 33 && bytes.subarray(0,16).equals(Buffer.from('89504e470d0a1a0a0000000d49484452','hex'))) {
-    return {width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};
-  }
-  if (bytes[0] === 255 && bytes[1] === 216) {
-    let at = 2;
-    while (bytes[at++] === 255) {
-      while (bytes[at] === 255) at++;
-      const tag = bytes[at++];
-      if (!tag || tag === 0xda || tag === 0xd9 || at+2 > bytes.length) break;
-      if (tag === 1 || (tag >= 0xd0 && tag <= 0xd7)) continue;
-      const length = bytes.readUInt16BE(at);
-      if (length < 2 || at + length > bytes.length) break;
-      if (length >= 8 && tag >= 0xc0 && tag <= 0xcf && ![0xc4,0xc8,0xcc].includes(tag)) {
-        return {width:bytes.readUInt16BE(at+5),height:bytes.readUInt16BE(at+3)};
-      }
-      at += length;
-    }
-  }
-  throw Error('Cannot read the picture size. Supply a PNG or JPEG.');
-}
-
 function installed(tool) {
   return (process.env.PATH || '').split(delimiter).some(dir => {
     const file = join(dir, process.platform === 'win32' ? tool + '.exe' : tool);
@@ -177,18 +184,11 @@ export async function predict(args) {
   const study = JSON.parse(readFileSync(name,'utf8'));
   checkStudy(study);
   if (taskWarning(study)) console.warn('Warning: the task repeats a word from a target. This can steer guesses.');
-  const dir = dirname(resolve(name)), file = values.out || join(dir,'predictions.json');
+  const dir = dirname(resolve(name)), file = privatePath(resolve(values.out || join(dir,'predictions.json')));
   const selected = selection(values);
   const result = {id:study.id,kind:'predictions', date:new Date().toISOString(), isolation:[], predictions:[]};
   // Check every screen before passing even the first one to a model.
-  const images = study.screens.map(screen => {
-    const bytes = readFileSync(resolve(dir,screen.file));
-    const {width,height} = imageSize(bytes);
-    if (width !== screen.width || height !== screen.height) {
-      throw Error('The picture for ' + screen.id + ' is ' + width + ' × ' + height + ' pixels. Check the study dimensions.');
-    }
-    return bytes;
-  });
+  const images = study.screens.map(screen => readImage(dir,screen.file,screen).bytes);
   const input = values.paste && createInterface({input:process.stdin,output:process.stdout});
   const answers = input && input[Symbol.asyncIterator]();
   try {
@@ -204,10 +204,14 @@ export async function predict(args) {
           if (!input) return invoke(tool,model,message,pictures);
           return withPictures(pictures,async (cwd,files) => {
             console.log('Open a fresh chat without file access. Attach in order', files.join(', '), 'from', cwd);
-            console.log(message + '\nPaste one JSON line here.');
-            return JSON.parse((await answers.next()).value);
+            console.log(message + '\nPaste one JSON object here. It may span lines.');
+            return pastedAnswer(answers);
           });
         }, screen);
+        if (answer === endOfPaste) {
+          console.log('Input ended. Saved ' + result.predictions.length + ' answers before this picture.');
+          return;
+        }
         result.predictions.push({model,screen:screen.id,question:prompt,answer});
         console.log('Picture ' + (index+1), answer ? 'answered' : 'unknown after two attempts');
         mkdirSync(dirname(file),{recursive:true,mode:0o700});

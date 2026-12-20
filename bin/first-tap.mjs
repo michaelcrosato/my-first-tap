@@ -2,14 +2,14 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { readRows } from '../src/deltas.js';
+import { parseReportFile } from '../src/report-input.js';
 import { report } from '../src/report.js';
 import { compare } from '../src/compare.js';
 import { size } from '../src/stats.js';
 
 const usage = `First Tap
   report --example
-  report VISITS.jsonl [--details TABLES.json] [--out private/report.html]
+  report VISITS.jsonl|VISITS.ndjson [--details TABLES.json] [--out private/report.html]
   report COUNTS.json [--out private/report.html]
   size SHARE_PERCENT IMPROVEMENT_PERCENT [--from arrived|play] [--out private/plan.json]
   compare TEST.json [--out private/verdict.json]
@@ -37,14 +37,8 @@ function makeReport(file, { example, details, out }) {
     file = demo('visits.jsonl');
     details = demo('details.json');
   }
-  let input;
-  if (String(file).endsWith('.jsonl')) {
-    const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter(line => line.trim());
-    input = { counts: readRows(lines.map(line => JSON.parse(line))) };
-  } else {
-    const data = json(file);
-    input = data.kind ? { counts: data } : data;
-  }
+  const name = /\.(?:jsonl|ndjson)$/i.test(String(file)) ? String(file) : 'counts.json';
+  const input = parseReportFile(readFileSync(file, 'utf8'), name);
   const context = details ? json(details) : {};
   save(out || 'private/report.html', report({
     ...input, title: context.title ?? input.title, subtitle: context.subtitle ?? input.subtitle,
@@ -79,7 +73,9 @@ async function run([command, ...args]) {
     return console.log(target + ' visits per version from ' + from + ' (95% confidence, 80% power).');
   }
   if (command === 'compare' && positionals.length === 1) {
-    return save(values.out, pretty(compare(json(file))), true);
+    const result = compare(json(file));
+    if (result.verdict === 'too early') return console.log(pretty(result));
+    return save(values.out, pretty(result), true);
   }
   throw Error(usage);
 }

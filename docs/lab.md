@@ -36,6 +36,8 @@ This opens preview B on the same local landing page, with the same phone, speed 
 
 ## Change the path or speed
 
+Omit `boot` for a game with no loading screen. Omit `countdown` for a game without one. Set `"countdown": true` to require the signal and capture its picture, as Grand Torque does. The table includes an optional countdown if it was observed in every run. If only some runs have one, check the missing signal before comparing them. A custom site writes to `private/lab` unless you pass `--out`.
+
 Copy the [site file](../adapters/52in1/lab.json) to `private/lab.json`. Change the local landing and frame addresses and the selectors for Play, loading screen, menu choice, control and pressed state. The game sets the named phone flag to true when it takes the phone path. It announces the end of loading, the countdown, control and any pause through the named window event, with `detail` set to `loaded`, `countdown`, `control` or `pause`. The landing link must keep the same tab and the frame must open the configured local file. Use relative assets served from the two local origins. The lab blocks other hosts and API calls and uses the local catalogue for 52in1.
 
 ```sh

@@ -30,6 +30,9 @@ test('the private report separates evidence, omits free text and discards old re
   assert.deepEqual(view.tables.map(t=>t.kind),['predictions','volunteers','volunteers']);
   assert.equal(view.tables.at(-1).rows[0][2],'1 of 1');
   assert.doesNotMatch(report(view),/One private phrase/);
+  assert.equal(run('2025-02-14').tables.at(-1).rows[0][2],'0 of 0');
+  assert.equal(run('2025-05-15T23:59:59Z').tables.at(-1).rows[0][2],'1 of 1');
+  assert.equal(run('2025-05-16T00:00:00Z').tables.at(-1).rows[0][2],'0 of 0');
   assert.equal(run('2025-07-01').tables.at(-1).rows[0][2],'0 of 0');
 });
 

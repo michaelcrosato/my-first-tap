@@ -11,7 +11,7 @@ import { compare } from '../../src/compare.js';
 import { checkCount, share } from '../../src/stats.js';
 import { report } from '../../src/report.js';
 import { predictionTable } from '../../src/prediction-report.js';
-import { volunteerTables, validate } from '../../src/volunteer.js';
+import { volunteerTables, readResponses } from '../../src/volunteer.js';
 import { review } from '../../src/promise.js';
 import { closed, date, day, out, pct, read, save, span } from './hub.js';
 import { returnTable, returnsSql } from './baseline.mjs';
@@ -115,8 +115,8 @@ function byWay(rows) {
   const steps = ['arrived','usable','found','play','pageLoaded','loaded','input','control','active',...marks];
   return {
     kind:'players', title:'Where each way in stops',
-    note:'Each row is a way in, landing version, screen and first-visit status. Counts are signals received. A lost link can hide all game stages. A loaded frame without a game signal can hide play. Late permission hides earlier actions.',
-    headers:['Path', ...steps.map(k => stages[k]), 'Lost link', 'No signal', 'Late permission', 'Days to check'],
+    note:'Each row is a way in, landing version, screen and first-visit status. No join can mean an exit during startup or a lost link. The totals cannot distinguish them. A loaded frame without a game signal can hide play. Late permission hides earlier actions.',
+    headers:['Path', ...steps.map(k => stages[k]), 'No join', 'No signal', 'Late permission', 'Days to check'],
     rows:Object.entries(groups).map(([label, data]) => {
       const { unjoined, unsupported } = linkGaps(data);
       return [label, ...steps.map(k => sum(data, k)), unjoined, unsupported, sum(data, 'late'),
@@ -150,7 +150,7 @@ export function liveReport({ rows, enrollment, requests, returns, since, last },
       note:'The server sees whole days including scanners. First Tap may have started part way through the first day. A reload with permission can reuse a visit for 30 minutes. Without permission the page keeps no visit token, so a reload can count again. Missing signals are estimates from daily totals. A group with no recorded arrivals gives no reliable rate.',
       headers:['Stage','Count'], rows:[
         ['Server requests', requests ?? 'Unknown'], ['Page seen', sum(rows,'seen')], ['Measured', c.measured],
-        ['Allowed later', sum(rows,'late')], ['New, link lost after Play', c.unjoined], ['New, frame without signal', c.unsupported],
+        ['Allowed later', sum(rows,'late')], ['New, no join after Play', c.unjoined], ['New, frame without signal', c.unsupported],
       ] },
     byWay(rows), byMark(checked.first, now), returnTable(date(now), returns, true),
   ];
@@ -170,7 +170,7 @@ export function liveReport({ rows, enrollment, requests, returns, since, last },
     }),
   });
   if (enrollment.length) tables.unshift({
-    kind:'players', title:'Split test · enrollment only', note:'Both groups contribute to the overall path. Results by version stay hidden until the planned day closes.',
+    kind:'players', title:'Split test · enrollment only', note:'Both groups contribute to the overall path. Results by version stay hidden until the first qualifying arrival day and its full day for late counters have closed.',
     headers:['UTC arrival day', 'A', 'B'], rows: [...new Set(enrollment.map(r => r.day))].sort().map(d =>
       [d, ...['a','b'].map(arm => sum(enrollment.filter(r => r.day === d && r.arm === arm),'enrolled'))]),
   });
@@ -182,9 +182,12 @@ const filter = "landing = 'grand-torque'";
 const enroll = `select day, arm, kind, sum(count) as count from first_tap_daily
   where ${filter} and fresh = 'new' and kind = 'enrolled' and arm in ('a','b')`;
 
-// No arm-level outcome is even queried before both sides reach the target
-// on a closed day. A single saved input freezes the read against late writes.
-export function freeze(plan, query, today = date(Date.now())) {
+// A visit's non-return counters belong to its arrival date and the hub
+// accepts them through the following UTC day. That day cannot contribute
+// outcomes yet. Keep the first qualifying cohort, just read it later.
+export function freeze(plan, query, now = Date.now()) {
+  const today = date(new Date(now).getTime());
+  const settling = date(Date.parse(today) - day);
   const start = date(Date.parse(plan.start)), target = checkCount(plan.size);
   if (!plan.start.startsWith(start) || plan.landing !== 'grand-torque' || !['arrived','play'].includes(plan.from)
     || !target || Date.parse(today) - Date.parse(start) > 89 * day) throw Error('Check the frozen design and 90-day retention.');
@@ -201,14 +204,22 @@ export function freeze(plan, query, today = date(Date.now())) {
     input.days.push({ day:d, seen:sum(data, 'eligible'), unassigned:sum(data, 'unassigned'), missedArm:sum(data, 'missed-arm'),
       ...keyed(['a','b'], arm => ({total:sum(data.filter(r => r.arm === arm), 'enrolled')})) });
   }
-  const result = compare(input, today);
-  if (result.verdict === 'too early') return { result };
+  const result = compare(input, settling);
+  if (result.verdict === 'too early') {
+    const pending = input.days.at(-1);
+    if (pending && ['a','b'].every(key => result.totals[key] + pending[key].total >= target)) {
+      result.settling = settling;
+      result.ready = date(Date.parse(today) + day);
+    }
+    return {result};
+  }
   input.days = input.days.filter(r => r.day <= result.through);
   if (result.verdict === 'uneven split') return { input, result };
-  const outcomes = query(`select day, arm, kind, sum(count) as count from first_tap_daily
+  const detail = 'day, arm, variant, screen, source, kind, ms';
+  const outcomes = query(`select ${detail}, sum(count) as count from first_tap_daily
     where ${filter} and day between '${start}' and '${result.through}' and fresh = 'new'
-    and arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','s5','s15','s60')
-    group by day, arm, kind`);
+    and arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','loaded','input','control','active','s5','s15','s60')
+    group by ${detail} order by ${detail}`);
   for (const r of input.days) {
     const data = outcomes.filter(x => x.day === r.day);
     for (const key of ['a','b']) {
@@ -222,14 +233,45 @@ export function freeze(plan, query, today = date(Date.now())) {
       if (['joined','pageLoaded','signal',...marks].some(kind => sum(arm, kind) > plays)) {
         throw Error('More game signals than assigned Plays on ' + r.day + '. Check the counters before deciding.');
       }
-      const { unjoined, unsupported } = missing(arm, plays);
+      const { unjoined, unsupported } = linkGaps(arm);
       for (const mark of marks) {
         const reached = sum(arm,mark);
         r[key][mark] = { reached, unknown: Math.min(total - reached, unjoined + unsupported) };
       }
     }
   }
-  return { input, result:compare(input,today) };
+  return { input, result:compare(input,settling), diagnostics:{ start, through:result.through, rows:outcomes } };
+}
+
+// Only the gated outcome read provides these anonymous counters. Group
+// them for investigation after the verdict. Never test these groups again.
+export function diagnosticReport({start,through,rows}) {
+  const groups = Object.groupBy(rows,r=>[r.arm.toUpperCase(),r.source,r.screen,r.variant].join(' · '));
+  const seconds = value => value == null ? 'Unknown' : value.toFixed(1) + ' s';
+  const steps = ['enrolled','play','pageLoaded','loaded','input','control','active',...marks];
+  const counts = [], waits = [];
+  for (const [label,data] of Object.entries(groups)) {
+    const {unjoined,unsupported} = linkGaps(data);
+    const plays = sum(data,'play');
+    counts.push([label,...steps.map(k=>sum(data,k)),unjoined,unsupported]);
+    for (const key of ['pageLoaded','loaded','input','control','active']) {
+      const {n,median,p75} = histogram(data,key);
+      const unknown = unjoined + (key === 'pageLoaded' ? 0 : unsupported);
+      waits.push([label,stages[key],n,seconds(median),seconds(p75),plays,Math.min(unknown,Math.max(0,plays-n))]);
+    }
+  }
+  return {
+    title:'Grand Torque · Inside the first race',
+    subtitle:`${start} to ${through} UTC. These counts can suggest a next test. Only the original whole-group comparison decides the result.`,
+    tables:[
+      {kind:'players',title:'Signals by assignment, source, screen and landing version',
+        note:'B changes the whole opening. The menu, camera, weather and pit service changed together. A difference cannot tell us which part mattered. No join can mean an exit or a lost link.',
+        headers:['Group','Assigned',...steps.slice(1).map(k=>stages[k]),'No join','No game signal'],rows:counts},
+      {kind:'players',title:'Waits from Play',
+        note:'Times are for people who reached each stage. Missing links and missing game signals give an estimate of unknown outcomes.',
+        headers:['Group','Stage','Timed','Median','3 in 4','Play presses','Unknown'],rows:waits},
+    ],
+  };
 }
 
 // The owner can refresh the whole report without asking a model again.
@@ -258,10 +300,7 @@ export function addEvidence(view, dir, now) {
   const study = data('study.json'), predictions = data('predictions.json');
   if (study && predictions) {
     view.tables.push(predictionTable(study,predictions));
-    if (!/^[a-z0-9_-]{1,80}$/i.test(study.id)) throw Error('Check the study name.');
-    const file = path.join(dir,'responses-'+study.id+'.jsonl');
-    const people = existsSync(file) ? readFileSync(file,'utf8').trim().split(/\r?\n/).filter(Boolean)
-      .map(line=>validate(study,JSON.parse(line))).filter(row=>now-Date.parse(row.date)<90*day) : [];
+    const people = readResponses(study,dir,now);
     const [,pairs,scores] = volunteerTables(study,predictions,people);
     view.tables.push(pairs,scores);
   }
@@ -275,8 +314,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const file = path.join(out,'compare.json');
     if (existsSync(file)) throw Error('Already read. Use node bin/first-tap.mjs compare ' + file);
     const plan = JSON.parse(readFileSync(values.read, 'utf8'));
-    const { input, result } = freeze(plan, read);
+    const { input, result, diagnostics } = freeze(plan, read);
     if (input) save('compare.json', input, {flag:'wx'});
+    if (diagnostics) {
+      save('diagnostics.json', diagnostics, {flag:'wx'});
+      save('diagnostics.html', report(diagnosticReport(diagnostics)));
+    }
     console.log(JSON.stringify(result, null, 2));
   } else {
     const now = Date.now(), { since, until, last } = closed(Number(values.days ?? 28), now);

@@ -6,7 +6,8 @@ Keep menus or extra choices as additional pictures when they matter. [The lab](l
 trusted local copy. Check the game chose its phone settings.
 
 Keep the pictures and this JSON together in `private/check/`. Replace the made-up names below with your own
-and save the file as `audit.json`. File names are relative to that folder. PNG, JPEG and WebP work.
+and save the file as `audit.json`. File names are relative to that folder. A link to a picture outside
+the folder is rejected. PNG, JPEG and WebP work. Write the review under `private/` or outside this repository.
 
 ```json
 {

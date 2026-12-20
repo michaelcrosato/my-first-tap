@@ -29,8 +29,8 @@ function classify(visit) {
   }
   if (row.found == null) {
     if (row.play === false) row.found = false;
-    else if (Number.isFinite(row.play)) {
-      const time = row.play - (row.arrived === true ? 0 : row.arrived);
+    else if (Number.isFinite(row.play) && Number.isFinite(row.arrived)) {
+      const time = row.play - row.arrived;
       if (time < 0) throw Error('Play happened before arrival.');
       row.found = time <= 5;
     }
@@ -46,9 +46,10 @@ function classify(visit) {
     row.control ??= true;
   } else if (row.seconds > 0) throw Error('Active time without active play.');
   for (const mark of marks) {
-    // A missing clock signal is unknown. Once a clock is running, no mark
-    // means it was not reached.
-    if (row.active != null) row[mark] = reached(row.active) && row.seconds >= Number(mark.slice(1));
+    // A confirmed stop before active play is a miss. With no clock reading,
+    // keep independent flags, including null. A recorded zero is a reading.
+    if (row.active === false) row[mark] = false;
+    else if (reached(row.active) && row.seconds != null) row[mark] = row.seconds >= Number(mark.slice(1));
   }
   return row;
 }
@@ -75,7 +76,7 @@ export function countVisits(visits) {
   const known = rows.filter(row => reached(row.usable));
   const heldBack = keyed(marks, key => {
     const checkpoint = Number(key.slice(1));
-    return started.filter(row => !row[key] && row.uncapped >= checkpoint).length;
+    return started.filter(row => row[key] === false && row.uncapped >= checkpoint).length;
   });
   return {
     kind: 'players', seen: seen.length, measured: measured.length,
@@ -95,6 +96,14 @@ export function countVisits(visits) {
 export function summarize(counts) {
   playersOnly(counts);
   const total = checkCount(counts.total);
+  for (const n of [counts.seen,counts.measured,counts.returning,counts.newUnknown,counts.capUnknown]) {
+    if (n != null) checkCount(n);
+  }
+  const groups = total + (counts.newUnknown ?? 0) + (counts.returning ?? 0);
+  const measured = counts.measured ?? groups;
+  if (measured < groups || (counts.seen ?? Infinity) < measured) {
+    throw Error('Check page views, measured visits and the groups within them.');
+  }
   function summary(item, n) {
     if (item == null) return share(0, n, n);
     return share(item.reached, n, item.unknown ?? 0);
@@ -105,7 +114,8 @@ export function summarize(counts) {
     const value = counts.waits?.[key] ?? [];
     const wait = Array.isArray(value) ? waitTimes(value) : value;
     if (checkCount(wait.n) > path[key].reached) throw Error('More times than visitors at ' + stages[key] + '.');
-    if (wait.n && ![wait.median, wait.p75].every(v => Number.isFinite(v) && v >= 0)) {
+    if (wait.n ? ![wait.median, wait.p75].every(v => Number.isFinite(v) && v >= 0) || wait.median > wait.p75
+      : wait.median != null || wait.p75 != null) {
       throw Error('Invalid wait time at ' + stages[key] + '.');
     }
     return wait;

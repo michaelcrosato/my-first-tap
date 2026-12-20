@@ -38,12 +38,14 @@ Mark your Play link or button with `data-play` and the part of the page where pe
 <a data-play href="/game/">Play</a>
 <script type="module">
   import { firstTap } from '/first-tap.js';
-  // Use your own consent check and run this once permission is granted.
+  // Run once after consent. Replace canMeasure() with your own check.
   firstTap.start({ allowed: () => canMeasure() });
 </script>
 ```
 
-Use the same module in the game. Replace `canMeasure()` with the check your site uses. If you already have a game script, import the module in it. Call each line below at the moment it describes.
+**If you save consent before starting**, the new key can make a first visit look like a return. When you know your site just wrote that key on this visit, pass its exact name in `ignoreStorage`. For example, use `firstTap.start({ allowed: () => canMeasure(), ignoreStorage: ['my-consent-choice'] })`. This skips that name in both local and session storage when checking for earlier visits. Only list keys you have permission to check and know are new. Never ignore a key that may show a previous visit. First Tap's own keys cannot be ignored.
+
+Use the same module in the game. If you already have a game script, import the module in it. Call each line below at the moment it describes.
 
 ```js
 import { firstTap } from '/first-tap.js';
@@ -58,6 +60,10 @@ firstTap.replay();  // The player chose another round. Call control again when r
 
 For a game on the landing page, call `start` only once, with `instrumented: true` and without `gamePage`. Call `firstTap.pageLoaded()` when its view loads. See the [example game](../examples/site/game.js). For separate pages, use the same origin and tab. A direct game open without a matching landing is skipped. A reload within 30 minutes carries the counts forward.
 
+Send loading and control signals even if the tab is hidden. After a measured Play, a game can finish loading in the background. Those signals count as reached with unknown wait times. The clock waits for a real move in view. A hidden landing on its own creates no visit.
+
+On the landing page, keyboard focus and modifier keys leave the first action open. A keyboard click on Play counts as Play. If Space over a link scrolls the page, it counts as a scroll. Arrow keys still work as game input.
+
 Set `instrumented` only when the game provides the signals. Otherwise missing signals stay unknown. Defaults use `[data-play]` and `[data-game]`. Override them with the `play` and `game` selectors in the options. A single options object can live in your site's own module.
 
 For a website or an app, mark the main action in place of Play. Call `control` when someone can do real work, for example adding a stroke in a drawing app. Pause for a tutorial or a blocking dialog. The clock measures active use. Reading quietly can be valuable and won't show up as active time.
@@ -66,7 +72,7 @@ For a website or an app, mark the main action in place of Play. Call `control` w
 
 Explain the measurement and retention before asking permission. Importing the module alone does nothing. Start it once permission is granted. Pass a function that checks current permission and call `firstTap.stop()` on withdrawal. Stop clears this browser's records. A site that needs a total for people outside measurement should keep a separate anonymous page count.
 
-The script keeps a tab's stages and elapsed times in session storage and a simple seen flag in local storage. No visitor ID, tap coordinates, keystrokes or typed words go into a visit. A browser with existing site storage looks returning. Blocked storage makes this unknown. If your site already knows the answer, supply `newVisit` as true, false or null. A browser flag alone cannot tell which players returned in a week. Supply return counts separately when you have them.
+The script keeps a tab's stages and elapsed times in session storage and a simple seen flag in local storage. No visitor ID, tap coordinates, keystrokes or typed words go into a visit. A browser with existing site storage looks returning. Blocked storage makes this unknown. If you have trusted site state from before this visit, supply `newVisit` at the landing. Use `true` for confirmed new, `false` for returning and `null` when unsure. This choice still applies if storage fails. Without session storage the script cannot join separate pages. A browser flag alone cannot tell which players returned in a week. Supply return counts separately when you have them.
 
 For a manual export, save `JSON.stringify(firstTap.visit())` once per finished visit, one per line. Skip null results. You can inspect a visit by running the following in that page's browser console.
 

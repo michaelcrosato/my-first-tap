@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { share, size, waitTimes, wilson } from '../src/stats.js';
+import { newcombe, share, size, waitTimes, wilson } from '../src/stats.js';
 import { compare, splitProbability } from '../src/compare.js';
 import { countVisits, summarize, stages } from '../src/counts.js';
 import { report } from '../src/report.js';
@@ -35,8 +35,44 @@ test('Wilson interval and range have different denominators. One unknown in five
   assert.deepEqual(waitTimes([10, 0, 8, 2]), { n: 4, median: 5, p75: 8.5 });
 });
 
-const visit = fields => ({ kind: 'players', new: true, arrived: true, ...fields });
+const visit = fields => ({ kind: 'players', new: true, arrived: 0, ...fields });
 const summary = rows => summarize(countVisits(rows.map(visit)));
+
+test('untimed arrivals cannot establish five seconds and independent mark signals survive a missing duration', () => {
+  const c = summary([
+    {arrived:true, play:6, active:2.5, seconds:null},
+    {arrived:true, play:2, active:true, s5:true, s15:null, uncapped:20},
+    {arrived:true, play:2, found:true, active:true, s5:false},
+    {arrived:0, play:5, active:false},
+    {arrived:0, play:5.1, active:true, seconds:0},
+  ]);
+  const tally = s => [s.reached,s.missed,s.unknown];
+  assert.deepEqual(tally(c.stages.found), [2,1,2]);
+  assert.deepEqual(tally(c.stages.s5), [1,3,1]);
+  assert.deepEqual(tally(c.afterStart.s5), [1,2,1]);
+  assert.deepEqual(tally(c.stages.s15), [0,2,3]);
+  assert.deepEqual(tally(c.afterStart.s60), [0,1,3]);
+  assert.equal(c.heldBack.s15,0);
+});
+
+test('direct count summaries reject inconsistent coverage and invalid raw or summarized wait times', () => {
+  const counts = {kind:'players',total:3,stages:{active:{reached:3}}};
+  for (const bad of [{seen:2,measured:5},{measured:2},{seen:4,returning:2},{newUnknown:-1},{measured:3.5}]) {
+    assert.throws(()=>report({counts:{...counts,...bad}}));
+  }
+  for (const active of [[-5,10,20],[NaN,1],[1,null],[1,'20'],{n:3,median:2,p75:1},{n:0,median:-1,p75:0}]) {
+    assert.throws(()=>summarize({...counts,waits:{active}}));
+  }
+  assert.deepEqual(summarize({...counts,waits:{active:[0,10,20]}}).waits.active,{n:3,median:10,p75:15});
+});
+
+test('the same Newcombe difference handles a reversed comparison and an empty group', () => {
+  const low = share(0,100), high = share(100,100);
+  const up = newcombe(low,high), down = newcombe(high,low);
+  assert.equal(up.delta,1);
+  assert.deepEqual(up.interval,[-down.interval[1],-down.interval[0]]);
+  assert.deepEqual(newcombe(share(0,0),high),{delta:null,interval:null});
+});
 
 test('only new measured arrivals. Zero wait and no action are known, a missing signal is unknown.', () => {
   const c = summary([
@@ -165,16 +201,28 @@ test('all three commands with made-up visits, totals and one fixed plan', t => {
   const file = join(dir,'plan.json');
   writeFileSync(file,JSON.stringify({kind:'players',total:1,stages:{arrived:{reached:1}}}));
   assert.match(cli('report',file,'--out','-'), /Of 1 measured new visitor\./);
+  const rows = join(dir,'made-up.NDJSON');
+  const row = JSON.stringify({kind:'players', new:true, arrived:0});
+  writeFileSync(rows,row);
+  assert.match(cli('report',rows,'--out','-'), /Of 1 measured new visitor\./);
+  writeFileSync(rows,row+'\r\n'+row+'\r\n');
+  assert.match(cli('report',rows,'--out','-'), /Of 2 measured new visitors\./);
   assert.match(cli('size','10','20'), /3841/);
   assert.throws(() => cli('size','15','20','--out',file), /EEXIST/);
   const fixed = join(dir,'fixed.json');
   cli('size','15','20','--out',fixed);
   const p = JSON.parse(readFileSync(fixed));
+  const verdict = join(dir,'verdict.json');
+  assert.equal(JSON.parse(cli('compare',fixed,'--out',verdict)).verdict,'too early');
+  assert.throws(() => readFileSync(verdict), /ENOENT/);
   p.days = [day(arm(100,50,2450),arm(300,50,2500))];
   writeFileSync(file, JSON.stringify(p));
   const win = JSON.parse(cli('compare',file));
   assert.equal(win.verdict,'keep it');
   assert.equal(win.main.total,4950);
+  cli('compare',file,'--out',verdict);
+  assert.deepEqual(JSON.parse(readFileSync(verdict)),win);
+  assert.throws(() => cli('compare',file,'--out',verdict), /EEXIST/);
 });
 
 test('reports explain sampling uncertainty separately from missing results', () => {

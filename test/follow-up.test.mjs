@@ -15,8 +15,9 @@ const ready = Date.parse('2025-01-12');
 function fixture(t) {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
-  db.exec('create table first_tap_daily(day text, landing text, fresh text, arm text, kind text, count integer)');
-  const add = db.prepare('insert into first_tap_daily values (?,?,?,?,?,?)');
+  db.exec(`create table first_tap_daily(day text, landing text, fresh text, arm text, kind text, count integer,
+    variant text default 'a', screen text default 'narrow', source text default 'test', ms integer default 0)`);
+  const add = db.prepare('insert into first_tap_daily(day,landing,fresh,arm,kind,count) values (?,?,?,?,?,?)');
   for (const date of ['2025-01-01','2025-01-03','2025-01-04']) {
     const row = (arm,k,n) => add.run(date,'grand-torque','new',arm,k,n);
     row('-','eligible',1200);
@@ -55,6 +56,25 @@ test('a complete frozen comparison and the last possible week are required befor
   delete incomplete.days[0].a.s15;
   assert.throws(() => followUp(incomplete, query, ready), /complete/);
   assert.equal(calls.length, 0);
+});
+
+test('a late Play on the qualifying arrival day stays in the same cohort for returns', t => {
+  const {query,add,calls} = fixture(t);
+  const design = { start:'2025-01-01', size:1000, from:'play', landing:'grand-torque' };
+  const early = freeze(design,query,'2025-01-04T00:05:00Z');
+  assert.equal(early.result.verdict,'too early');
+  assert.equal(early.input,undefined);
+  assert.equal(calls.length,1);
+  assert.doesNotMatch(calls[0],/s15|s60/);
+  for(const kind of ['enrolled','play','joined','pageLoaded','signal','active','s5','s15','s60']) {
+    add.run('2025-01-03','grand-torque','new','a',kind,1);
+  }
+  const {input,result} = freeze(design,query,'2025-01-05T00:00:00Z');
+  assert.equal(result.through,'2025-01-03');
+  assert.equal(result.marks.s60.a.reached,81);
+  const returns = followUp(input,query,ready);
+  assert.equal(returns.comparisons[0].a.total,1001);
+  assert.equal(returns.comparisons[0].b.total,1000);
 });
 
 test('only the assigned cohort returns, by mark and by version, with no second read of the original outcomes', t => {

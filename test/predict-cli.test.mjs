@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { imageSize, selection } from '../src/predict.js';
@@ -92,4 +92,37 @@ test('a denied outside read gates each model before any pictures, and each reque
   `);
   assert.throws(() => run(['--all']),/outside file isolation/i);
   assert.ok(!readdirSync(dir).some(name => name.startsWith('tap-')));
+});
+
+test('multiline, fenced and escaped JSON answers occupy one picture each',t=>{
+  const {run,result} = fixture(t);
+  const first = {...answer,expected:'A line with a "quote", a slash \\ and } ] { inside it.'};
+  const second = {...answer,wait:25,nothing:0};
+  const replies=['```json',JSON.stringify(first,null,2),'```','',JSON.stringify(second,null,4)].join('\r\n');
+  const output=run(['--paste'],replies);
+  assert.deepEqual(result().predictions.map(p=>p.answer),[first,second]);
+  assert.doesNotMatch(output,/unknown after|answer again/);
+});
+
+test('one malformed multiline reply gets one retry, EOF stops with completed answers only',t=>{
+  const {run,result,dir} = fixture(t);
+  const output=run(['--paste'],['{','"bad": ten','}',JSON.stringify(answer,null,2)].join('\n'));
+  assert.deepEqual(result().predictions.map(p=>p.answer),[answer]);
+  assert.equal(output.match(/answer again/g)?.length,1);
+  assert.match(output,/Input ended/);
+  assert.doesNotMatch(output,/unknown after/);
+  assert.ok(!readdirSync(dir).some(name=>name.startsWith('tap-')));
+  run(['--paste'],'');
+  assert.deepEqual(result().predictions.map(p=>p.answer),[answer]);
+});
+
+test('a prediction rejects outside pictures and public output before asking', t=>{
+  const {run,dir,study,save}=fixture(t);
+  const other=fixture(t);
+  assert.throws(()=>run(['--paste','--out','docs/exposed.json']),/private/);
+  symlinkSync(join(other.dir,'page-private.png'),join(dir,'wrong.png'));
+  study.screens[1].file='wrong.png';
+  save();
+  assert.throws(()=>run(['--paste']),/inside/);
+  assert.ok(!readdirSync(dir).some(name=>name.startsWith('tap-')));
 });

@@ -2,9 +2,11 @@
  * Everything lives in the generated HTML. Photos are embedded once per file.
  * A review stays in memory until its author exports the JSON. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { imageUrl } from './images.js';
+import { privatePath } from './private-path.js';
 
 const verdicts = ['kept', 'partly kept', 'broken'];
 const choices = ['none', 'test', 'lead', 'owner'];
@@ -45,19 +47,6 @@ export function review(input) {
     }
   }
   return audit;
-}
-
-function embed(base, file) {
-  if (isAbsolute(file) || /[:\\]/.test(file)) throw Error('Pictures must be local files beside the review or in its folders.');
-  const real = realpathSync(resolve(base, file));
-  const name = relative(base, real);
-  if (name === '..' || name.startsWith('..' + sep) || isAbsolute(name)) throw Error('Keep the pictures inside the review folder.');
-  const bytes = readFileSync(real);
-  const mime = bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' ? 'png'
-    : bytes.subarray(0, 3).toString('hex') === 'ffd8ff' ? 'jpeg'
-    : bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP' ? 'webp' : null;
-  if (!mime) throw Error('Use PNG, JPEG or WebP for ' + file + '.');
-  return 'data:image/' + mime + ';base64,' + bytes.toString('base64');
 }
 
 // Register a native leave warning only while the decisions differ from
@@ -341,9 +330,8 @@ dialog::backdrop{background:#071c20dd}
 export function gallery(input, folder) {
   const audit = review(input);
   const photos = Object.create(null);
-  const base = realpathSync(folder);
   for (const r of audit.routes) for (const p of r.pictures) {
-    for (const file of [p.file,p.alternateFile]) if (file) photos[file] ??= embed(base,file);
+    for (const file of [p.file,p.alternateFile]) if (file) photos[file] ??= imageUrl(folder,file);
   }
   const data = JSON.stringify({audit, photos}).replaceAll('<','\\u003c');
   const script = ('(' + viewer + ')(' + reviewGuard + ')').replaceAll('\r\n','\n');
@@ -394,7 +382,7 @@ export async function promise(args) {
   const { values,positionals } = parseArgs({ args, allowPositionals:true, options:{out:{type:'string'}} });
   if (positionals.length !== 1) throw Error('Use promise REVIEW.json [--out review.html].');
   const file = resolve(positionals[0]);
-  const output = resolve(values.out ?? resolve(dirname(file),'promise.html'));
+  const output = privatePath(resolve(values.out ?? resolve(dirname(file),'promise.html')));
   if (!/\.html?$/i.test(output) || file === output) throw Error('Write the gallery to a separate HTML file.');
   const html = gallery(JSON.parse(readFileSync(file,'utf8')),dirname(file));
   mkdirSync(dirname(output),{recursive:true,mode:0o700});

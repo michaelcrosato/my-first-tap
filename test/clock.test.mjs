@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createClock } from '../src/clock.js';
 
 const vectors = JSON.parse(readFileSync(new URL('vectors/clock.json', import.meta.url)));
+const sibling = new URL('../../52in1/assets/js/ui/active-clock.js', import.meta.url);
+test('the sibling clock agrees at every point on these made-up timelines', {
+  skip: !existsSync(sibling) && 'needs the sibling 52in1 checkout',
+}, async () => {
+  const { createClock: siteClock } = await import(sibling.href);
+  for (const v of vectors) {
+    const site = siteClock(), creator = createClock();
+    for (const event of v.events) {
+      assert.deepEqual(site.event(...event),creator.event(...event), v.name + ' · ' + event[0]);
+    }
+  }
+});
+
 for (const v of vectors) test('Made-up play · ' + v.name, () => {
   const clock = createClock();
   for (const event of v.events) clock.event(...event);

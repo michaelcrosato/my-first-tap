@@ -29,6 +29,17 @@ export function wilson(reached, known) {
   return [reached ? (center - width) / (known + k) : 0, reached === known ? 1 : (center + width) / (known + k)];
 }
 
+// Newcombe's difference of two independent proportions. Each caller
+// supplies the rates and Wilson intervals for its chosen denominators.
+export function newcombe(a, b) {
+  if (!a.interval || !b.interval) return {delta:null, interval:null};
+  const delta = b.rate - a.rate;
+  return {delta, interval:[
+    delta - Math.hypot(b.rate - b.interval[0], a.interval[1] - a.rate),
+    delta + Math.hypot(b.interval[1] - b.rate, a.rate - a.interval[0]),
+  ]};
+}
+
 export function share(reached, total, unknown = 0) {
   const known = checkCount(total) - checkCount(unknown);
   const interval = wilson(reached, known);
@@ -41,6 +52,9 @@ export function share(reached, total, unknown = 0) {
 }
 
 export function waitTimes(samples) {
+  for (const seconds of samples) {
+    if (!Number.isFinite(seconds) || seconds < 0) throw Error('Every wait must be a non-negative number of seconds.');
+  }
   if (!samples.length) return { n: 0, median: null, p75: null };
   const sorted = [...samples].sort((a, b) => a - b);
   function percentile(fraction) {

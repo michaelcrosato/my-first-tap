@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare } from '../../src/compare.js';
-import { checkCount, share, wilson } from '../../src/stats.js';
+import { checkCount, newcombe, share, wilson } from '../../src/stats.js';
 import { report } from '../../src/report.js';
 import { date, day, out, pct, read, save, span } from './hub.js';
 
@@ -29,14 +29,8 @@ function rate({ reached, total, unknown }) {
 
 function contrast(label, left, right) {
   const a = rate(left), b = rate(right);
-  const result = { label, a, b, delta:null, interval:null, finding:'Too few to tell' };
-  if (!a.total || !b.total) return result;
-  // Newcombe's independent difference from the two Wilson bounds.
-  result.delta = b.rate - a.rate;
-  result.interval = [
-    result.delta - Math.hypot(b.rate - b.interval[0], a.interval[1] - a.rate),
-    result.delta + Math.hypot(b.interval[1] - b.rate, a.rate - a.interval[0]),
-  ];
+  const result = { label, a, b, ...newcombe(a,b), finding:'Too few to tell' };
+  if (!result.interval) return result;
   if (a.reliable && b.reliable) {
     if (result.interval[0] > 0 && b.range[0] > a.range[1]) result.finding = 'More came back';
     if (result.interval[1] < 0 && b.range[1] < a.range[0]) result.finding = 'Fewer came back';

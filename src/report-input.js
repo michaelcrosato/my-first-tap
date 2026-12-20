@@ -22,7 +22,7 @@ function visit(row) {
     const value = row[key];
     if (value != null && typeof value !== 'boolean' && !duration(value)) invalid();
   }
-  for (const key of ['new','measured','scrolled','found','returned','completed','replayed']) {
+  for (const key of ['new','measured','scrolled','found','returned','completed','replayed',...marks]) {
     if (row[key] != null && typeof row[key] !== 'boolean') invalid();
   }
   if (row.action != null && (typeof row.action !== 'string' || !Object.hasOwn(actions,row.action))) invalid();
@@ -46,16 +46,8 @@ function totals(counts) {
   fields(counts.heldBack, marks);
   fields(counts.waits, timed);
   fields(counts.actions, Object.keys(actions));
-  for (const values of Object.values(counts.waits ?? {})) {
-    if (values == null) continue;
-    if (Array.isArray(values)) {
-      if (!values.every(duration)) invalid();
-    } else if (!object(values) || values.median > values.p75) invalid();
-  }
+  // Coverage and every wait are checked in the shared renderer too.
   const c = summarize(counts);
-  for (const n of [c.seen,c.measured,c.newUnknown,c.returning,c.capUnknown]) if (n != null) checkCount(n);
-  const knownGroups = c.total + (c.newUnknown ?? 0) + (c.returning ?? 0);
-  if ((c.measured ?? knownGroups) < knownGroups || (c.seen ?? Infinity) < (c.measured ?? knownGroups)) invalid();
   const first = Object.values(c.actions ?? {}).reduce((n,v) => n + checkCount(v ?? 0), 0);
   if (first > c.total || c.actions?.none > c.stages.action.missed + c.stages.action.unknown) invalid();
   // A known mark implies active play and each earlier mark. Missing stages

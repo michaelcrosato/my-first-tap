@@ -18,7 +18,7 @@ Read down to see what happened. A solid bar shows who got there, a pale bar show
 
 ## Bring visits
 
-Use one finished visit per line, as in [the example](../examples/made-up/visits.jsonl). A reload within 30 minutes stays in the same visit. A load nobody saw isn't a visit.
+Use one finished visit per line in a `.jsonl` or `.ndjson` file, as in [the example](../examples/made-up/visits.jsonl). A reload within 30 minutes stays in the same visit. A load nobody saw isn't a visit.
 
 ```sh
 node bin/first-tap.mjs report private/visits.jsonl --out private/first.html
@@ -33,14 +33,21 @@ node bin/first-tap.mjs report private/visits.jsonl --out private/first.html
 | `usable`, `play` | Seconds from request to an uncovered, responsive Play button and to pressing it. |
 | `scrolled` | Whether it took a scroll for Play to be usable. |
 | `action` | The first action, one of `play`, `other`, `empty`, `scroll`, `none`. |
-| `found` | Whether Play was chosen within five seconds of arrival. Calculated from the times if omitted. |
+| `found` | Whether Play was chosen within five seconds of arrival. If omitted, this needs two numeric times. An untimed arrival and a timed Play leave it unknown. No Play means it was missed. |
 | `pageLoaded`, `loaded` | Seconds from Play to the game's page loading and to the game saying it finished loading. |
 | `input`, `control`, `active` | Seconds from Play to the first real input, control becoming available and first input with control. |
 | `seconds`, `uncapped` | Active seconds across games, with and without the ten-second cap on gaps between inputs. |
+| `s5`, `s15`, `s60` | Optional when active play began but you have no duration. Give a known mark as `true` or a known miss as `false`. An absent or `null` mark is unknown. A numeric duration, even zero, supplies all three marks. |
 | `returned` | Another play 12 hours to seven days later. Leave unknown until the week is over. |
 | `completed`, `replayed` | Whether a short game ended and the player chose another round. |
 
 For any timing stage, use `true` for reached without a time, `false` for missed, and `null` or a missing field for unknown. An active start proves input and control. A visit with a working clock but no mark fell short. If you can't tell when the player got control, leave active play and the times unknown. Keep only tenths of seconds in exports. Never round a player up to a mark.
+
+For example, the made-up visit below tells us someone chose Play and started playing. We know they reached five seconds. We cannot tell whether they found Play in five seconds or reached either later mark.
+
+```json
+{"kind":"players","new":true,"arrived":true,"play":6,"active":2.5,"s5":true,"seconds":null}
+```
 
 ## Bring totals
 
@@ -66,6 +73,8 @@ Optional coverage counts are `seen`, `measured`, `returning` and `newUnknown`. S
 
 To add a title, a proposed change and tables for players, automated runs, predictions or volunteers, pass `--details private/details.json` like [this made-up file](../examples/made-up/details.json). Each table has one kind. Its cells are plain text.
 
+Coverage counts must fit inside one another. For example, measured visits cannot exceed page views. Waits must be finite and non-negative. Supply no median or three-quarter time if nobody was timed.
+
 ## Fix one test before it starts
 
 Randomly deal two versions at the first point they differ. Keep the same version for that visit. Use `arrived` for a landing page change or `play` for a change after pressing Play. In this example a 20% relative improvement takes 15% to 18%.
@@ -90,4 +99,12 @@ The dashboard's **Last closed day counted** tells you how far the file goes. A c
 node bin/first-tap.mjs compare private/test.json --out private/verdict.json
 ```
 
-The command skips open days and stops at the first qualifying day. `--out` for size and compare refuses to overwrite a file. Save only the final decision. Uneven enrollment with an exact two-sided binomial probability below 0.001 gives no verdict. Unknowns count as missed in both versions for this decision. Each `delta` is B minus A, as a fraction. The 95% interval uses Newcombe's method with independent Wilson intervals. Keep a clear 15-second gain unless there is a clear loss at 60. Drop a clear loss at either. Otherwise there is no clear difference. Review returns separately once their week has passed.
+The command skips open days and stops at the first qualifying day. `--out` for size and compare refuses to overwrite a file. When the sample is short, the command prints **too early** and leaves the output path free for the final decision. Uneven enrollment with an exact two-sided binomial probability below 0.001 gives no verdict. Unknowns count as missed in both versions for this decision. Each `delta` is B minus A, as a fraction. The 95% interval uses Newcombe's method with independent Wilson intervals. Keep a clear 15-second gain unless there is a clear loss at 60. Drop a clear loss at either. Otherwise there is no clear difference. Review returns separately once their week has passed.
+
+## Late counters on 52in1
+
+The owner’s `node adapters/52in1/live.mjs --read private/52in1/test.json` uses the same first qualifying arrival date. The site accepts counters from that date throughout the following UTC day. For example, if the target is reached on January 1, the earliest final read is January 3 at 00:00 UTC. The read includes January 1 visits that kept playing into January 2. Visitors who arrived on January 2 stay outside this comparison. An early read checks enrollment only. If the last date still accepts counters, `settling` names that date and `ready` gives the next check.
+
+After a balanced, complete read, the private folder contains `compare.json` for the decision and `diagnostics.json` and `diagnostics.html` for investigating where visits stopped. The latter two use the same one-time read and show the recorded stages and waits by assignment, way in, screen width group and landing version. They can suggest a next test. A difference cannot tell us which part of the opening caused it. Keep those files private.
+
+A Play without a joined game may mean the person left during startup or the link was lost. The descriptive report keeps it unknown. The decision keeps that person in their assigned group and counts missing marks as misses. Check [returns](follow-up.md) after the full return window.

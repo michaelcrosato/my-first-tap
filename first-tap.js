@@ -7,6 +7,10 @@ const tab = 'first-tap:tab', prior = 'first-tap:seen';
 const minute = 60_000;
 const tenth = ms => Math.max(0, Math.round(ms / 100) / 10);
 const gameStages = ['pageLoaded', 'loaded', 'input', 'control', 'active'];
+// Keyboard navigation is not itself a choice. Wait for the browser's
+// click, input or scroll. In particular Space does not follow a link.
+const navigation = new Set(['Tab','Shift','Control','Alt','AltGraph','Meta','CapsLock','Escape',
+  'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageDown','PageUp','Home','End',' ','Enter']);
 
 function read(key) {
   try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
@@ -15,12 +19,13 @@ function erase() {
   try { sessionStorage.removeItem(tab); } catch {}
   try { localStorage.removeItem(prior); } catch {}
 }
-function fresh(override) {
+function fresh(override, ignore) {
   try {
-    const first = !localStorage.length && !sessionStorage.length;
+    const hasData = storage => ignore.length ? Object.keys(storage).some(key => !ignore.includes(key)) : storage.length;
+    const first = !hasData(localStorage) && !hasData(sessionStorage);
     localStorage.setItem(prior, '1');
     return override === undefined ? first : override;
-  } catch { return null; }
+  } catch { return override ?? null; }
 }
 
 // A button can fit the window but still be behind a banner.
@@ -34,13 +39,16 @@ function usable(el) {
 
 function observe({
   allowed = () => true, endpoint, play = '[data-play]', game = '[data-game]',
-  gamePage = false, instrumented = false, newVisit, memoryOnly = false, directStart = false,
+  gamePage = false, instrumented = false, newVisit, ignoreStorage = [], memoryOnly = false, directStart = false,
 }) {
   if (!allowed()) return;
   if (directStart && !memoryOnly) throw Error('Direct starts are for memory-only practice.');
   if (memoryOnly && (endpoint || gamePage)) throw Error('A memory-only trial uses one page and no endpoint.');
   if (endpoint && new URL(endpoint, location.href).origin !== location.origin) throw Error('Use an endpoint on this site.');
   if (newVisit != null && typeof newVisit !== 'boolean') throw Error('Use true, false or null for newVisit.');
+  if (!Array.isArray(ignoreStorage) || ignoreStorage.some(k => typeof k !== 'string' || !k || k === prior || k === tab)) {
+    throw Error('Use exact site key names in ignoreStorage. Keep First Tap’s own keys.');
+  }
   // Keep one clock origin even in a browser that initially reports an invalid one.
   const origin = performance.timeOrigin > 0 ? performance.timeOrigin : Date.now() - performance.now();
   const time = () => origin + performance.now();
@@ -48,9 +56,8 @@ function observe({
   const on = (target, name, fn) => target.addEventListener(name, fn, { capture:true, passive:true, signal:listeners.signal });
   let state, clock, playing = false, scrolled = false, frame, timer;
   const pads = new Set();
-  const enabled = () => !listeners.signal.aborted && allowed();
-  const visible = () => enabled() && !document.hidden && !document.prerendering;
-  const live = () => state && visible();
+  const visible = () => !document.hidden && !document.prerendering;
+  const live = () => state && enabled() && visible();
   const stop = () => {
     listeners.abort();
     cancelAnimationFrame(frame);
@@ -58,14 +65,23 @@ function observe({
     state = clock = null;
     pads.clear();
   };
+  function enabled() {
+    if (listeners.signal.aborted) return false;
+    if (allowed()) return true;
+    // A denial ends this observation, including when the game is hidden.
+    // Granting permission later requires a new start.
+    stop();
+    if (!memoryOnly) erase();
+    return false;
+  }
   function save() {
     if (!state || !enabled() || memoryOnly) return;
     state.last = Date.now();
     try { sessionStorage.setItem(tab, JSON.stringify(state)); } catch {}
   }
   function stage(key) {
-    if (!live() || !state.playAt || state.row[key] != null) return;
-    state.row[key] = tenth(time() - state.playAt);
+    if (!state?.playAt || !enabled() || state.row[key] != null) return;
+    state.row[key] = visible() ? tenth(time() - state.playAt) : true;
   }
   function visit() {
     if (!state || !enabled()) return null;
@@ -131,10 +147,13 @@ function observe({
     } else timer = setTimeout(watchPlay, 150);
   }
   function show() {
-    if (!visible()) return;
+    // Only a prior visible landing and Play can open a game clock in
+    // the background. Never turn a hidden landing into a visit.
+    if (!enabled() || (!visible() && !gamePage)) return;
     if (!state) {
       const saved = memoryOnly ? null : read(tab);
       if (saved?.row?.kind === 'players' && Date.now() - saved.last < 30 * minute) {
+        if (gamePage && !saved.playAt) return;
         state = saved;
       } else {
         // A direct game open cannot be tied to a landing page.
@@ -143,7 +162,7 @@ function observe({
         // overwrites a visit another page is measuring on this origin.
         const requested = memoryOnly ? time() : origin;
         state = {
-          row: { kind:'players', new:memoryOnly ? newVisit ?? null : fresh(newVisit), arrived:memoryOnly ? 0 : tenth(performance.now()),
+          row: { kind:'players', new:memoryOnly ? newVisit ?? null : fresh(newVisit,ignoreStorage), arrived:memoryOnly ? 0 : tenth(performance.now()),
             usable:false, action:'none', play:false, found:false },
           requested, seen:time(), seconds:0, uncapped:0,
         };
@@ -160,14 +179,14 @@ function observe({
     }
     if (playing) {
       state.instrumented ||= instrumented;
+      if (!visible()) return step('hide');
       step('show');
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(poll);
     } else requestAnimationFrame(() => requestAnimationFrame(watchPlay));
   }
   function hide() {
-    if (!state) return;
-    if (!enabled()) return firstTap.stop();
+    if (!state || !enabled()) return;
     step('hide');
     pads.clear();
     cancelAnimationFrame(frame);
@@ -204,6 +223,9 @@ function observe({
   on(window, 'load', () => { if (gamePage) stage('pageLoaded'); });
   on(window, 'scroll', () => { if (scrollY || scrollX) { scrolled = true; action('scroll'); } });
   on(window, 'click', choose);
+  on(window, 'input', e => {
+    if (e.isTrusted && !e.target.closest?.('[data-ignore]')) action('other');
+  });
   on(window, 'pointerdown', e => {
     if (e.isTrusted && e.target.closest?.(game)) input('down', e.pointerId);
   });
@@ -214,9 +236,11 @@ function observe({
   });
   on(window, 'keydown', e => {
     if (!e.isTrusted || e.repeat || e.isComposing || e.target.closest?.('[data-ignore]')) return;
+    if (!state?.playAt) {
+      if (!navigation.has(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) action('other');
+      return;
+    }
     if (directStart && (!e.target.closest?.(game) || !['Enter',' '].includes(e.key))) return;
-    if (e.target.closest?.(play) && ['Enter',' '].includes(e.key)) action('play');
-    else action('other');
     if (e.target.closest?.(game) || e.target === document.body) input('down', e.code);
   });
   on(window, 'keyup', e => { if (e.isTrusted) step('up', e.code); });
@@ -224,10 +248,10 @@ function observe({
   return {
     stop, visit, memoryOnly, pageLoaded: () => stage('pageLoaded'), loaded: () => stage('loaded'),
     control() {
-      if (!live() || !state.playAt) return;
+      if (!state?.playAt || !enabled()) return;
       if (!playing) {
         playing = true;
-        frame = requestAnimationFrame(poll);
+        if (visible()) frame = requestAnimationFrame(poll);
       }
       stage('control');
       step('control');
@@ -250,7 +274,12 @@ function observe({
 
 let current;
 export const firstTap = {
-  start(options = {}) { current?.stop(); current = observe(options); },
+  start(options = {}) {
+    const previous = current;
+    previous?.stop();
+    current = observe(options);
+    if (!current && previous && !previous.memoryOnly) erase();
+  },
   stop() { current?.stop(); if (!current?.memoryOnly) erase(); current = null; },
   visit: () => current?.visit() ?? null,
   pageLoaded: () => current?.pageLoaded(),

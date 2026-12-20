@@ -130,7 +130,7 @@ function volunteers(study, predictions) {
     tables,
   });
   const data = JSON.stringify({study:scoringKey, forecasts}).replaceAll('<','\\u003c');
-  const script = ('(' + localReview + ')(' + score + ',(' + scoring + ')());').replaceAll('\\r\\n','\\n');
+  const script = ('(' + localReview + ')(' + score + ',(' + scoring + ')());').replaceAll('\r\n','\n');
   const hash = createHash('sha256').update(script).digest('base64');
   const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">`;
   const prompt = `<article><h3>Check one code on this device</h3>

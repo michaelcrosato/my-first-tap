@@ -1,5 +1,7 @@
 // All volunteer codes below are made up. No visits, volunteers or model calls.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { score } from '../dashboard/score.js';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildStudyPages, scoreVolunteer } from '../dashboard/study.js';
@@ -90,4 +92,25 @@ test('no score without a complete current code, the right version and consent', 
   }
   assert.throws(()=>scoreVolunteer('FT1.???'),/volunteer code/);
   assert.throws(()=>scoreVolunteer('FT1.'+'a'.repeat(150001)),/volunteer code/);
+});
+
+test('the browser scorer accepts wrapped codes without blending practice and volunteer rows',()=>{
+  const wrapped = code=>code.match(/.{1,76}/g).join('\n ');
+  const human=fake(), demo={...fake(),kind:'practice',id:'practice-'+study.id,quote:false};
+  demo.answers.forEach(a=>a.words=['','','']);
+  const practice=wrapped(encode(demo).replace('FT1.','PRACTICE1.'));
+  assert.deepEqual(scoreVolunteer(wrapped(encode(human))),scoreVolunteer(encode(human)));
+  assert.equal(scoreVolunteer(practice).practice,true);
+  assert.throws(()=>decode(study,practice));
+  assert.throws(()=>scoreVolunteer(wrapped(encode(human))+'?'));
+});
+
+test('score scripts from a CRLF checkout match the browser’s normalized hash',t=>{
+  const windows = score.toString().replace(/\r?\n/g,'\r\n');
+  Object.defineProperty(score,'toString',{value:()=>windows,configurable:true});
+  t.after(()=>{delete score.toString;});
+  const html = buildStudyPages()['/review/volunteers'];
+  const source = html.split('<script>')[1].split('</script>')[0].replaceAll('\r\n','\n');
+  const expected = createHash('sha256').update(source).digest('base64');
+  assert.ok(html.includes("script-src 'sha256-"+expected+"'"));
 });

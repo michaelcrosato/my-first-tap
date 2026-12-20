@@ -58,3 +58,18 @@ test('a direct start measures control before the first touch and stays separate 
   run.times.input = run.times.control - 1;
   assert.throws(() => labTable([run]), /order/);
 });
+
+test('games without a loader or countdown need no invented stages, but partial signals are still errors', () => {
+  const simple = madeUp();
+  delete simple.times.boot;
+  delete simple.times.countdown;
+  const labels = labTable([simple], 'Made-up puzzle').rows.map(([name]) => name);
+  assert.ok(labels.includes('Control'));
+  assert.ok(!labels.includes('Countdown'));
+  assert.ok(!labels.includes('Loading screen'));
+  assert.throws(() => labTable([simple, madeUp()]), /Loading screen/);
+  simple.times.boot = 9000;
+  assert.throws(() => labTable([simple, madeUp()]), /Countdown/);
+  simple.times.countdown = null;
+  assert.throws(() => labTable([simple]), /Countdown/);
+});

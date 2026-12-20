@@ -36,6 +36,7 @@ export function labTable(runs, name) {
   }
   for (const [key, label] of Object.entries(stages)) {
     if (direct && key === 'input') continue;
+    if ((key === 'boot' || key === 'countdown') && runs.every(run => !Object.hasOwn(run.times, key))) continue;
     line(label, ['landing','usable','five','play'].includes(key) ? 'request' : 'play', key);
     if (direct && key === 'control') line(stages.input, 'play', 'input');
   }
@@ -157,19 +158,21 @@ async function walk(browser, device, site, dir, brief) {
       if (new URL(frame.url()).searchParams.get(field) !== value) throw Error('Wrong game preview.');
     }
     await picture('pageLoaded');
-    step = 'boot';
-    await frame.locator(site.boot).waitFor();
-    await page.waitForTimeout(420);
-    await at('boot');
-    const phone = await frame.evaluate(flag => /Android|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 0 &&
-      matchMedia('(pointer:coarse)').matches && window[flag] === true, site.phoneFlag);
-    if (!phone) throw Error('The game did not select its phone path.');
+    if (site.boot) {
+      step = 'boot';
+      await frame.locator(site.boot).waitFor();
+      await page.waitForTimeout(420);
+      await at('boot');
+    }
     const phase = async key => {
       step = key;
       await frame.waitForFunction(k => window.firstTapLab[k], key, { timeout: 80000 });
       await picture(key);
     };
     await phase('loaded');
+    const phone = await frame.evaluate(flag => /Android|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 0 &&
+      matchMedia('(pointer:coarse)').matches && window[flag] === true, site.phoneFlag);
+    if (!phone) throw Error('The game did not select its phone path.');
     const checkMenu = async () => {
       if (site.menu && await frame.locator(site.menu).first().isVisible()) throw Error('A direct start showed the menu.');
     };
@@ -179,7 +182,12 @@ async function walk(browser, device, site, dir, brief) {
       await frame.locator(site.menu).first().tap();
       await phase('input');
     }
-    await phase('countdown');
+    if (site.countdown) {
+      step = 'countdown';
+      await frame.waitForFunction(() => window.firstTapLab.countdown || window.firstTapLab.control, undefined, { timeout:80000 });
+      if (!await frame.evaluate(() => window.firstTapLab.countdown)) throw Error('Control arrived without the expected countdown.');
+      await picture('countdown');
+    }
     await phase('control');
     if (site.direct) await checkMenu();
     step = 'active';
@@ -190,7 +198,8 @@ async function walk(browser, device, site, dir, brief) {
     if (site.direct) await phase('input');
     await phase('active');
     const data = await frame.evaluate(() => ({ ...window.firstTapLab, renderer: document.body.dataset.renderer }));
-    for (const key of ['pageLoaded','loaded','input','countdown','control','active']) times[key] = data[key];
+    for (const key of ['pageLoaded','loaded','input','control','active']) times[key] = data[key];
+    if (data.countdown != null) times.countdown = data.countdown;
     if (!brief) for (const n of [5,15,60]) {
       step = 's' + n;
       await until(times.active + n * 1000);
@@ -223,7 +232,7 @@ export async function lab(args) {
     site.game += '?first-race=rain';
     site.direct = true;
   }
-  values.out ??= site.direct ? 'private/52in1/rain-lab' : 'private/52in1/lab';
+  values.out ??= positionals.length ? 'private/lab' : site.direct ? 'private/52in1/rain-lab' : 'private/52in1/lab';
   const n = Number(values.runs);
   if (!Number.isInteger(n) || n < 1 || n > 20) throw Error('Choose 1 to 20 runs.');
   const { chromium, devices } = await import('playwright');

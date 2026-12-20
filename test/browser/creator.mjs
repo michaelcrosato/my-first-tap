@@ -11,6 +11,141 @@ const folder = 'private/creator';
 mkdirSync(folder, {recursive:true});
 const engines = process.argv.includes('--all') ? [chromium,firefox,webkit] : [chromium];
 
+// Use native key activation and scrolling. A synthetic click isn't a choice.
+async function signals(browser, name) {
+  const page = await browser.newPage({viewport:{width:900,height:600}});
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => {
+    const request = route.request();
+    if (request.method() === 'GET' && request.url().startsWith(url)) return route.continue();
+    errors.push('Unexpected request');
+    return route.abort();
+  });
+  const fixture = (path,body) => page.route(url + path, route => route.fulfill({
+    contentType:'text/html',body:'<!doctype html>' + body,
+  }));
+  await fixture('keys', `<a data-play href="/hidden">Play</a>
+    <button data-play>Start</button><button id="another">Options</button><button data-game>Move</button>
+    <p style="height:2000px">Long page</p>
+    <script type="module">import { firstTap } from './first-tap.js'; window.tap = firstTap;</script>`);
+  await fixture('hidden', `<button data-game>Move</button><script type="module">
+    import { firstTap } from './first-tap.js'; window.tap = firstTap;
+    Object.defineProperty(document,'hidden',{value:true,configurable:true});
+    window.permit = true;
+    firstTap.start({ gamePage:true, instrumented:true, allowed:()=>window.permit });
+    firstTap.loaded(); firstTap.control();
+  </script>`);
+  const visit = () => page.evaluate(() => tap.visit());
+  const reset = () => page.evaluate(() => {tap.stop();tap.start({instrumented:true});});
+  const hidden = value => page.evaluate(value => {
+    Object.defineProperty(document,'hidden',{value,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, value);
+  await page.goto(url+'keys');
+  await hidden(true);
+  await reset();
+  assert.equal(await visit(), null, 'a hidden landing does not establish an arrival');
+  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
+  await hidden(false);
+  assert.equal((await visit()).new,true);
+  await page.evaluate(()=>tap.start({allowed:()=>false}));
+  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
+  const stored = await page.evaluate(() => {
+    tap.stop();
+    localStorage.setItem('consent','yes');
+    sessionStorage.setItem('choice','yes');
+    const options = {ignoreStorage:['consent','choice']};
+    tap.start(options);
+    const fresh = tap.visit().new;
+    sessionStorage.removeItem('first-tap:tab');
+    tap.start(options);
+    const later = tap.visit().new;
+    tap.stop();
+    localStorage.setItem('consent-old','yes');
+    tap.start(options);
+    const other = tap.visit().new;
+    tap.stop();
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {throw new Error('Blocked');};
+    const blocked = [true,false,null,undefined].map(newVisit => {
+      tap.start({newVisit});
+      return tap.visit().new;
+    });
+    Storage.prototype.setItem = write;
+    return {fresh,later,other,blocked};
+  });
+  assert.deepEqual(stored,{fresh:true,later:false,other:false,blocked:[true,false,null,null]});
+  await assert.rejects(page.evaluate(()=>tap.start({ignoreStorage:['first-tap:seen']})),/exact site key/);
+  await reset();
+  for (const key of ['Shift','Control','Tab','Escape']) await page.keyboard.press(key);
+  assert.equal((await visit()).action,'none');
+  await page.locator('a').press('Space');
+  await page.waitForFunction(()=>scrollY>0);
+  assert.equal((await visit()).action,'scroll');
+  assert.equal((await visit()).play,false);
+  for (const key of ['PageDown','ArrowDown']) {
+    await page.goto(url+'keys');
+    await reset();
+    await page.keyboard.press(key);
+    await page.waitForFunction(()=>scrollY>0);
+    assert.equal((await visit()).action,'scroll');
+  }
+  await page.goto(url+'keys');
+  await reset();
+  await page.locator('#another').press('Enter');
+  assert.equal((await visit()).action,'other');
+  await reset();
+  await page.locator('button[data-play]').evaluate(button => {
+    button.addEventListener('keydown',event=>event.preventDefault(),{once:true});
+  });
+  await page.locator('button[data-play]').press('Enter');
+  assert.equal((await visit()).action,'none','a prevented key press never activates Play');
+  await page.locator('button[data-play]').press('Space');
+  assert.equal((await visit()).action,'play');
+  assert.ok(Number.isFinite((await visit()).play));
+  await hidden(true);
+  await page.evaluate(()=>{tap.loaded();tap.control();tap.pause();});
+  await hidden(false);
+  await page.locator('[data-game]').press('ArrowRight');
+  const paused = await visit();
+  assert.equal(paused.loaded,true);
+  assert.equal(paused.control,true);
+  assert.equal(paused.active,false,'an intervening pause unarms the clock');
+  await page.evaluate(()=>tap.control());
+  await page.locator('[data-game]').press('ArrowRight');
+  assert.ok(Number.isFinite((await visit()).active),'the same key still counts as a game control');
+
+  // Crossing documents while the game loads in the background.
+  await reset();
+  await page.locator('a').press('Enter');
+  await page.waitForURL(url+'hidden');
+  await page.waitForLoadState();
+  await page.locator('button').click();
+  const ready = await visit();
+  assert.equal(ready.action,'play');
+  for (const stage of ['pageLoaded','loaded','control']) assert.equal(ready[stage],true,stage+' untimed');
+  assert.equal(ready.input,false);
+  assert.equal(ready.active,false);
+  await hidden(false);
+  await page.locator('button').click();
+  const moved = await visit();
+  assert.ok(Number.isFinite(moved.active) && Number.isFinite(moved.input));
+  assert.ok(moved.seconds < .5,'only an input in view can start the clock');
+  await hidden(true);
+  await page.evaluate(()=>{window.permit=false; tap.control(); window.permit=true;});
+  await hidden(false);
+  assert.equal(await visit(),null,'granting again cannot revive a revoked visit');
+  assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('first-tap:seen'),sessionStorage.getItem('first-tap:tab'),localStorage.consent,sessionStorage.choice]),[null,null,'yes','yes']);
+  await page.reload();
+  await hidden(false);
+  assert.equal(await visit(),null,'a game without a matching Play is not a visit');
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log(name + ': consent keys, blocked storage, keyboard, background launch and withdrawal passed.');
+}
+
 async function exercise(browser, name) {
   const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true});
   page.setDefaultTimeout(5000);
@@ -254,6 +389,9 @@ async function exercise(browser, name) {
 try {
   for (const engine of engines) {
     const browser = await engine.launch();
-    try { await exercise(browser,engine.name()); } finally { await browser.close(); }
+    try {
+      await exercise(browser,engine.name());
+      await signals(browser,engine.name());
+    } finally { await browser.close(); }
   }
 } finally { server.close(); }

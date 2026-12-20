@@ -7,6 +7,7 @@
   "phoneFlag": "__matrixLite",
   "phaseEvent": "52in1:activity",
   "boot": "#loader",
+  "countdown": true,
   "menu": "button[data-key=drive]",
   "hold": ".padZone .steer",
   "held": ".padZone .steer.pressed",

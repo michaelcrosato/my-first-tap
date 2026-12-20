@@ -6,6 +6,8 @@ Use the same private [study file](predict.md) you gave the models. Only use pict
 node bin/first-tap.mjs test private/study.json --out private/try
 ```
 
+The command checks every PNG or JPEG against the pixel sizes in the study before writing a page. Keep pictures in the study folder or a subfolder. A phone screenshot can contain twice as many pixels in each direction as its screen size suggests.
+
 Open `private/try/index.html`. You can put this **one file** on a phone or a static host. It includes all the pictures. Check it before sharing. Keep the study, codes, reports and predictions private. A host may record requests for the page. The test itself makes no network requests and stores no answers on disk in the browser.
 
 ## A short invitation
@@ -26,7 +28,7 @@ Choose **Copy full code** to copy every character. If clipboard access is blocke
 node bin/first-tap.mjs add private/study.json
 ```
 
-Paste one complete `FT1.` code into the terminal. Press Enter, then Ctrl+D on macOS or Linux. You can also pipe one code on standard input. Avoid putting codes in shell history. Codes are readable and contain the answers. Never publish them.
+Paste one complete `FT1.` code into the terminal. Spaces and line breaks from copying are fine. Leave out email quote marks or other text. A dashboard practice code is separate and cannot be added here. Press Enter, then Ctrl+D on macOS or Linux. You can also pipe one code on standard input. Avoid putting codes in shell history. Codes are readable and contain the answers. Never publish them.
 
 Open `private/volunteers.html`. The command reads `predictions.json` beside the study, if present. Supply `--predictions FILE` for another location. Repeat for each person. Refresh the report without adding a response with `node bin/first-tap.mjs add private/study.json --refresh`.
 

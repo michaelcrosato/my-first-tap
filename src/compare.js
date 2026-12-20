@@ -1,4 +1,4 @@
-import { checkCount, share, wilson } from './stats.js';
+import { checkCount, newcombe, share, wilson } from './stats.js';
 
 // Exact two-sided binomial tail for a fair split. Start at the mode and
 // work outward in relative weights to avoid factorials and large powers.
@@ -22,12 +22,7 @@ function difference(a, b) {
     total, reached, unknown, rate: reached / total, interval: wilson(reached, total),
   });
   const left = arm(a), right = arm(b);
-  const delta = right.rate - left.rate;
-  const interval = [
-    delta - Math.hypot(right.rate - right.interval[0], left.interval[1] - left.rate),
-    delta + Math.hypot(right.interval[1] - right.rate, left.rate - left.interval[0]),
-  ];
-  return { a: left, b: right, delta, interval };
+  return { a: left, b: right, ...newcombe(left,right) };
 }
 
 function dayNumber(day) {

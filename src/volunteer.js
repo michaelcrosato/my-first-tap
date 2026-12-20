@@ -1,17 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkStudy } from './predict.js';
-import { validate, decode, mostLikely, agrees } from './volunteer-score.js';
+import { imageUrl } from './images.js';
+import { privatePath } from './private-path.js';
+export { privatePath };
+import { currentResponse, validate, decode, mostLikely, agrees } from './volunteer-score.js';
 export { validate, decode, mostLikely, agrees };
 import { share } from './stats.js';
 import { report } from './report.js';
 
 const template = file => readFileSync(new URL('../volunteer/' + file, import.meta.url), 'utf8');
 const json = name => JSON.parse(readFileSync(name, 'utf8'));
-const day = 86_400_000;
-const today = () => new Date().toISOString().slice(0,10);
 
 // Only show the task, the ad's words, original pictures and their timings.
 // Screen names, source paths, intended actions and predictions stay private.
@@ -19,12 +19,9 @@ export function buildPage(study, directory) {
   checkStudy(study);
   if (study.screens.length > 25) throw Error('Use a shorter study, up to 25 pictures.');
   const used = new Set();
-  const screens = study.screens.map(({file,width,height,elapsed}) => {
-    const image = readFileSync(resolve(directory,file));
-    const png = image.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'));
-    const jpg = image[0] === 255 && image[1] === 216 && image[2] === 255;
-    if (!png && !jpg) throw Error('Use only PNG or JPEG pictures.');
-    const src = 'data:image/' + (png ? 'png' : 'jpeg') + ';base64,' + image.toString('base64');
+  const screens = study.screens.map(screen => {
+    const {file,width,height,elapsed} = screen;
+    const src = imageUrl(directory,file,screen);
     if (used.has(src)) throw Error('Each picture can appear only once.');
     used.add(src);
     return { src,width,height,elapsed };
@@ -94,12 +91,19 @@ export function volunteerTables(study, predictions, rows) {
   ];
 }
 
-// Keep private results outside every public output directory in this repo.
-const root = fileURLToPath(new URL('../',import.meta.url));
-export function privatePath(file) {
-  const rel = relative(root,file);
-  if (!rel.startsWith('private' + sep) && !rel.startsWith('..' + sep)) throw Error('Use a private/ folder for responses and reports.');
-  return file;
+function responseFile(study,directory) {
+  if (!/^[a-z0-9_-]{1,80}$/i.test(study.id)) throw Error('Use a short study id with letters, numbers, dashes or underscores.');
+  return privatePath(join(directory,'responses-' + study.id + '.jsonl'));
+}
+
+// Daily retention is checked in UTC, just as it is on a new code.
+// Reading never writes. Import or refresh prunes the stored file.
+export function readResponses(study, directory, now = Date.now()) {
+  const file = responseFile(study,directory);
+  if (!existsSync(file)) return [];
+  return readFileSync(file,'utf8').split(/\r?\n/).filter(s=>s.trim())
+    .map(line => validate(study,JSON.parse(line)))
+    .filter(row => currentResponse(row,now));
 }
 
 export async function add(args) {
@@ -109,15 +113,13 @@ export async function add(args) {
   if (!name || (values.code && values.refresh)) throw Error('Use add private/study.json with a code on stdin, or --refresh.');
   const study = json(name);
   checkStudy(study);
-  if (!/^[a-z0-9_-]{1,80}$/i.test(study.id)) throw Error('Use a short study id with letters, numbers, dashes or underscores.');
   const dir = dirname(resolve(name));
-  const responses = privatePath(join(dir,'responses-' + study.id + '.jsonl'));
+  const responses = responseFile(study,dir);
   const file = privatePath(resolve(values.out || join(dir,'volunteers.html')));
   if (!file.endsWith('.html')) throw Error('Use an HTML file for the private report.');
   const forecast = values.predictions || join(dir,'predictions.json');
   const predictions = values.predictions || existsSync(forecast) ? json(forecast) : null;
-  const rows = existsSync(responses) ? readFileSync(responses,'utf8').trim().split(/\r?\n/).filter(Boolean)
-    .map(line => validate(study, JSON.parse(line))).filter(r => Date.parse(today()) - Date.parse(r.date) < 90*day) : [];
+  const rows = readResponses(study,dir);
   if (!values.refresh) {
     if (!values.code && process.stdin.isTTY) console.log('Paste one volunteer code, then finish with Ctrl+D.');
     const row = decode(study,(values.code || readFileSync(0,'utf8')).trim());

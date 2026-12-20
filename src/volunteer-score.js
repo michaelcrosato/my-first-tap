@@ -43,8 +43,24 @@ export function scoring() {
     return row;
   }
 
-  function decode(study, code, now = new Date().toISOString().slice(0,10)) {
-    if (typeof code !== 'string' || code.length > 150000 || !/^FT1\.[a-zA-Z0-9_-]+$/.test(code)) fail();
+  function compact(code) {
+    if (typeof code !== 'string') fail();
+    const value = code.replace(/\s+/g,'');
+    if (value.length > 150000) fail();
+    return value;
+  }
+
+  // Codes store a calendar day. A response expires at the start of its
+  // 90th following UTC day, both in a file and in the offline scorer.
+  function currentResponse(row, now = Date.now()) {
+    const today = Date.parse(new Date(now).toISOString().slice(0,10));
+    const age = today - Date.parse(row.date);
+    return age >= 0 && age < 90 * 86_400_000;
+  }
+
+  function decode(study, code, now = Date.now()) {
+    code = compact(code);
+    if (!/^FT1\.[a-zA-Z0-9_-]+$/.test(code)) fail();
     let row;
     try {
       const binary = atob(code.slice(4).replaceAll('-', '+').replaceAll('_', '/'));
@@ -52,8 +68,7 @@ export function scoring() {
       row = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
     } catch { fail(); }
     validate(study,row);
-    const age = (Date.parse(now) - Date.parse(row.date)) / 86_400_000;
-    if (age < 0 || age >= 90) fail();
+    if (!currentResponse(row,now)) fail();
     return row;
   }
 
@@ -78,7 +93,7 @@ export function scoring() {
     return Math.hypot(prediction.x - actual.x, prediction.y - actual.y) <= Math.min(screen.width,screen.height) * .05;
   }
 
-  return { validate, decode, checkAnswer, validText, mostLikely, agrees };
+  return { compact, currentResponse, validate, decode, checkAnswer, validText, mostLikely, agrees };
 }
 
-export const { validate, decode, checkAnswer, validText, mostLikely, agrees } = scoring();
+export const { currentResponse, validate, decode, checkAnswer, validText, mostLikely, agrees } = scoring();
