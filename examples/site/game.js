@@ -3,7 +3,7 @@ import { firstTap } from '../../first-tap.js';
 
 const get = id => document.getElementById(id);
 const grid = get('grid');
-let allowed = false, lights = [];
+let allowed = false, lights = [], progress;
 const neighbours = (i, j) => Math.abs(i % 3 - j % 3) + Math.abs(Math.floor(i / 3) - Math.floor(j / 3)) <= 1;
 function flip(i) {
   lights = lights.map((on, j) => neighbours(i, j) ? !on : on);
@@ -37,12 +37,21 @@ function choose(count) {
   get('choice').hidden = true;
   get('play').hidden = false;
   get('export').hidden = !count;
-  if (count) firstTap.start({ allowed:() => allowed, instrumented:true });
+  if (count) {
+    firstTap.start({ allowed:() => allowed, instrumented:true });
+    progress = setInterval(() => {
+      if (firstTap.visit()?.seconds >= 15) {
+        get('status').textContent = '15 seconds of active play reached. Save your visit below.';
+        clearInterval(progress);
+      }
+    }, 250);
+  }
 }
 get('yes').onclick = () => choose(true);
 get('no').onclick = () => { firstTap.stop(); choose(false); };
 get('stop').onclick = () => {
   allowed = false;
+  clearInterval(progress);
   firstTap.stop();
   get('export').hidden = true;
 };
@@ -81,5 +90,6 @@ get('save').onclick = () => {
   link.href = URL.createObjectURL(new Blob([JSON.stringify(row) + '\n'], {type:'application/x-ndjson'}));
   link.download = 'visit.jsonl';
   link.click();
+  get('status').textContent = 'Download started. Look for visit.jsonl in your downloads.';
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

@@ -14,7 +14,9 @@ const usage = `First Tap
   size SHARE_PERCENT IMPROVEMENT_PERCENT [--from arrived|play] [--out private/plan.json]
   compare TEST.json [--out private/verdict.json]
   lab [SITE.json] [--runs 3] [--out private/lab]
+  promise AUDIT.json [--out private/promise.html]
   predict STUDY.json [--model claude|codex] [--all] [--paste]
+  predictions STUDY.json [--answers FILE.json] [--out private/predictions.html]
   test STUDY.json [--out private/try]
   add STUDY.json [--refresh] [--predictions predictions.json]
 See docs/measures.md for the file formats.`;
@@ -56,6 +58,8 @@ async function run([command, ...args]) {
   if (command === "predict") return (await import("../src/predict.js")).predict(args);
   if (command === "test") return (await import("../src/volunteer.js")).volunteer(args);
   if (command === "add") return (await import("../src/volunteer.js")).add(args);
+  if (command === "promise") return (await import("../src/promise.js")).promise(args);
+  if (command === "predictions") return (await import("../src/prediction-report.js")).predictionReport(args);
   const option = { type: 'string' };
   const options = { out: option };
   if (command === 'report') Object.assign(options, { example: { type: 'boolean' }, details: option });

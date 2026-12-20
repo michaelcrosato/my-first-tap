@@ -55,3 +55,14 @@ tbody tr:last-child>*{border-bottom:0}
 .stage,.rate{grid-column:1/-1}.row>span{text-align:left}.row>span small{display:block}.rate{border-top:1px dashed var(--rule);padding-top:6px}.rate small{display:block}
 }
 @media print{body{background:white}main{padding:0}.row,tr,.card{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}}
+.column{display:none}
+@media screen and (max-width:670px){
+  .wide,.wide tbody{display:block}
+  .wide thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .wide tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-bottom:18px}
+  .wide tr:last-child{margin-bottom:0}
+  .wide th,.wide td{text-align:left;overflow-wrap:anywhere;max-width:none;padding:0;border:0}
+  .wide th[scope=row],.wide .long{grid-column:1/-1}
+  .wide th[scope=row]{background:var(--paper);padding:8px 10px;border-radius:8px}
+  .wide .column{display:block;font-size:13px;color:var(--muted)}
+}

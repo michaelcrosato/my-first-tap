@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { counts, freeze, liveReport } from '../adapters/52in1/live.mjs';
 import { summarize } from '../src/counts.js';
+import { compare } from '../src/compare.js';
 import { report } from '../src/report.js';
 
 const row = (kind, count, attrs = {}) => ({kind, count, fresh:'new', screen:'narrow', variant:'a', day:'2025-01-01',
@@ -45,6 +46,44 @@ test('the report keeps both enrollment counts and the pooled path, no arm result
   assert.doesNotThrow(() => report(liveReport({...data, rows:[],enrollment:[]}, mature)));
 });
 
+test('out-of-order packets stay in the raw table without distorting the other paths', () => {
+  const pending = (kind, count) => row(kind, count, { source:'delayed' });
+  const late = [...rows, pending('play', 3), pending('active', 2), pending('s15', 1)];
+  const view = signals => liveReport({ rows:signals, enrollment:[], requests:50, returns:[],
+    since:'2025-01-01', last:'2025-01-09' }, mature);
+  const missing = view(late);
+  assert.equal(missing.counts.total, 15);
+  assert.equal(missing.counts.unsettled, 1);
+  assert.equal(missing.counts.stages.s15.reached, 3);
+  assert.match(report(missing), /out of order/);
+  assert.equal(missing.tables.find(t => t.title.startsWith('Where each')).rows.at(-1).at(-1), '2025-01-01');
+  const partial = summarize(view([...late, pending('arrived', 2)]).counts);
+  assert.equal(partial.stages.arrived.reached, 17);
+  assert.equal(partial.stages.s15.unknown, 4);
+  assert.equal(partial.actions.none, 3);
+  assert.equal(partial.stages.action.unknown, 2);
+  const ready = summarize(view([...late, pending('arrived', 3)]).counts);
+  assert.equal(ready.total, 18);
+  assert.equal(ready.unsettled, 0);
+  assert.equal(ready.stages.s15.reached, 4);
+  for (const signal of ['s5', 'returned', 'back60', 'scrolled', 'action-other']) {
+    const inconsistent = view([row('arrived', 1), row(signal, 2)]);
+    assert.match(report(inconsistent), /out of order/);
+    assert.equal(inconsistent.counts.stages.active.unknown, 1);
+  }
+});
+
+test('the ordinary report pools missed versions and unassigned Plays without outcome columns', () => {
+  const data = { rows:[...rows, row('eligible', 13), row('enrolled', 9), row('unassigned', 1), row('missed-arm', 2)],
+    enrollment:[row('enrolled', 4, { arm:'a' }), row('enrolled', 5, { arm:'b' })],
+    requests:46, returns:[], since:'2025-01-01', last:'2025-01-09' };
+  const view = liveReport(data, mature);
+  assert.equal(view.counts.unsettled, 0);
+  assert.deepEqual(view.tables[0].rows, [['2025-01-01',4,5]]);
+  assert.deepEqual(view.tables[1].rows, [['2025-01-01',13,1,2]]);
+  assert.match(report(view), /without assignment/);
+});
+
 const design = { start:'2025-01-01T17:20:00Z', size:100, from:'play', landing:'grand-torque' };
 function store() {
   const db = new DatabaseSync(':memory:');
@@ -53,7 +92,7 @@ function store() {
   for (const d of ['2025-01-01','2025-01-03','2025-01-04']) {
     add.run(d,'-','eligible',250); add.run(d,'-','arrived',320); add.run(d,'-','s15',20);
     for (const arm of ['a','b']) {
-      add.run(d,arm,'enrolled',60); add.run(d,arm,'joined',58); add.run(d,arm,'pageLoaded',57);
+      add.run(d,arm,'enrolled',60); add.run(d,arm,'play',60); add.run(d,arm,'joined',58); add.run(d,arm,'pageLoaded',57);
       add.run(d,arm,'signal',56); add.run(d,arm,'s5',40); add.run(d,arm,'s60',4);
       add.run(d,arm,'s15',arm === 'a' ? 5 : 30);
     }
@@ -92,4 +131,39 @@ test('a suspicious split never issues an outcome query', () => {
   assert.equal(result.verdict,'uneven split');
   assert.equal(queries.length,1);
   db.close();
+});
+
+test('unassigned Plays stay unknown in the landing share, missed versions stay assigned', () => {
+  const { db, query } = store();
+  db.exec("insert into first_tap_daily values ('2025-01-01','-','unassigned',10,'new','grand-torque'), ('2025-01-03','b','missed-arm',5,'new','grand-torque')");
+  const { input, result } = freeze(design, query, '2025-01-05');
+  assert.deepEqual(result.delivery, { unassigned:10, missedArm:5 });
+  assert.equal(result.main.total, 500);
+  assert.equal(result.main.reached, 70);
+  assert.equal(result.main.unknown, 22);
+  assert.equal(result.main.rate, 70 / 478);
+  assert.equal(result.marks.s15.b.total, 120);
+  assert.equal(result.marks.s15.b.rate, .5);
+  assert.deepEqual(compare(input, '2025-01-06'), result);
+  db.close();
+});
+
+test('a denominator missing on one day cannot borrow from another day, even before reading outcomes', () => {
+  for (const [kind, count] of [['unassigned',131], ['missed-arm',121]]) {
+    const { db, query, queries } = store();
+    db.prepare("insert into first_tap_daily values ('2025-01-01','-',?,?,'new','grand-torque')").run(kind,count);
+    assert.throws(() => freeze(design,query,'2025-01-05'), /2025-01-01/);
+    assert.equal(queries.length, 1);
+    assert.doesNotMatch(queries[0], /s15/);
+    db.close();
+  }
+});
+
+test('a frozen day with extra game signals or missing assigned Plays gives no verdict', () => {
+  for (const [kind, count] of [['s15',61], ['joined',62], ['play',59]]) {
+    const { db, query } = store();
+    db.prepare("update first_tap_daily set count=? where day='2025-01-01' and arm='b' and kind=?").run(count,kind);
+    assert.throws(() => freeze(design,query,'2025-01-05'), /2025-01-01/);
+    db.close();
+  }
 });

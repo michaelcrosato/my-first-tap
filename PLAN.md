@@ -480,6 +480,12 @@ Made, and why:
     counter once, with no retries. On other sites, a later action can replace an earlier count by a signed
     difference. A browser that declines keeps no visit token, so two views after a reload can both count.
 
+17. **Use the delivered link.** A renamed ad can keep its old tracking label. Match the observed label with
+    the actual creative, and record both landing variants. A page-follow ad ends at the profile. Any step
+    from that profile to a game is optional. A private review keeps these distinctions beside the pictures.
+18. **Team checks without a second checkout.** The owner approved a public dashboard here with sample visits
+    and local feedback. Only the consent page, approved pictures and public examples belong in that site.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
@@ -522,13 +528,13 @@ The owner's to make. Work goes on at the default until then:
 | 0 | The repository and this plan | | done | the first commits |
 | 1 | The measures and the report | | done | `node bin/first-tap.mjs report --example`, [guide](docs/measures.md), clock vectors and verdict tests |
 | 2 | 52in1's baseline, and who comes back | 1 | done | `node adapters/52in1/baseline.mjs`, parity and return tests |
-| 3 | 52in1 counts the rest | 1 | doing | 52in1 release `a7b85c2a`, `node adapters/52in1/live.mjs` |
+| 3 | 52in1 counts the rest | 1 | done | 52in1 `a7b85c2a` live, `node adapters/52in1/live.mjs`, private sandbox and load checks |
 | 4 | Automated runs | 1 | done | [Cold runs](docs/lab.md), `lab`, verified phone renderer and three runs to 60 seconds |
-| 5 | The promise, from ad to first play | 4 | todo | |
-| 6 | Predictions | 4, 5 | done | [Isolated predictions](docs/predict.md), two adapters, both outside probes denied |
-| 7 | The volunteer test | 5, 6 | doing | [Volunteer guide](docs/volunteer.md), three browsers, [page](https://michaelcrosato.github.io/my-first-tap/) |
-| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | todo | |
-| 9 | For other creators | 1 | done | [Guide](docs/start.md), `node test/browser/creator.mjs --all`, independent first report from a clean archive |
+| 5 | The promise, from ad to first play | 4 | done | [Picture review](docs/promise.md), `node bin/first-tap.mjs promise private/52in1/audit.json` |
+| 6 | Predictions | 4, 5 | done | [Blind predictions](docs/predict.md) and [picture review](docs/prediction-report.md), two verified adapters |
+| 7 | The volunteer test | 5, 6 | done | [Shareable test](https://michaelcrosato.github.io/my-first-tap/), three browsers and [invitation](docs/volunteer.md) |
+| 8 | One change, tested on new visitors | 2, 3, 4, 5, 6 | doing | Both starts tested locally. A separate deal at Play. |
+| 9 | For other creators | 1 | done | [Guide](docs/start.md), three browsers and a first report from a fresh copy, with save feedback |
 | 10 | Read the results | 7, 8 | todo | |
 
 ## Waiting

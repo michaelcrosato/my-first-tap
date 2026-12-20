@@ -39,13 +39,30 @@ function missing(rows, plays = sum(rows, 'play')) {
   return { unjoined, unsupported };
 }
 
+const cohorts = rows => Object.values(Object.groupBy(rows, r => JSON.stringify([r.day, r.variant, r.screen, r.source])));
 function linkGaps(rows) {
-  const groups = Object.groupBy(rows, r => JSON.stringify([r.day, r.variant, r.screen, r.source]));
-  const gaps = Object.values(groups).map(r => missing(r));
+  const gaps = cohorts(rows).map(r => missing(r));
   return {
     unjoined: gaps.reduce((n, g) => n + g.unjoined, 0),
     unsupported: gaps.reduce((n, g) => n + g.unsupported, 0),
   };
+}
+
+// The packets for an arrival, action, mark and return can arrive out of
+// order. Never manufacture a denominator from later signals or silently
+// turn the extra signals into misses. Keep the raw row in the path table.
+function settled(group) {
+  const n = key => sum(group, key);
+  const total = n('arrived'), active = n('active'), back = n('returned');
+  const actions = ['play','other','scroll','empty'].reduce((v, k) => v + n('action-' + k), 0);
+  if (actions > total || n('scrolled') > n('usable') || back > active) return false;
+  if (n('enrolled') + n('unassigned') > n('eligible') || n('missed-arm') > n('enrolled')) return false;
+  if ([...Object.keys(stages), 'eligible', 'joined', 'signal'].some(k => n(k) > total)) return false;
+  for (const mark of marks) {
+    const hit = n(mark), returned = n('back' + mark.slice(1));
+    if (hit > active || n('u' + mark.slice(1)) > active || returned > back || returned > hit || back - returned > active - hit) return false;
+  }
+  return true;
 }
 
 function matureRows(rows, now) {
@@ -53,19 +70,25 @@ function matureRows(rows, now) {
   return rows.filter(r => Date.parse(r.day) + 9 * day <= now);
 }
 
-export function counts(rows, now = Date.now()) {
-  const first = rows.filter(r => r.fresh === 'new');
+function reconcile(rows) {
+  const groups = cohorts(rows.filter(r => r.fresh === 'new'));
+  const { true: ready = [], false: pending = [] } = Object.groupBy(groups, settled);
+  return { first: ready.flat(), unsettled: pending.length, uncertain: sum(pending.flat(), 'arrived') };
+}
+
+export function counts(rows, now = Date.now(), { first, unsettled, uncertain } = reconcile(rows)) {
   const n = key => sum(first, key);
-  const total = n('arrived'), measured = sum(rows, 'arrived'), seen = sum(rows, 'seen');
+  const total = n('arrived') + uncertain, measured = sum(rows, 'arrived'), seen = sum(rows, 'seen');
   const { unjoined, unsupported } = linkGaps(first);
   const actions = keyed(['play','other','scroll','empty'], key => n('action-' + key));
   const acted = Object.values(actions).reduce((x, y) => x + y, 0);
-  actions.none = Math.max(0, total - acted);
+  actions.none = n('arrived') - acted;
   const status = keyed(Object.keys(stages), key => {
+    if (key === 'arrived') return { reached:total, unknown:0 };
     const reached = key === 'action' ? acted : n(key);
     const unknown = key === 'pageLoaded' ? unjoined
       : ['loaded','input','control','active', ...marks].includes(key) ? unjoined + unsupported : 0;
-    return { reached, unknown: Math.max(0, Math.min(total - reached, unknown)) };
+    return { reached, unknown: Math.min(total - reached, unknown + uncertain) };
   });
   const mature = matureRows(first, now);
   const back = sum(mature, 'returned');
@@ -78,7 +101,7 @@ export function counts(rows, now = Date.now()) {
     heldBack: keyed(marks, key => n('u' + key.slice(1)) >= n(key) ? n('u' + key.slice(1)) - n(key) : null),
     capUnknown: Math.max(0, ...marks.map(key => n(key) - n('u' + key.slice(1)))),
     returned: { reached: back, unknown: n('active') - sum(mature, 'active') },
-    unjoined, unsupported,
+    unjoined, unsupported, unsettled, uncertain,
   };
 }
 
@@ -88,10 +111,11 @@ function byWay(rows) {
   return {
     kind:'players', title:'Where each way in stops',
     note:'Each row is a way in, landing version, screen and first-visit status. Counts are signals received. A lost link can hide all game stages. A loaded frame without a game signal can hide play. Late permission hides earlier actions.',
-    headers:['Path', ...steps.map(k => stages[k]), 'Lost link', 'No signal', 'Late permission'],
+    headers:['Path', ...steps.map(k => stages[k]), 'Lost link', 'No signal', 'Late permission', 'Days to check'],
     rows:Object.entries(groups).map(([label, data]) => {
       const { unjoined, unsupported } = linkGaps(data);
-      return [label, ...steps.map(k => sum(data, k)), unjoined, unsupported, sum(data, 'late')];
+      return [label, ...steps.map(k => sum(data, k)), unjoined, unsupported, sum(data, 'late'),
+        cohorts(data).filter(group => !settled(group)).map(group => group[0].day).join(', ') || '—'];
     }).sort((a,b) => b[1] - a[1]),
   };
 }
@@ -114,7 +138,8 @@ function byMark(rows, now) {
 }
 
 export function liveReport({ rows, enrollment, requests, returns, since, last }, now = Date.now()) {
-  const c = counts(rows, now);
+  const checked = reconcile(rows);
+  const c = counts(rows, now, checked);
   const tables = [
     { kind:'players', title:'What can be counted?',
       note:'The server sees whole days including scanners. First Tap may have started part way through the first day. A reload with permission can reuse a visit for 30 minutes. Without permission the page keeps no visit token, so a reload can count again. Missing signals are estimates from daily totals. A group with no recorded arrivals gives no reliable rate.',
@@ -122,8 +147,23 @@ export function liveReport({ rows, enrollment, requests, returns, since, last },
         ['Server requests', requests ?? 'Unknown'], ['Page seen', sum(rows,'seen')], ['Measured', c.measured],
         ['Allowed later', sum(rows,'late')], ['New, link lost after Play', c.unjoined], ['New, frame without signal', c.unsupported],
       ] },
-    byWay(rows), byMark(rows, now), returnTable(date(now), returns, true),
+    byWay(rows), byMark(checked.first, now), returnTable(date(now), returns, true),
   ];
+  if (c.unsettled) tables.unshift({
+    kind:'players', title:'Some counts have arrived out of order',
+    note:'More signals arrived than the earlier counts allow. Check the dates in the path table. Those groups keep their recorded arrivals but their later stages are unknown. Waits and return groups use only consistent counts. Refresh after the signals settle.',
+    headers:['Groups to check', 'Recorded new arrivals in those groups'], rows:[[c.unsettled, c.uncertain]],
+  });
+  const quality = rows.filter(r => r.fresh === 'new' && ['eligible','unassigned','missed-arm'].includes(r.kind));
+  if (quality.length) tables.unshift({
+    kind:'players', title:'Split test · delivery',
+    note:'In the test comparison, a Play without an assignment counts as unknown in the landing share. If a different version opened, the visit still counts in the assigned group.',
+    headers:['UTC arrival day', 'Eligible arrivals', 'Play without assignment', 'Different version opened'],
+    rows:[...new Set(quality.map(r => r.day))].sort().map(d => {
+      const group = quality.filter(r => r.day === d);
+      return [d, sum(group,'eligible'), sum(group,'unassigned'), sum(group,'missed-arm')];
+    }),
+  });
   if (enrollment.length) tables.unshift({
     kind:'players', title:'Split test · enrollment only', note:'Both groups contribute to the overall path. Results by version stay hidden until the planned day closes.',
     headers:['UTC arrival day', 'A', 'B'], rows: [...new Set(enrollment.map(r => r.day))].sort().map(d =>
@@ -144,10 +184,17 @@ export function freeze(plan, query, today = date(Date.now())) {
   if (!plan.start.startsWith(start) || plan.landing !== 'grand-torque' || !['arrived','play'].includes(plan.from)
     || !target || Date.parse(today) - Date.parse(start) > 89 * day) throw Error('Check the frozen design and 90-day retention.');
   const input = { kind:'players', target, from:plan.from, start, days:[] };
-  const daily = query(`${enroll} and day >= '${start}' and day < '${today}' group by day, arm, kind`);
+  // Check delivery and the page denominator without reading any outcomes.
+  // Only enrollment is split by arm. The other counters remain pooled.
+  const daily = query(`select day, case when kind = 'enrolled' then arm else '-' end as arm, kind, sum(count) as count
+    from first_tap_daily where ${filter} and fresh = 'new' and day >= '${start}' and day < '${today}'
+    and ((kind = 'enrolled' and arm in ('a','b')) or kind in ('eligible','unassigned','missed-arm'))
+    group by day, 2, kind`);
   for (let at = Date.parse(start); at < Date.parse(today); at += day) {
     const d = date(at);
-    input.days.push({ day:d, ...keyed(['a','b'], arm => ({total:sum(daily.filter(r => r.day === d && r.arm === arm), 'enrolled')})) });
+    const data = daily.filter(r => r.day === d);
+    input.days.push({ day:d, seen:sum(data, 'eligible'), unassigned:sum(data, 'unassigned'), missedArm:sum(data, 'missed-arm'),
+      ...keyed(['a','b'], arm => ({total:sum(data.filter(r => r.arm === arm), 'enrolled')})) });
   }
   const result = compare(input, today);
   if (result.verdict === 'too early') return { result };
@@ -155,16 +202,22 @@ export function freeze(plan, query, today = date(Date.now())) {
   if (result.verdict === 'uneven split') return { input, result };
   const outcomes = query(`select day, arm, kind, sum(count) as count from first_tap_daily
     where ${filter} and day between '${start}' and '${result.through}' and fresh = 'new'
-    and (kind = 'eligible' or (arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','s5','s15','s60')))
+    and arm in ('a','b') and kind in ('enrolled','play','joined','pageLoaded','signal','s5','s15','s60')
     group by day, arm, kind`);
   for (const r of input.days) {
     const data = outcomes.filter(x => x.day === r.day);
-    r.seen = sum(data,'eligible');
     for (const key of ['a','b']) {
       const arm = data.filter(x => x.arm === key);
       const total = r[key].total;
       if (sum(arm,'enrolled') !== total) throw Error('Enrollment changed during the read. Try again after counters settle.');
-      const { unjoined, unsupported } = missing(arm, plan.from === 'play' ? total : sum(arm, 'play'));
+      const plays = sum(arm, 'play');
+      if (plays > total || (plan.from === 'play' && plays !== total)) {
+        throw Error('Play and enrollment counts disagree on ' + r.day + '. Check the counters before deciding.');
+      }
+      if (['joined','pageLoaded','signal',...marks].some(kind => sum(arm, kind) > plays)) {
+        throw Error('More game signals than assigned Plays on ' + r.day + '. Check the counters before deciding.');
+      }
+      const { unjoined, unsupported } = missing(arm, plays);
       for (const mark of marks) {
         const reached = sum(arm,mark);
         r[key][mark] = { reached, unknown: Math.min(total - reached, unjoined + unsupported) };

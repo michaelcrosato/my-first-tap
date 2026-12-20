@@ -12,13 +12,16 @@ const warning = s => s.total && !s.reliable ? '<em>Unreliable</em>' : '';
 const band = s => `<span>95% interval ${range(s.interval)}</span> <span>Possible ${range(s.range)}</span>`;
 
 function table({ title, note, headers, rows }) {
+  const wide = headers.length >= 4;
   const cells = (values, head) => '<tr>' + values.map((cell, i) => {
     const text = escape(cell);
     if (head) return `<th scope="col">${text}</th>`;
-    return i === 0 ? `<th scope="row">${text}</th>` : `<td>${text}</td>`;
+    const label = wide ? `<span class="column" aria-hidden="true">${escape(headers[i])}</span>` : '';
+    if (i === 0) return `<th scope="row">${label}${text}</th>`;
+    return `<td${text.length > 25 ? ' class="long"' : ''}>${label}${text}</td>`;
   }).join('') + '</tr>';
   return `<article><h3>${escape(title)}</h3>${note ? '<p>' + escape(note) + '</p>' : ''}
-    <div class="scroll" role="region" tabindex="0" aria-label="Table"><table>
+    <div class="scroll" role="region" tabindex="0" aria-label="Table"><table${wide ? ' class="wide"' : ''}>
       <thead>${cells(headers, true)}</thead><tbody>${rows.map(values => cells(values, false)).join('')}</tbody>
     </table></div></article>`;
 }

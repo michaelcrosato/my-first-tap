@@ -87,6 +87,22 @@ export function compare(plan, today = new Date().toISOString().slice(0, 10)) {
   const split = splitProbability(totals.a, totals.b);
   if (split < 0.001) return { ...status, split, verdict: 'uneven split' };
 
+  // Check each day separately. Extra arrivals tomorrow cannot repair a
+  // missing denominator today. Keep everyone in their assigned group.
+  const delivery = { unassigned:0, missedArm:0 };
+  for (const row of closed) {
+    const assigned = row.a.total + row.b.total;
+    const unassigned = checkCount(row.unassigned ?? 0);
+    const missedArm = checkCount(row.missedArm ?? 0);
+    if (missedArm > assigned || (from === 'arrived' && unassigned)) {
+      throw Error('Check the assignment counts for ' + row.day + '.');
+    }
+    if (from === 'play' && row.seen != null && checkCount(row.seen) < assigned + unassigned) {
+      throw Error('More assigned or unassigned Plays than eligible arrivals on ' + row.day + '.');
+    }
+    delivery.unassigned += unassigned;
+    delivery.missedArm += missedArm;
+  }
   const marks = {};
   for (const mark of ['s5', 's15', 's60']) {
     const a = addMark(closed.map(row => row.a), mark);
@@ -99,9 +115,9 @@ export function compare(plan, today = new Date().toISOString().slice(0, 10)) {
   const enrolled = totals.a + totals.b;
   const arrivals = from === 'arrived' ? enrolled : closed.every(row => row.seen != null)
     ? closed.reduce((sum, row) => sum + checkCount(row.seen), 0) : null;
-  if (arrivals != null && arrivals < enrolled) throw Error('More visitors in the test than on the page.');
-  const main = arrivals == null ? null : share(s15.a.reached + s15.b.reached, arrivals, s15.a.unknown + s15.b.unknown);
+  const main = arrivals == null ? null : share(s15.a.reached + s15.b.reached, arrivals,
+    s15.a.unknown + s15.b.unknown + delivery.unassigned);
   const verdict = s60.interval[1] < 0 || s15.interval[1] < 0 ? 'drop it'
     : s15.interval[0] > 0 ? 'keep it' : 'no clear difference';
-  return { ...status, split, verdict, main, marks };
+  return { ...status, split, verdict, delivery, main, marks };
 }

@@ -80,7 +80,7 @@ export function decode(study, code, now = today()) {
   return row;
 }
 
-function mostLikely(answer, screen) {
+export function mostLikely(answer, screen) {
   if (!checkAnswer(answer,screen)) return null;
   const choices = [
     ...answer.taps.map(p => ({ action:'tap', ...p })),
@@ -148,7 +148,7 @@ export function volunteerTables(study, predictions, rows) {
 
 // Keep private results outside every public output directory in this repo.
 const root = fileURLToPath(new URL('../',import.meta.url));
-function privatePath(file) {
+export function privatePath(file) {
   const rel = relative(root,file);
   if (!rel.startsWith('private' + sep) && !rel.startsWith('..' + sep)) throw Error('Use a private/ folder for responses and reports.');
   return file;

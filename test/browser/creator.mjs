@@ -84,12 +84,16 @@ async function exercise(browser, name) {
   await advance(7000);
   await tap('#grid button:nth-child(5)');
   assert.deepEqual(await visit(), {...active,seconds:15,uncapped:15});
+  await page.clock.runFor(260);
+  assert.match(await page.locator('#status').textContent(),/15 seconds of active play reached/);
   await shot('puzzle');
   const result = await visit();
   if (name === 'chromium') {
     const [download] = await Promise.all([page.waitForEvent('download'),tap('#save')]);
     await download.saveAs(folder + '/made-up.jsonl');
     assert.deepEqual(JSON.parse(readFileSync(folder + '/made-up.jsonl')),result);
+    assert.match(await page.locator('#status').textContent(),/Download started/);
+    await shot('saved');
   }
   await tap('#stop');
   assert.deepEqual(await storage(),[0,0]);

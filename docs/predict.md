@@ -13,7 +13,7 @@ Use pictures you can share. Keep the study and its results in `private/`. Here i
 }
 ```
 
-Save that as `private/study.json`. File names are relative to the study. Target rectangles are optional and private. Use a task that doesn't name a button. The tool warns about overlap. It asks for likely taps in original pixels, waiting and doing nothing. Those chances must sum to 100. Check `private/predictions.json` alongside your pictures.
+Save that as `private/study.json`. File names are relative to the study. The command checks every PNG or JPEG header against its declared pixel dimensions before asking a model. Use upright pictures without rotation metadata or private notes. Target rectangles are optional and private. Use a task that doesn't name a button. The tool warns about overlap. It asks for likely taps in original pixels, waiting and doing nothing. Those chances must sum to 100. Check `private/predictions.json` alongside your pictures.
 
 ```sh
 node bin/first-tap.mjs predict private/study.json
@@ -22,8 +22,10 @@ node bin/first-tap.mjs predict private/study.json --all
 node bin/first-tap.mjs predict private/study.json --paste
 ```
 
-One signed-in Claude CLI runs by default. The two supported adapters are Claude and Codex. Repeat `--model` for several, e.g. `--model claude:claude-opus-5-5 --model codex:gpt-6.3-astra`. Use `--all` with both installed. Calls use the service you signed in to and count toward its allowance. Set `--out` to keep a separate copy. Keep only predictions you have permission to keep.
+By default the command uses Claude if installed, otherwise Codex. Sign in to your chosen command-line tools first. Use `--all` to run the default model of each supported tool on your PATH. To choose particular models, repeat `--model`, for example `--model claude:claude-opus-5-5 --model codex:gpt-6.3-astra`. Pick one of these approaches for each run. Calls use the service you signed in to and count toward its allowance. Set `--out` to keep a separate copy. Keep only predictions you have permission to keep.
 
-Each call starts fresh outside the project. Claude has only Read in restricted mode. Codex receives attachments with its shell, file viewer, plugins, apps, subagents and web search disabled. Each adapter first tries to read a planted answer one directory up. A failed isolation check stops that model. The question includes the ad, the current screen and elapsed time. It never includes where the right tap is, earlier replies, a file's original name or the study's private fields. A malformed answer is tried once more, then marked unknown.
+Each call starts fresh outside the project. Claude has only Read in restricted mode. Codex receives attachments with its shell, file viewer, plugins, apps, subagents and web search disabled. Before any pictures, each selected model gets a request to read a planted answer one directory up. The command requires a blocked response and, for Claude, a recorded read denial. A failed check stops the run. Review the service’s retention policy separately. The question includes the ad, the current screen and elapsed time. It never includes where the right tap is, earlier replies, a file's original name or the study's private fields. A malformed answer is tried once more, then marked unknown.
 
-For any other model use `--paste`. Open a new chat with no access to your files or other answers, attach only the pictures named in order, paste the printed question, then paste the reply as one JSON line. The tool marks manual isolation unverified. Predictions suggest questions. Compare them with consenting volunteers before drawing conclusions.
+For any other model use `--paste`. Open a **fresh chat for each question** with no access to your files, past conversations or connected tools. Attach only the neutral copies named in the temporary folder, in order. Paste the printed question and return one JSON line. The temporary copies are removed after each answer. Never share the study file itself. The tool marks manual isolation unverified. Predictions suggest questions. Compare them with consenting volunteers before drawing conclusions.
+
+[See the predicted taps on each picture](prediction-report.md). Use `predictions` to review saved answers without making more model calls.

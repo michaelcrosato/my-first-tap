@@ -10,7 +10,7 @@ node examples/site/serve.mjs
 
 Open [Night Lights](http://127.0.0.1:7300/) in a **fresh private window**. Choose **Use local counts**, press **Play** and then **Start puzzle**. Tap tiles for at least 15 seconds. Leave less than ten seconds between taps. To leave the puzzle unfinished, keep tapping the same tile.
 
-Choose **Save this visit** once. It downloads `visit.jsonl`. The example sends no measurements anywhere. **Clear and stop** forgets the browser's counts. It can't remove a download. Run a second trial in a fresh private window.
+When you see **15 seconds of active play reached**, choose **Save this visit** once. It downloads `visit.jsonl`. The example sends no measurements anywhere. **Clear and stop** forgets the browser's counts. It can't remove a download. Run a second trial in a fresh private window.
 
 ## 2. Open your report
 
@@ -20,7 +20,7 @@ Stop the server with Ctrl+C, then run the command below. Substitute the actual p
 node bin/first-tap.mjs report "$HOME/Downloads/visit.jsonl" --out private/my-report.html
 ```
 
-Open `private/my-report.html` in your browser. Did you reach the 15-second mark? Did your first action find Play? Compare the number who pressed Play with those who made a move. Check unknowns beside each result. One visit tests the wiring. Wait for more visits before drawing conclusions.
+Open `private/my-report.html` in your browser. Did you reach the 15-second mark? Did you choose Play within five seconds? **First input** includes a menu tap. **Active play** is the row for your first real move with control. Compare the number who pressed Play with those who made a move. Check unknowns beside each result. One visit tests the wiring. Wait for more visits before drawing conclusions.
 
 The clock starts with the first action after control becomes available. Menu taps and loading don't start it. A held control counts until released. Between taps, the clock waits for the next one, then adds up to ten seconds. Nothing accrues after the last tap. Pauses and hidden tabs break the gap. For a short game, use finishes and replays in place of later marks. See [measures and comparisons](measures.md) for the file formats and the test rule.
 
