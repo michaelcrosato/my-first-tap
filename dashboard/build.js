@@ -3,7 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStudyPages, practicePage } from './study.js';
+import { buildStudyPages, practicePage, predictionSummary } from './study.js';
 import { buildFiles } from './catalog.js';
 import { gamePages } from './game.js';
 import { report } from '../src/report.js';
@@ -14,10 +14,14 @@ export function pages() {
   const consent = read('docs/try/index.html');
   const {screens} = JSON.parse(consent.split('id="study">')[1].split('</script>')[0]);
   const sample = read('examples/made-up/visits.jsonl');
+  const counts = readRows(sample.trim().split('\n').map(s => JSON.parse(s)));
   const example = report({...JSON.parse(read('examples/made-up/details.json')),
-    counts:readRows(sample.trim().split('\n').map(s => JSON.parse(s)))});
+    counts});
   const files = new Map([
     ...buildFiles(),
+    ['demo-data.js', 'export const demoData = '+JSON.stringify({
+      stages:counts.stages, total:counts.total, predictions:predictionSummary(),
+    })+';'],
     ['index.html',read('dashboard/index.html')], ['volunteer/index.html',practicePage(consent)],
     ['example.html',example], ['example.jsonl',sample],
     ['first-tap.js',read('first-tap.js')],

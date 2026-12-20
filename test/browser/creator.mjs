@@ -88,7 +88,8 @@ async function signals(browser, name) {
   for (const key of ['PageDown','ArrowDown']) {
     await page.goto(url+'keys');
     await reset();
-    await page.keyboard.press(key);
+    // Give WebKit time to start native scrolling before the key is released.
+    await page.keyboard.press(key,{delay:220});
     await page.waitForFunction(()=>scrollY>0);
     assert.equal((await visit()).action,'scroll');
   }

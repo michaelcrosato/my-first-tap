@@ -123,7 +123,10 @@ async function check(engine){
     await report.getByText('Chose to replay').waitFor();
     await page.locator('#sample').click();
     await report.locator('h1').filter({hasText:'Orbit Run'}).waitFor();
+    assert.equal(await page.locator('.path-row').count(),4);
+    assert.match(await page.locator('.path-row').last().innerText(),/2 of 10\s+1 unknown/);
     await page.locator('#visit').click();
+    assert.equal(await page.locator('.path-row').count(),0);
     await report.locator('h1').filter({hasText:'Night Lights'}).waitFor();
     await page.locator('#forget').click();
     await report.locator('h1').filter({hasText:'Orbit Run'}).waitFor();
@@ -149,6 +152,18 @@ async function check(engine){
       await page.locator('#menu').click();
       await page.locator('#rail a[href="#'+key+'"]').last().click();
       if (['promise','predictions','volunteers'].includes(key)) await page.frameLocator('iframe.viewer').locator('body').waitFor();
+      if (key==='predictions') {
+        const picker=page.locator('#scene-choice');
+        assert.equal(await picker.inputValue(),'0');
+        await picker.selectOption({label:'Loading'});
+        assert.deepEqual(await page.locator('#forecast b').allTextContents(),['22','69','9','15','81','4']);
+        await picker.selectOption({label:'Garage'});
+        await page.frameLocator('iframe.viewer').locator('#picture-3').waitFor();
+        await page.frameLocator('iframe.viewer').locator('#picture-2').waitFor({state:'hidden'});
+        assert.equal(await page.evaluate(()=>window.scrollY),0);
+        assert.equal(await page.locator('a.external').getAttribute('href'),'review/predictions.html#picture-3');
+        assert.deepEqual(await page.locator('#forecast b').allTextContents(),['93','3','4','96','3','1']);
+      }
       if (key==='volunteers') await rehearsal(page,errors);
       if (key==='split-test') await page.locator('.split').waitFor();
       if (key==='feedback') await page.locator('.feedback').waitFor();

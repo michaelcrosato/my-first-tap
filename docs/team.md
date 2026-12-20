@@ -4,6 +4,8 @@
 
 See [dashboard feedback and retest steps](dashboard-feedback.md) for the first-time experience.
 
+For a fresh teammate, run the [ten-second first look](first-look.md) before showing either game. For judging, use the [timed script and technical questions](judging.md).
+
 ## Start with two people
 
 [Start the two-person ferry test](https://michaelcrosato.github.io/my-first-tap/dashboard/#builds?game=ferry&pair=1) on one phone. It opens the handoff before showing either game.
@@ -31,9 +33,9 @@ On **AI predictions**, the model buttons change who is guessing the next tap. Bo
 | Open | Try | Check |
 | --- | --- | --- |
 | [Play the demo](https://michaelcrosato.github.io/my-first-tap/dashboard/#night-lights) | Choose **Play with a report**. The puzzle opens immediately. Tap the same tile every second or two for 15 seconds. | The clock starts with a move. Choose **View my results** after saving or finishing. Pause, resume and try hiding the tab. Waiting in a menu or a hidden tab adds nothing. The clock waits for the next tap and counts at most ten seconds between taps. A held control counts until released. |
-| [Your results](https://michaelcrosato.github.io/my-first-tap/dashboard/#report) | Switch between **My visit** and **Sample report**. Download your visit and open it with **Open file**. | Your visit stands alone. In the made-up sample, 2 of 9 known visitors reached 15 seconds, with 1 unknown. A file is read in the browser. |
+| [Your results](https://michaelcrosato.github.io/my-first-tap/dashboard/#report) | Switch between **My visit** and **Sample report**. Download your visit and open it with **Open file**. | Your visit stands alone. In the made-up sample, 2 of 10 reached 15 seconds, with 1 unknown. The detailed report uses 9 known outcomes. A file is read in the browser. |
 | [Ad vs. game](https://michaelcrosato.github.io/my-first-tap/dashboard/#promise) | Follow the six pictures from ad to game. Change a verdict, write why and export JSON. | The ad shows a wet cockpit. The original first race is dry. Changing your review leaves the game unchanged. |
-| [AI predictions](https://michaelcrosato.github.io/my-first-tap/dashboard/#predictions) | Change picture and model. Hide and restore tap markers. | Locations stay on the same parts of the picture when the screen changes size. Predictions are guesses, separate from people. |
+| [AI predictions](https://michaelcrosato.github.io/my-first-tap/dashboard/#predictions) | Switch Loading to Garage and compare both bars. Change the model below to inspect its markers. | Locations stay on the same parts of the picture when the screen changes size. Predictions are guesses, separate from people. |
 | [Volunteer practice](https://michaelcrosato.github.io/my-first-tap/dashboard/#volunteers) | Open a practice test, consent only if eligible, stop and clear, then try a complete practice run. Wait on one screen and let another time out. | No code before agreeing. The picture disappears before questions. Paste the practice code in the dashboard to compare locally, then clear it. Team codes start with `PRACTICE1.` and leave out typed answers. The study importer rejects them. |
 | [A/B testing](https://michaelcrosato.github.io/my-first-tap/dashboard/#split-test) | Set 15% and 20% relative improvement, then try the sample outcomes. | You need 2,402 visits per version in that example. Early and uneven splits give no decision. The examples have no connection to live counts. |
 | [Give feedback](https://michaelcrosato.github.io/my-first-tap/dashboard/#feedback) | Add a note for a feature. Close the tab, reopen, change the status, export and import twice. | An existing note is updated once. Review different wording before replacing a saved note. An old export can restore a deleted note. |

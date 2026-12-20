@@ -1,3 +1,4 @@
+import { demoData } from './demo-data.js';
 import { mountFeedback } from './feedback.js';
 import { readRows } from './src/deltas.js';
 import { parseReportFile } from './src/report-input.js';
@@ -84,20 +85,20 @@ function overview() {
         <div class="hero-copy">
           <span class="overline">${icon('game')} Start here</span>
           <h2>Night Lights</h2>
-          <p>Light the tiles and see how much active play you reach. Aim for 15 seconds.</p>
+          <p>Try the puzzle for 15 seconds. See which moments count as active play.</p>
           ${link('night-lights',visit?'Play again':'Start your playtest','btn gold')}
         </div>
       </section>
       <section class="panel progress-card">
         ${visit ? `<h2>Your last saved visit</h2>${milestones()}<a href="#report" data-mode="visit" class="text-link">View my results ${icon('arrow')}</a>` :
-        `<h2>What will I learn?</h2><p>Try the puzzle with a report. You’ll see when the clock starts, which pauses it skips and whether you reach 15 seconds.</p>
+        `<h2>Why 15 seconds?</h2><p>Opening a game is only the first step. How many new visitors stay long enough to play?</p>
         <a href="#report" data-mode="sample" class="text-link">See a sample report ${icon('arrow')}</a>`}
       </section>
     </div>
     <section class="panel compare-row">
       <a class="compare-link" href="#builds">
         <span class="compare-icon">${icon('layers')}</span>
-        <div><h3>Compare game builds</h3><p>Ferry Go Rising, Grand Torque and my-3D2dge</p></div>
+        <div><h3>Compare game builds</h3><p>Compare two versions of the same scene, or take turns on one phone.</p></div>
         ${icon('arrow')}
       </a>
       ${link('builds?game=ferry&pair=1','Two-person test','outline')}
@@ -188,9 +189,23 @@ function download(data, name) {
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 
+function samplePath() {
+  const {total, stages} = demoData;
+  const steps = [['arrived','Arrived'],['play','Chose Play'],['active','Started playing'],['s15','Played for 15s']];
+  const rows = steps.map(([key,label])=>{
+    const {reached,unknown} = stages[key];
+    return `<div class="path-row"><span>${label}</span>
+      <div class="path-track" aria-hidden="true"><i style="width:${100*reached/total}%"></i><i style="width:${100*unknown/total}%"></i></div>
+      <b>${reached} of ${total}</b><span>${unknown} unknown</span></div>`;
+  }).join('');
+  return `<h2>Sample report · Orbit Run</h2><p>Follow ${total} made-up visits. Green shows who reached each step. Stripes show missing information.</p>
+    <div class="sample-path">${rows}</div>
+    <p>Compare choosing Play with starting the game. Where would you look for a delay?</p>${link('night-lights','Try Night Lights','text-link')}`;
+}
+
 function summary(mode) {
   if (mode!=='visit') {
-    return mode==='sample' ? '<h2>Sample report</h2><p>These visits are made up. Look for where the most players stopped. Unknown means the stage couldn’t be measured.</p>'+link('night-lights','Try Night Lights','text-link') :
+    return mode==='sample' ? samplePath() :
       '<h2>Imported report</h2><p>Only the file you opened is shown here. Unknown means the stage couldn’t be measured.</p>';
   }
   const t=practice();
@@ -267,15 +282,66 @@ async function reports() {
   return show(reportMode);
 }
 
+function comparePredictions() {
+  const scenes = demoData.predictions;
+  const select = byId('scene-choice');
+  const viewer = panel.querySelector('iframe.viewer');
+  const names = {'claude-opus-5-5':'Claude Opus 5.5','gpt-6.3-astra':'GPT-6.3 Astra'};
+  select.replaceChildren(...scenes.map(({label},i)=>new Option(label,i)));
+  // Keep the embedded review on the selected scene. A fragment in the frame URL
+  // also scrolls the outer page, hiding the comparison on small phones.
+  function showScene() {
+    const doc = viewer.contentDocument;
+    if (!doc?.getElementById('picture-'+select.selectedIndex)) return;
+    for (const el of doc.querySelectorAll('header, aside, nav, h2 a')) el.style.display='none';
+    for (const el of doc.querySelectorAll('section[id^="picture-"]')) {
+      el.style.display = el.id==='picture-'+select.selectedIndex ? '' : 'none';
+    }
+    viewer.contentWindow.scrollTo(0,0);
+  }
+  viewer.onload=showScene;
+  viewer.src='review/predictions.html';
+  function update(){
+    const scene = scenes[select.selectedIndex];
+    const grid = byId('forecast');
+    grid.replaceChildren();
+    for (const {model,tap,wait,nothing} of scene.models) {
+      const card = document.createElement('div');
+      card.innerHTML = `<h3></h3><div class="forecast-track" aria-hidden="true">
+        <i style="width:${tap}%"></i><i style="width:${wait}%"></i><i style="width:${nothing}%"></i></div>
+        <div class="forecast-labels"><span>Tap <b>${tap}</b></span><span>Wait <b>${wait}</b></span><span>No action <b>${nothing}</b></span></div>`;
+      card.querySelector('h3').textContent = names[model] || model;
+      grid.append(card);
+    }
+    const target = 'review/predictions.html#picture-'+select.selectedIndex;
+    showScene();
+    panel.querySelector('a.external').href = target;
+  }
+  select.onchange = update;
+  update();
+}
+
 function review(key) {
+  if (key==='predictions') {
+    panel.innerHTML = `${journey(2)}
+      <section class="panel box forecast-box">
+        <div class="forecast-heading"><h2>What would a new player do?</h2>
+          <label>Grand Torque screen <select id="scene-choice"></select></label></div>
+        <p>Both models saw the same Grand Torque screen built by GPT-6.3 Astra. Each predicts what 100 people might do in five seconds. No player data is shown.</p>
+        <div id="forecast" aria-live="polite"></div>
+      </section>
+      <div class="toolbar">${external('review/predictions.html','Open full screen')}${link('builds?game=race','Compare game builds','text-link')}</div>
+      <iframe class="viewer" title="AI predictions"></iframe>`;
+    comparePredictions();
+    return;
+  }
   const intro = {
     promise:'Review Grand Torque screenshots to see if the first race matches the ad. Edit the verdicts and export your review.',
-    predictions:'Both models predict taps on the same Grand Torque build by GPT-6.3 Astra (persistent). Switch the predictor to compare guesses.',
     volunteers:'Try the six screens in a separate tab. Copy the result code back here to score your practice run.',
   };
   const page='review/'+key+'.html';
-  panel.innerHTML = `${key==='predictions'?journey(2):''}<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
-    ${key==='predictions'||key==='promise'?link(key==='predictions'?'builds?game=race':'builds','Compare game builds','btn'):''}
+  panel.innerHTML = `<p class="lead">${intro[key]}</p><div class="toolbar">${key==='volunteers'?'<a class="btn" href="volunteer/" target="_blank" rel="noreferrer">Open practice test '+icon('external')+'</a>':''}
+    ${key==='promise'?link('builds?game=race','Compare game builds','btn'):''}
     ${external(page,'Open full screen')}</div>
     <iframe class="viewer" src="${page}" title="${nav[key][0]}"></iframe>`;
 }

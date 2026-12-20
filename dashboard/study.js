@@ -25,6 +25,17 @@ const scoringKey = { id:'rain-1', screens:[
   {id:'control',label:'First control',...phone,target:control('Steer',12,697,182,117)},
 ] };
 
+// Use the same six pictures and validated predictions as the detailed review.
+export function predictionSummary() {
+  return scoringKey.screens.map(({label}, i) => ({
+    label,
+    models:Object.entries(forecasts).map(([model, answers]) => {
+      const {taps, wait, nothing} = answers[i];
+      return {model, tap:taps.reduce((sum, point)=>sum+point.chance,0), wait, nothing};
+    }),
+  }));
+}
+
 export function scoreVolunteer(code) {
   return score(code,scoringKey,forecasts,rules);
 }

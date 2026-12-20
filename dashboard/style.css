@@ -189,3 +189,36 @@ a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
   .has-results #practice .btn{font-size:14px;padding:10px}
   .has-results #practice .meter-top strong{font-size:21px}
 }
+
+/* Both charts keep a fixed scale across rows. */
+.sample-path{display:grid;gap:13px;margin:7px 0;max-width:840px}
+.path-row{display:grid;grid-template-columns:120px 1fr 76px 96px;align-items:center;gap:14px;font-size:14px;font-variant-numeric:tabular-nums}
+.path-row>span:last-child{color:var(--muted)}
+.path-track,.forecast-track{display:flex;height:13px;background:#e9eeeb;overflow:hidden;border-radius:5px}
+.path-track i:first-child,.forecast-track i:first-child{background:var(--accent)}
+.path-track i+i{background:repeating-linear-gradient(120deg,#a3b4af 0 2px,#e1e9e6 2px 5px)}
+.forecast-box{margin-bottom:18px}
+.forecast-heading,.forecast-labels{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.forecast-heading label{font-size:14px;font-weight:600}
+.forecast-heading select{font:inherit;color:var(--ink);background:white;padding:10px;border:1px solid #9ab6ae;border-radius:8px;min-height:44px;margin-left:5px}
+.forecast-box>p{font-size:15px;color:var(--muted);margin:10px 0 20px}
+#forecast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+#forecast h3{font-size:16px;margin:0}
+.forecast-track{margin:10px 0;height:16px}
+.forecast-track i:nth-child(2){background:#e9ae46}
+.forecast-track i:last-child{background:#49597d}
+.forecast-labels{font-size:14px;font-variant-numeric:tabular-nums}
+.forecast-labels span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--accent)}
+.forecast-labels span:nth-child(2):before{background:#e9ae46}
+.forecast-labels span:last-child:before{background:#49597d}
+@media(max-width:1080px){
+  #forecast{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .path-row{grid-template-columns:1fr auto auto;gap:5px 10px;font-size:13px}
+  .path-track{grid-column:1/-1;grid-row:2}
+  .forecast-heading label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;width:100%}
+  .forecast-heading select{margin:0}
+  .forecast-labels{font-size:13px;gap:5px}
+  .forecast-box{padding:16px}
+}

@@ -53,3 +53,17 @@ Checked in Chromium, Firefox and WebKit with made-up data. The previous changes 
 | Save on a phone or change a status with a keyboard | The confirmation appears near Save. Focus stays on the status control while the note is still visible. |
 
 The first-time comprehension question above still needs someone who has never used the dashboard. Keep any private responses outside the repository.
+
+## Demo review after the build gallery
+
+- **Overview.** The playable puzzle and the screenshot comparisons are separate. The introduction now
+  mentions the AI comparison. Check whether a [fresh teammate](first-look.md) can explain the connection.
+- **Sample report.** On a 390 × 844 phone the original summary asked where people stopped before showing
+  any counts. Check the four rows against the made-up sample. Unknown outcomes have a striped segment.
+  Switch to My visit and confirm the sample disappears.
+- **AI predictions.** The old phone view required scrolling past the setup to find either model.
+  On Loading, compare the predicted waits side by side. Switch to Garage. Both bars, the picture,
+  and the full-screen link should change without scrolling the page away from the selector.
+- **Game builds and practice.** Check Ferry Go Rising, Start menu, Claude Opus 5.5 xhigh first and
+  GPT-6.3 Astra xhigh second. Verify the handoff conceals the first choice. Repeat after swapping.
+  Automated passes only verify the mechanics. Human comprehension still needs the first-look session.
