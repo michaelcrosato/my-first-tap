@@ -552,6 +552,10 @@ Made, and why:
     of one another. Keep the [separate music-cache check](docs/speed.md#a-ferry-pause-worth-tracing)
     out of the frame summaries. Separate a lead for profiling from a cause of player loss.
 
+32. **An extension of 52in1 and its marketing, closer to the marketing.** The owner, 2026-12-21: once the workflow
+    and the dashboard's results are ironed out, First Tap is likely to fold into `../my-ai-marketing`. Until then it
+    stays its own repository.
+
 Reviewed on 2026-12-20 by GPT-6.3 Astra, Gemini 4 Carbon, MetaMuse 1.3, Grok 4.7 and a fresh Claude. Each finding was
 checked against the code, the data or a test run before it went in. Turned down, with reasons: counting at most 2 to 3
 seconds after an input (racing and puzzles have longer gaps), counting a second play the same evening as coming back
